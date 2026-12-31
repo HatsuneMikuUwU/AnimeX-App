@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -644,51 +643,21 @@ private fun PokemonShopWalletCard(
                 )
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                FilledTonalButton(
-                    onClick = hapticClick { onOpenBuyCoin() },
-                    shape = CircleShape,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                    modifier = Modifier.weight(1f).height(42.dp),
-                ) {
-                    Icon(
-                        imageVector = SolarIcons.LineDuotone.AddCircle.imageVector,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = AppStrings.get(R.string.str_shop_buy_coin),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                FilledTonalButton(
-                    onClick = hapticClick { onOpenExchangeGem() },
-                    shape = CircleShape,
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                    modifier = Modifier.weight(1f).height(42.dp),
-                ) {
-                    Icon(
-                        imageVector = SolarIcons.LineDuotone.TransferHorizontal.imageVector,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = AppStrings.get(R.string.str_shop_exchange_gem),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+            ExpressiveConnectedButtonGroup(
+                actions =
+                    listOf(
+                        ProfileHeroAction(
+                            label = AppStrings.get(R.string.str_shop_buy_coin),
+                            icon = SolarIcons.LineDuotone.AddCircle.imageVector,
+                            onClick = onOpenBuyCoin,
+                        ),
+                        ProfileHeroAction(
+                            label = AppStrings.get(R.string.str_shop_exchange_gem),
+                            icon = SolarIcons.LineDuotone.TransferHorizontal.imageVector,
+                            onClick = onOpenExchangeGem,
+                        ),
+                    ),
+            )
     }
 }
 
@@ -1251,28 +1220,28 @@ private fun CoinTopUpSheetContent(
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            ShapedIconBadge(
-                icon = SolarIcons.LineDuotone.Star.imageVector,
-                style = BadgeStyle.Selected,
+        ShapedIconBadge(
+            icon = SolarIcons.LineDuotone.Star.imageVector,
+            style = BadgeStyle.Selected,
+        )
+
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = AppStrings.get(R.string.str_shop_buy_coin),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
             )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = AppStrings.get(R.string.str_shop_buy_coin),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    text = AppStrings.get(R.string.str_shop_buy_coin_subtitle),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = cs.onSurfaceVariant,
-                )
-            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = AppStrings.get(R.string.str_shop_buy_coin_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = cs.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
         }
 
         when {

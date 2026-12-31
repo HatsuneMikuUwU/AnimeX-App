@@ -750,14 +750,16 @@ private fun BattleArenaPlayBar(
     onOpenVs: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
+    val outer = 27.dp
+    val inner = 8.dp
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Button(
             onClick = hapticClick { onPlayRank() },
             enabled = startingMode == null,
-            shapes = ButtonDefaults.shapes(),
+            shape = RoundedCornerShape(topStart = outer, bottomStart = outer, topEnd = inner, bottomEnd = inner),
             contentPadding = PaddingValues(horizontal = 16.dp),
             modifier = Modifier.weight(1.5f).height(54.dp),
         ) {
@@ -782,9 +784,9 @@ private fun BattleArenaPlayBar(
         FilledTonalButton(
             onClick = hapticClick { onPlayTraining() },
             enabled = startingMode == null,
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(inner),
             contentPadding = PaddingValues(horizontal = 10.dp),
-            modifier = Modifier.weight(0.9f).height(54.dp),
+            modifier = Modifier.weight(0.95f).height(54.dp),
         ) {
             if (startingMode == "TRAINING") {
                 AppLoadingIndicator(Modifier.size(16.dp), color = cs.onSecondaryContainer)
@@ -801,7 +803,7 @@ private fun BattleArenaPlayBar(
         FilledTonalButton(
             onClick = hapticClick { onOpenVs() },
             enabled = startingMode == null,
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(topStart = inner, bottomStart = inner, topEnd = outer, bottomEnd = outer),
             contentPadding = PaddingValues(horizontal = 10.dp),
             modifier = Modifier.weight(0.65f).height(54.dp),
         ) {
@@ -823,7 +825,6 @@ private fun BattleArenaMenuGroup(
     onOpenBanned: () -> Unit,
 ) {
     val totalPoints = remember(pokemonList) { pokemonList.sumOf { it.battlePoint.coerceAtLeast(0) } }
-    val collectionPreview = remember(pokemonList) { pokemonList.sortedByDescending { it.battleCp }.take(3) }
     val collectionSubtitle =
         when {
             pokemonList.isEmpty() -> AppStrings.get(R.string.str_battle_pokemon_empty)
@@ -848,7 +849,6 @@ private fun BattleArenaMenuGroup(
             subtitle = collectionSubtitle,
             shape = groupedItemShape(0, 2),
             onClick = onOpenCollection,
-            previewSprites = collectionPreview.map { it.name to it.spriteUrl },
         )
         ArenaMenuRow(
             icon = SolarIcons.LineDuotone.ForbiddenCircle.imageVector,
@@ -1222,22 +1222,22 @@ private fun PokemonBattlePlaceholder() {
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Box(
                 modifier =
                     Modifier
                         .weight(1.5f)
                         .height(54.dp)
-                        .clip(CircleShape)
+                        .clip(RoundedCornerShape(topStart = 27.dp, bottomStart = 27.dp, topEnd = 8.dp, bottomEnd = 8.dp))
                         .defaultPlaceholder(visible = true),
             )
             Box(
                 modifier =
                     Modifier
-                        .weight(0.9f)
+                        .weight(0.95f)
                         .height(54.dp)
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(8.dp))
                         .defaultPlaceholder(visible = true),
             )
             Box(
@@ -1245,7 +1245,7 @@ private fun PokemonBattlePlaceholder() {
                     Modifier
                         .weight(0.65f)
                         .height(54.dp)
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 27.dp, bottomEnd = 27.dp))
                         .defaultPlaceholder(visible = true),
             )
         }
