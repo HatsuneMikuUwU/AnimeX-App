@@ -55,6 +55,7 @@ data class RealtimePokemonMeta(
 
 data class RealtimePokemonState(
     val id: String,
+    val summonCp: Int = 0,
     val hp: Int = 0,
     val maxHp: Int = 1,
     val mp: Int = 0,
@@ -120,6 +121,8 @@ data class BattleRealtimeState(
     val mode: String,
     val phase: BattlePhase = BattlePhase.CONNECTING,
     val statusText: String = "",
+    val myLoadingProgress: Int = 0,
+    val enemyLoadingProgress: Int = 0,
     val timerSec: Int = 180,
     val pingMs: Int? = null,
     val me: RealtimePlayerState = RealtimePlayerState(),
@@ -395,6 +398,7 @@ class BattleRealtimeClient(
                             ?: dataObj
                     applyLoadingAssetsMap(playersMap)
                 }
+                _state.update { it.copy(phase = BattlePhase.LOADING, myLoadingProgress = 100) }
                 sendEvent(
                     "do_loading",
                     JSONObject().apply {
@@ -405,7 +409,21 @@ class BattleRealtimeClient(
             }
 
             "loading_progress" -> {
-                _state.update { it.copy(phase = BattlePhase.LOADING) }
+                val uid = dataObj.optString("userId", "").ifBlank { obj.optString("userId", "") }
+                val progress =
+                    when {
+                        dataObj.has("loadingProgress") -> dataObj.optInt("loadingProgress", 0)
+                        dataObj.has("progress") -> dataObj.optInt("progress", 0)
+                        else -> obj.optInt("loadingProgress", 0)
+                    }.coerceIn(0, 100)
+                _state.update { cur ->
+                    val isMe = uid.isNotBlank() && (uid == cur.me.userId || uid == myUserId)
+                    cur.copy(
+                        phase = BattlePhase.LOADING,
+                        myLoadingProgress = if (isMe) maxOf(cur.myLoadingProgress, progress) else cur.myLoadingProgress,
+                        enemyLoadingProgress = if (!isMe && uid.isNotBlank()) maxOf(cur.enemyLoadingProgress, progress) else cur.enemyLoadingProgress,
+                    )
+                }
             }
 
             "loading_done" -> {
@@ -752,6 +770,7 @@ class BattleRealtimeClient(
                     pkStates +=
                         RealtimePokemonState(
                             id = pkId,
+                            summonCp = pk.optInt("cp", 0),
                             hp = pk.optInt("hp", 0),
                             maxHp = pk.optInt("maxHp", 1).coerceAtLeast(1),
                             mp = pk.optInt("mp", 0),

@@ -89,7 +89,6 @@ import io.github.wolfeleo2.solaricons.lineduotone.Bolt
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.CupStar
 import io.github.wolfeleo2.solaricons.lineduotone.ForbiddenCircle
-import io.github.wolfeleo2.solaricons.lineduotone.Gamepad
 import io.github.wolfeleo2.solaricons.lineduotone.Restart
 import io.github.wolfeleo2.solaricons.lineduotone.SmileCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Star
@@ -356,7 +355,7 @@ private fun BattleMatchmakingView(
                 Text(
                     text =
                         if (state.enemy.name.isNotBlank()) {
-                            "${state.me.name.ifBlank { "You" }}  vs  ${state.enemy.name}"
+                            "${state.me.name.ifBlank { AppStrings.get(R.string.str_battle_you) }}  vs  ${state.enemy.name}"
                         } else {
                             "Room #${state.roomId}"
                         },
@@ -364,6 +363,64 @@ private fun BattleMatchmakingView(
                     color = cs.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
+
+                if (state.phase == BattlePhase.LOADING) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    text = state.enemy.name.ifBlank { AppStrings.get(R.string.str_battle_opponent) },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = cs.error,
+                                )
+                                Text(
+                                    text = "${state.enemyLoadingProgress}%",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = cs.error,
+                                )
+                            }
+                            LinearProgressIndicator(
+                                progress = { (state.enemyLoadingProgress / 100f).coerceIn(0f, 1f) },
+                                color = cs.error,
+                                trackColor = cs.surfaceContainerHighest,
+                                modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
+                            )
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    text = state.me.name.ifBlank { AppStrings.get(R.string.str_battle_you) },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = cs.primary,
+                                )
+                                Text(
+                                    text = "${state.myLoadingProgress}%",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = cs.primary,
+                                )
+                            }
+                            LinearProgressIndicator(
+                                progress = { (state.myLoadingProgress / 100f).coerceIn(0f, 1f) },
+                                color = cs.primary,
+                                trackColor = cs.surfaceContainerHighest,
+                                modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
+                            )
+                        }
+                    }
+                }
 
                 Spacer(Modifier.height(4.dp))
 
@@ -745,6 +802,7 @@ private fun BattleEnemyRosterBand(
                         hpColor = cs.error,
                         mpColor = cs.tertiary,
                         canSummon = false,
+                        summonCooldownSec = 0f,
                         onClick = null,
                         modifier = Modifier.weight(1f),
                     )
@@ -771,11 +829,11 @@ private fun BattleEnemyRosterBand(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    ShapedIconBadge(
-                        icon = SolarIcons.LineDuotone.Gamepad.imageVector,
-                        style = BadgeStyle.Error,
-                        size = 34.dp,
-                        iconSize = 18.dp,
+                    Image(
+                        painter = painterResource(id = R.drawable.battle_trainer_female),
+                        contentDescription = enemy.name,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)),
                     )
                     if (emojiIndex != null && emojiIndex in BATTLE_QUICK_EMOJIS.indices) {
                         Image(
@@ -1076,11 +1134,11 @@ private fun BattlePlayerRosterBand(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    ShapedIconBadge(
-                        icon = SolarIcons.LineDuotone.Bolt.imageVector,
-                        style = if (skillReady) BadgeStyle.Default else BadgeStyle.Tertiary,
-                        size = 36.dp,
-                        iconSize = 18.dp,
+                    Image(
+                        painter = painterResource(id = R.drawable.battle_trainer_male),
+                        contentDescription = me.name,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)),
                     )
                     if (myEmojiIndex != null && myEmojiIndex in BATTLE_QUICK_EMOJIS.indices) {
                         Image(
@@ -1114,12 +1172,19 @@ private fun BattlePlayerRosterBand(
                 val list = me.pokemons.take(3)
                 for (slot in 0 until 3) {
                     val pk = list.getOrNull(slot)
-                    val canSummon = pk != null && !pk.isLose && !pk.isPlay
+                    val cooldownSec =
+                        if (pk != null && !pk.isPlay && !pk.isLose && pk.summonCp > me.cp) {
+                            (pk.summonCp - me.cp) / 10f
+                        } else {
+                            0f
+                        }
+                    val canSummon = pk != null && !pk.isLose && !pk.isPlay && cooldownSec <= 0f
                     BattleRosterSlotCard(
                         pokemon = pk,
                         hpColor = cs.primary,
                         mpColor = cs.tertiary,
                         canSummon = canSummon,
+                        summonCooldownSec = cooldownSec,
                         onClick = if (canSummon && pk != null) ({ onSummon(pk.id) }) else null,
                         modifier = Modifier.weight(1f),
                     )
@@ -1135,6 +1200,7 @@ private fun BattleRosterSlotCard(
     hpColor: Color,
     mpColor: Color,
     canSummon: Boolean,
+    summonCooldownSec: Float,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -1175,7 +1241,22 @@ private fun BattleRosterSlotCard(
                         modifier = Modifier.fillMaxSize().padding(6.dp),
                     )
 
-                    if (canSummon) {
+                    if (summonCooldownSec > 0f && !pokemon.isPlay && !pokemon.isLose) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(Color(0xFF0F172A).copy(alpha = 0.56f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "%.1fs".format(summonCooldownSec),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White,
+                            )
+                        }
+                    } else if (canSummon) {
                         Surface(
                             shape = CircleShape,
                             color = Color(0xFF0F172A).copy(alpha = 0.72f),
