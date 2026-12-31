@@ -1615,6 +1615,7 @@
     <string name="str_battle_ranking">Rank</string>
     <string name="str_battle_win">Win</string>
     <string name="str_battle_lose">Lose</string>
+    <string name="str_battle_draw">Draw</string>
     <string name="str_battle_team_slots">Active Battle Team (3 Slots)</string>
     <string name="fmt_battle_slot_empty">Slot %1$d</string>
     <string name="fmt_battle_pick_slot">Pick Pokemon for Slot %1$d</string>

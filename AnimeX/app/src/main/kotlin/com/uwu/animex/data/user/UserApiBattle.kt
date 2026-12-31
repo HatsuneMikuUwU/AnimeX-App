@@ -111,6 +111,12 @@ data class BattleHistoryEntry(
     val isWin: Boolean
         get() = status.equals("win", ignoreCase = true) || status == "1"
 
+    val isLose: Boolean
+        get() = status.equals("lose", ignoreCase = true) || status == "-1" || status == "2"
+
+    val isDraw: Boolean
+        get() = status.equals("draw", ignoreCase = true) || status == "0" || (!isWin && !isLose)
+
     val pokemonUrls: List<String>
         get() = listOf(pk1, pk2, pk3).mapNotNull { raw -> raw.takeIf { it.isNotBlank() }?.let(PokemonAvatar::resolveUrl) }
 }

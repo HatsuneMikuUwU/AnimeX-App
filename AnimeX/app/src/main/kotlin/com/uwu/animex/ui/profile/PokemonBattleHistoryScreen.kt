@@ -210,18 +210,21 @@ private fun BattleHistoryRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        val (badgeBg, badgeFg, badgeRes) =
+            when {
+                entry.isWin -> Triple(cs.primaryContainer, cs.onPrimaryContainer, R.string.str_battle_win)
+                entry.isLose -> Triple(cs.errorContainer, cs.onErrorContainer, R.string.str_battle_lose)
+                else -> Triple(cs.tertiaryContainer, cs.onTertiaryContainer, R.string.str_battle_draw)
+            }
         Surface(
-            color = if (entry.isWin) cs.primaryContainer else cs.errorContainer,
+            color = badgeBg,
             shape = RoundedCornerShape(12.dp),
         ) {
             Text(
-                text =
-                    AppStrings.get(
-                        if (entry.isWin) R.string.str_battle_win else R.string.str_battle_lose,
-                    ),
+                text = AppStrings.get(badgeRes),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
-                color = if (entry.isWin) cs.onPrimaryContainer else cs.onErrorContainer,
+                color = badgeFg,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
             )
         }
