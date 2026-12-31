@@ -933,13 +933,13 @@ object UserApi {
 
     suspend fun evolvePokemon(pokemonId: String): String? = UserApiBag.evolvePokemon(pokemonId)
 
-    suspend fun shopPokemon(): PokemonShopData = UserApiShop.shopPokemon()
+    suspend fun shopPokemon(forceRefresh: Boolean = false): PokemonShopData = UserApiShop.shopPokemon(forceRefresh)
 
     suspend fun buyPokemon(pokemonId: String): String? = UserApiShop.buyPokemon(pokemonId)
 
     suspend fun exchangeCoinToGem(): String? = UserApiShop.exchangeCoinToGem()
 
-    suspend fun coinPackages(): List<CoinPackage> = UserApiShop.coinPackages()
+    suspend fun coinPackages(forceRefresh: Boolean = false): List<CoinPackage> = UserApiShop.coinPackages(forceRefresh = forceRefresh)
 
     suspend fun createCoinPaymentLink(coinId: String): String = UserApiShop.createCoinPaymentLink(coinId)
 

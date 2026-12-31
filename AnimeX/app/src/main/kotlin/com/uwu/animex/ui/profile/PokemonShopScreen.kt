@@ -69,6 +69,7 @@ import com.uwu.animex.data.user.CoinPackage
 import com.uwu.animex.data.user.PokemonShopData
 import com.uwu.animex.data.user.PokemonShopItem
 import com.uwu.animex.data.user.UserApi
+import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
@@ -106,6 +107,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Stars
 import io.github.wolfeleo2.solaricons.lineduotone.TagPrice
 import io.github.wolfeleo2.solaricons.lineduotone.TransferHorizontal
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 private const val COIN_TO_GEM_RATE = 500
 
@@ -123,11 +125,14 @@ fun PokemonShopScreen(onBack: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     val uriHandler = LocalUriHandler.current
     val myId = UserSession.userId()
+    val countryCode = remember { Locale.getDefault().country.ifBlank { "ID" } }
+    val initialShop = remember(myId) { UserDiskCache.peekPokemonShop(myId) }
+    val initialCoins = remember(countryCode) { UserDiskCache.peekCoinPackages(countryCode).orEmpty() }
 
-    var loading by remember(myId) { mutableStateOf(true) }
+    var loading by remember(myId) { mutableStateOf(initialShop == null) }
     var refreshing by remember(myId) { mutableStateOf(false) }
     var error by remember(myId) { mutableStateOf<String?>(null) }
-    var shop by remember(myId) { mutableStateOf(PokemonShopData()) }
+    var shop by remember(myId) { mutableStateOf(initialShop ?: PokemonShopData()) }
     var filterName by rememberSaveable { mutableStateOf(ShopFilter.ALL.name) }
     var filterMenuOpen by remember { mutableStateOf(false) }
     var selectedItem by remember { mutableStateOf<PokemonShopItem?>(null) }
@@ -139,8 +144,8 @@ fun PokemonShopScreen(onBack: () -> Unit) {
     var showBuyCoinSheet by remember { mutableStateOf(false) }
     var coinLoading by remember { mutableStateOf(false) }
     var coinError by remember { mutableStateOf<String?>(null) }
-    var coinPackages by remember { mutableStateOf<List<CoinPackage>>(emptyList()) }
-    var selectedCoinPkgId by remember { mutableStateOf<String?>(null) }
+    var coinPackages by remember(countryCode) { mutableStateOf(initialCoins) }
+    var selectedCoinPkgId by remember(countryCode) { mutableStateOf(initialCoins.firstOrNull()?.id) }
     var coinPayBusy by remember { mutableStateOf(false) }
 
     val filter = remember(filterName) { runCatching { ShopFilter.valueOf(filterName) }.getOrDefault(ShopFilter.ALL) }
@@ -153,7 +158,13 @@ fun PokemonShopScreen(onBack: () -> Unit) {
         }
         error = null
         scope.launch {
-            runSuspendCatching { UserApi.shopPokemon() }
+            if (!isPullRefresh && shop.items.isEmpty()) {
+                UserDiskCache.readStalePokemonShop(myId)?.takeIf { it.items.isNotEmpty() }?.let { stale ->
+                    shop = stale
+                    loading = false
+                }
+            }
+            runSuspendCatching { UserApi.shopPokemon(forceRefresh = isPullRefresh) }
                 .onSuccess { shop = it }
                 .onFailure { error = it.message }
             loading = false
@@ -161,18 +172,31 @@ fun PokemonShopScreen(onBack: () -> Unit) {
         }
     }
 
-    fun loadCoinPackages() {
-        coinLoading = true
+    fun loadCoinPackages(forceRefresh: Boolean = false) {
+        if (coinPackages.isEmpty()) {
+            coinLoading = true
+        }
         coinError = null
         scope.launch {
-            runSuspendCatching { UserApi.coinPackages() }
+            if (!forceRefresh && coinPackages.isEmpty()) {
+                UserDiskCache.readStaleCoinPackages(countryCode)?.takeIf { it.isNotEmpty() }?.let { stale ->
+                    coinPackages = stale
+                    if (selectedCoinPkgId == null || stale.none { it.id == selectedCoinPkgId }) {
+                        selectedCoinPkgId = stale.firstOrNull()?.id
+                    }
+                    coinLoading = false
+                }
+            }
+            runSuspendCatching { UserApi.coinPackages(forceRefresh = forceRefresh) }
                 .onSuccess { list ->
                     coinPackages = list
                     if (selectedCoinPkgId == null || list.none { it.id == selectedCoinPkgId }) {
                         selectedCoinPkgId = list.firstOrNull()?.id
                     }
                 }.onFailure { err ->
-                    coinError = err.message ?: AppStrings.get(R.string.str_shop_coin_load_failed)
+                    if (coinPackages.isEmpty()) {
+                        coinError = err.message ?: AppStrings.get(R.string.str_shop_coin_load_failed)
+                    }
                 }
             coinLoading = false
         }
@@ -526,7 +550,7 @@ fun PokemonShopScreen(onBack: () -> Unit) {
                 error = coinError,
                 paying = coinPayBusy,
                 onSelect = { selectedCoinPkgId = it },
-                onRetry = { loadCoinPackages() },
+                onRetry = { loadCoinPackages(forceRefresh = true) },
                 onCancel = { if (!coinPayBusy) showBuyCoinSheet = false },
                 onPay = { pkg ->
                     if (coinPayBusy) return@CoinTopUpSheetContent

@@ -160,14 +160,20 @@ internal object UserApiShop {
         )
     }
 
-    suspend fun shopPokemon(): PokemonShopData {
+    suspend fun shopPokemon(forceRefresh: Boolean = false): PokemonShopData {
+        val cacheKey = UserSession.userId()?.takeIf { it.isNotBlank() } ?: "0"
+        if (!forceRefresh) {
+            UserDiskCache.getPokemonShop(cacheKey)?.let { return it }
+        }
         val root =
             UserApiCore.request(
                 method = "GET",
                 path = PATH_SHOP_POKEMON,
                 authed = true,
             )
-        return parseShop(root)
+        val parsed = parseShop(root)
+        UserDiskCache.putPokemonShop(cacheKey, parsed)
+        return parsed
     }
 
     suspend fun buyPokemon(pokemonId: String): String? {
@@ -179,6 +185,8 @@ internal object UserApiShop {
                 authed = true,
             )
         UserDiskCache.clearPokemonBag()
+        UserDiskCache.clearPokemonShop()
+        UserDiskCache.clearPokemonShop()
         UserDiskCache.clearBattleCaches()
         AnimeinProfileCache.clear()
         return UserApiCore.messageOf(root)
@@ -197,7 +205,14 @@ internal object UserApiShop {
         return UserApiCore.messageOf(root)
     }
 
-    suspend fun coinPackages(countryCode: String = Locale.getDefault().country.ifBlank { "ID" }): List<CoinPackage> {
+    suspend fun coinPackages(
+        countryCode: String = Locale.getDefault().country.ifBlank { "ID" },
+        forceRefresh: Boolean = false,
+    ): List<CoinPackage> {
+        val cacheKey = countryCode.trim().uppercase(Locale.ROOT).ifBlank { "ID" }
+        if (!forceRefresh) {
+            UserDiskCache.getCoinPackages(cacheKey)?.let { return it }
+        }
         val root =
             UserApiCore.request(
                 method = "GET",
@@ -207,7 +222,7 @@ internal object UserApiShop {
             )
         val data = UserApiCore.dataOf(root) ?: root
         val arr: JsonArray? = data.get("coin")?.takeIf { it.isJsonArray }?.asJsonArray
-        return buildList {
+        val list = buildList {
             if (arr != null) {
                 for (el in arr) {
                     val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
@@ -234,6 +249,10 @@ internal object UserApiShop {
                 }
             }
         }
+        if (list.isNotEmpty()) {
+            UserDiskCache.putCoinPackages(cacheKey, list)
+        }
+        return list
     }
 
     suspend fun createCoinPaymentLink(coinId: String): String {
