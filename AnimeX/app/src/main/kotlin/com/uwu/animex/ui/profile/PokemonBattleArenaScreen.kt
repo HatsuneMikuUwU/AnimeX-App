@@ -251,9 +251,9 @@ fun PokemonBattleArenaScreen(
         }
     }
 
-    LaunchedEffect(state.noticeMessage) {
+    LaunchedEffect(state.noticeSeq, state.noticeMessage) {
         val msg = state.noticeMessage ?: return@LaunchedEffect
-        snackbar.show(this, msg)
+        snackbar.show(scope, msg)
         client.clearNotice()
     }
 

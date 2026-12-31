@@ -367,7 +367,6 @@ fun PokemonBattleScreen(
     // Confirmation dialog for Rank & Training battle
     pendingConfirmMode?.let { mode ->
         val isRank = mode == "RANK"
-        val currentCoin = info?.coin?.ifBlank { "0" } ?: "0"
         AppDialog(
             icon = if (isRank) SolarIcons.LineDuotone.CupStar.imageVector else SolarIcons.LineDuotone.Play.imageVector,
             title =
@@ -376,43 +375,18 @@ fun PokemonBattleScreen(
                 ),
             onDismiss = { pendingConfirmMode = null },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text =
-                            AppStrings.get(
-                                if (isRank) {
-                                    R.string.str_battle_confirm_rank_message
-                                } else {
-                                    R.string.str_battle_confirm_training_message
-                                },
-                            ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = cs.onSurfaceVariant,
-                    )
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = cs.surfaceContainerHigh,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = AppStrings.get(R.string.str_battle_confirm_coin_label),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = cs.onSurfaceVariant,
-                            )
-                            Text(
-                                text = currentCoin,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = cs.primary,
-                            )
-                        }
-                    }
-                }
+                Text(
+                    text =
+                        AppStrings.get(
+                            if (isRank) {
+                                R.string.str_battle_confirm_rank_message
+                            } else {
+                                R.string.str_battle_confirm_training_message
+                            },
+                        ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = cs.onSurfaceVariant,
+                )
             },
             confirmButton = {
                 DialogConfirmButton(AppStrings.get(R.string.str_battle_confirm_start)) {

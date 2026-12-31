@@ -147,6 +147,7 @@ data class BattleRealtimeState(
     val winnerId: String? = null,
     val isDraw: Boolean = false,
     val noticeMessage: String? = null,
+    val noticeSeq: Long = 0L,
     val errorMessage: String? = null,
 ) {
     val isVictory: Boolean
@@ -176,6 +177,7 @@ class BattleRealtimeClient(
     private var popupSeq: Long = 0L
     private var attackSeqCounter: Long = 0L
     private var skillSeqCounter: Long = 0L
+    private var noticeSeqCounter: Long = 0L
     private var myEmojiSeqCounter: Long = 0L
     private var enemyEmojiSeqCounter: Long = 0L
 
@@ -383,7 +385,7 @@ class BattleRealtimeClient(
                 val msg = dataObj.optString("message").ifBlank { obj.optString("message") }
                 _state.update { cur ->
                     if (cur.phase == BattlePhase.BATTLING) {
-                        cur.copy(noticeMessage = msg.ifBlank { "Aksi battle ditolak server." })
+                        cur.copy(noticeMessage = msg.ifBlank { "Aksi battle ditolak server." }, noticeSeq = ++noticeSeqCounter)
                     } else {
                         cur.copy(
                             phase = BattlePhase.ERROR,
@@ -615,8 +617,12 @@ class BattleRealtimeClient(
             }
 
             "battle_skill_failed" -> {
-                val msg = dataObj.optString("message").ifBlank { "Skill belum bisa digunakan." }
-                _state.update { it.copy(noticeMessage = msg) }
+                val msg =
+                    dataObj
+                        .optString("message")
+                        .ifBlank { obj.optString("message") }
+                        .ifBlank { "Skill belum bisa digunakan." }
+                _state.update { it.copy(noticeMessage = msg, noticeSeq = ++noticeSeqCounter) }
             }
 
             "battle_emoji" -> {
