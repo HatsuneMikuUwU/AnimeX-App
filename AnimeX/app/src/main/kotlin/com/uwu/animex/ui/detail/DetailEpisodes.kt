@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
@@ -697,121 +696,120 @@ internal fun EpisodeListContent(
                 beyondViewportPageCount = 1,
                 modifier = Modifier.fillMaxSize(),
             ) { currentTab ->
-        when (currentTab) {
-            0 ->
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
-                    state = infoState,
-                    contentPadding =
-                        androidx.compose.foundation.layout.PaddingValues(
-                            top = (if (isLandscape()) 0.dp else 8.dp) + LocalTopInset.current,
-                            bottom = LocalBottomInset.current,
-                        ),
-                ) {
-                    item(key = "header", contentType = "header") {
-                        Header(
-                            id = id,
-                            movie,
-                            episodes,
-                            playTarget = playTarget,
-                            isResume = isResumeTarget,
-                            isContinueNext = isContinueNext,
-                            resolving = playResolving,
-                            histIdx = histIdx,
-                            onPlay = play,
-                            isWaiting = isWaitingStatus,
-                            onOpenPosters = onOpenPosterGallery,
-                            onOpenCovers = onOpenCoverGallery,
-                            cuplixEnabled = cuplixEnabled,
-                            onOpenMovieCuplix = onOpenMovieCuplix,
-                            onOpenMovieContributors = onOpenMovieContributors,
-                            scores = scores,
-                            syncSource = source,
-                            clearLogoUrl = clearLogoUrl,
+                when (currentTab) {
+                    0 ->
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                            state = infoState,
+                            contentPadding =
+                                androidx.compose.foundation.layout.PaddingValues(
+                                    top = (if (isLandscape()) 0.dp else 8.dp) + LocalTopInset.current,
+                                    bottom = LocalBottomInset.current,
+                                ),
+                        ) {
+                            item(key = "header", contentType = "header") {
+                                Header(
+                                    id = id,
+                                    movie,
+                                    episodes,
+                                    playTarget = playTarget,
+                                    isResume = isResumeTarget,
+                                    isContinueNext = isContinueNext,
+                                    resolving = playResolving,
+                                    histIdx = histIdx,
+                                    onPlay = play,
+                                    isWaiting = isWaitingStatus,
+                                    onOpenPosters = onOpenPosterGallery,
+                                    onOpenCovers = onOpenCoverGallery,
+                                    cuplixEnabled = cuplixEnabled,
+                                    onOpenMovieCuplix = onOpenMovieCuplix,
+                                    onOpenMovieContributors = onOpenMovieContributors,
+                                    scores = scores,
+                                    syncSource = source,
+                                    clearLogoUrl = clearLogoUrl,
+                                    onOpen = onOpen,
+                                    snackbar = snackbar,
+                                )
+                            }
+                            item(key = "themes", contentType = "themes") {
+                                DetailThemesSection(
+                                    movie = movie,
+                                    themes = themes,
+                                    loading = themesLoading,
+                                )
+                            }
+                            item(key = "trailers", contentType = "trailers") {
+                                TrailerRow(trailers = trailers, loading = trailersLoading)
+                            }
+                            item(key = "header-spacer") {
+                                val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
+                                Spacer(
+                                    Modifier.height(
+                                        fabClearance(stacked = if (animeinAccountEnabled) 52.dp else 0.dp),
+                                    ),
+                                )
+                            }
+                        }
+                    1 ->
+                        if (isWaitingStatus) {
+                            EpisodesNotAiredTab(Modifier.fillMaxSize())
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
+                                state = episodeState,
+                                contentPadding =
+                                    androidx.compose.foundation.layout.PaddingValues(
+                                        top = 12.dp + LocalTopInset.current,
+                                        bottom = fabClearance(stacked = 52.dp) + LocalBottomInset.current,
+                                    ),
+                            ) {
+                                items(
+                                    if (oldest) oldestEps else episodes,
+                                    key = { it.id ?: "${it.index}-${it.title}" },
+                                    contentType = { "episode" },
+                                ) { ep ->
+                                    val epNum = ep.index?.trim()?.toIntOrNull()
+                                    val epDownload by remember(ep.id) { Downloads.itemFlow(ep.id) }
+                                        .collectAsStateWithLifecycle(initialValue = Downloads.item(ep.id))
+                                    EpisodeRow(
+                                        ep,
+                                        fallbackImage = episodeFallbackImage,
+                                        download = epDownload,
+                                        malWatched = malWatched,
+                                        onDownload = { download(ep) },
+                                        onLongClick = { actionEp = ep },
+                                        meta = epNum?.let { aniZip?.episodes?.get(it) },
+                                        isFiller = episodeFlags.isFiller(epNum),
+                                        isRecap = episodeFlags.isRecap(epNum),
+                                        modifier = Modifier,
+                                    ) { play(ep) }
+                                }
+                                if (if (oldest) oldestLoading else loadingMore) {
+                                    items(
+                                        count = 12,
+                                        key = { "episode-placeholder-$it" },
+                                        contentType = { "episodePlaceholder" },
+                                    ) { EpisodeRowPlaceholder() }
+                                }
+                            }
+                        }
+                    2 ->
+                        SeasonListTab(
+                            seasons = seasons,
+                            currentId = movie?.id ?: id,
+                            listState = seasonState,
+                            modifier = Modifier.fillMaxSize(),
                             onOpen = onOpen,
-                            snackbar = snackbar,
                         )
-                    }
-                    item(key = "themes", contentType = "themes") {
-                        DetailThemesSection(
-                            movie = movie,
-                            themes = themes,
-                            loading = themesLoading,
+                    else ->
+                        CharacterListTab(
+                            characters = characters,
+                            loading = charactersLoading,
+                            listState = characterState,
+                            modifier = Modifier.fillMaxSize(),
                         )
-                    }
-                    item(key = "trailers", contentType = "trailers") {
-                        TrailerRow(trailers = trailers, loading = trailersLoading)
-                    }
-                    item(key = "header-spacer") {
-                        val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
-                        Spacer(
-                            Modifier.height(
-                                fabClearance(stacked = if (animeinAccountEnabled) 52.dp else 0.dp),
-                            ),
-                        )
-                    }
                 }
-            1 ->
-                if (isWaitingStatus) {
-                    EpisodesNotAiredTab(Modifier.fillMaxSize())
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
-                        state = episodeState,
-                        contentPadding =
-                            androidx.compose.foundation.layout.PaddingValues(
-                                top = 12.dp + LocalTopInset.current,
-                                bottom = fabClearance(stacked = 52.dp) + LocalBottomInset.current,
-                            ),
-                    ) {
-                        items(
-                            if (oldest) oldestEps else episodes,
-                            key = { it.id ?: "${it.index}-${it.title}" },
-                            contentType = { "episode" },
-                        ) { ep ->
-                            val epNum = ep.index?.trim()?.toIntOrNull()
-                            val epDownload by remember(ep.id) { Downloads.itemFlow(ep.id) }
-                                .collectAsStateWithLifecycle(initialValue = Downloads.item(ep.id))
-                            EpisodeRow(
-                                ep,
-                                fallbackImage = episodeFallbackImage,
-                                download = epDownload,
-                                malWatched = malWatched,
-                                onDownload = { download(ep) },
-                                onLongClick = { actionEp = ep },
-                                meta = epNum?.let { aniZip?.episodes?.get(it) },
-                                isFiller = episodeFlags.isFiller(epNum),
-                                isRecap = episodeFlags.isRecap(epNum),
-                                modifier = Modifier,
-                            ) { play(ep) }
-                        }
-                        if (if (oldest) oldestLoading else loadingMore) {
-                            items(
-                                count = 12,
-                                key = { "episode-placeholder-$it" },
-                                contentType = { "episodePlaceholder" },
-                            ) { EpisodeRowPlaceholder() }
-                        }
-                    }
-                }
-            2 ->
-                SeasonListTab(
-                    seasons = seasons,
-                    currentId = movie?.id ?: id,
-                    listState = seasonState,
-                    modifier = Modifier.fillMaxSize(),
-                    onOpen = onOpen,
-                )
-            else ->
-                CharacterListTab(
-                    characters = characters,
-                    loading = charactersLoading,
-                    listState = characterState,
-                    modifier = Modifier.fillMaxSize(),
-                )
-        }
-    }
-
+            }
         }
         androidx.compose.animation.AnimatedVisibility(
             visible = episodeSearchExpanded,

@@ -124,29 +124,32 @@ fun AniListProfileScreen(
                 tab = tab,
                 pagerState = mainPagerState.pagerState,
                 heroActions =
-                    u?.name?.takeIf { it.isNotBlank() }?.let { profileName ->
-                        val profileUrl = AniList.PROFILE_URL + profileName
-                        listOf(
-                            ProfileHeroAction(
-                                label = AppStrings.get(R.string.str_open),
-                                icon = SolarIcons.LineDuotone.SquareShareLine.imageVector,
-                                primary = true,
-                                onClick = { uriHandler.openUri(profileUrl) },
-                            ),
-                            ProfileHeroAction(
-                                label = AppStrings.get(R.string.str_share),
-                                icon = SolarIcons.LineDuotone.Share.imageVector,
-                                onClick = {
-                                    val send =
-                                        Intent(Intent.ACTION_SEND).apply {
-                                            type = "text/plain"
-                                            putExtra(Intent.EXTRA_TEXT, profileUrl)
-                                        }
-                                    val _ = runCatching { context.startActivity(Intent.createChooser(send, null)) }
-                                },
-                            ),
-                        )
-                    }.orEmpty(),
+                    u
+                        ?.name
+                        ?.takeIf { it.isNotBlank() }
+                        ?.let { profileName ->
+                            val profileUrl = AniList.PROFILE_URL + profileName
+                            listOf(
+                                ProfileHeroAction(
+                                    label = AppStrings.get(R.string.str_open),
+                                    icon = SolarIcons.LineDuotone.SquareShareLine.imageVector,
+                                    primary = true,
+                                    onClick = { uriHandler.openUri(profileUrl) },
+                                ),
+                                ProfileHeroAction(
+                                    label = AppStrings.get(R.string.str_share),
+                                    icon = SolarIcons.LineDuotone.Share.imageVector,
+                                    onClick = {
+                                        val send =
+                                            Intent(Intent.ACTION_SEND).apply {
+                                                type = "text/plain"
+                                                putExtra(Intent.EXTRA_TEXT, profileUrl)
+                                            }
+                                        val _ = runCatching { context.startActivity(Intent.createChooser(send, null)) }
+                                    },
+                                ),
+                            )
+                        }.orEmpty(),
                 historyContent = {
                     ProfileHistorySection(
                         state = historyState,

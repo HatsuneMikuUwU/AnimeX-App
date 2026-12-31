@@ -1,6 +1,4 @@
 @file:OptIn(
-
-
     ExperimentalMaterial3Api::class,
     ExperimentalMaterial3ExpressiveApi::class,
     ExperimentalLayoutApi::class,
@@ -90,7 +88,6 @@ import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppDropdownMenu
-import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
@@ -108,6 +105,7 @@ import com.uwu.animex.ui.common.SteadyAsyncImage
 import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.cardBackground
+import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
@@ -133,11 +131,11 @@ import io.github.wolfeleo2.solaricons.lineduotone.StarsMinimalistic
 import io.github.wolfeleo2.solaricons.lineduotone.TrashBinTrash
 import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
 import io.github.wolfeleo2.solaricons.lineduotone.UsersGroupRounded
-import java.text.NumberFormat
-import java.util.Locale
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import top.yukonga.miuix.kmp.squircle.squircleClip
+import java.text.NumberFormat
+import java.util.Locale
 import io.github.wolfeleo2.solaricons.lineduotone.History as HistoryLine
 
 internal const val LOAD_MORE_THRESHOLD_PX = 400
@@ -375,7 +373,6 @@ fun AnimeinProfileScreen(
             }
         }
     }
-
 }
 
 @Composable
@@ -1028,51 +1025,51 @@ fun ProfileGalleryScreen(
                                             .fillMaxWidth()
                                             .aspectRatio(if (item.type == "cover") 16f / 10f else 0.72f)
                                             .squircleClip(18.dp)
-                                        .background(cs.surfaceContainerHigh)
-                                        .hapticClick {
-                                            if (item.movieId.isNotBlank()) {
-                                                onOpenDetail(item.movieId)
+                                            .background(cs.surfaceContainerHigh)
+                                            .hapticClick {
+                                                if (item.movieId.isNotBlank()) {
+                                                    onOpenDetail(item.movieId)
+                                                }
+                                            },
+                                    ) {
+                                        SteadyAsyncImage(
+                                            url = item.image,
+                                            contentDescription = null,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize(),
+                                        )
+                                        if (item.adminChoice) {
+                                            Surface(
+                                                color = cs.primary,
+                                                shape = CircleShape,
+                                                modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+                                            ) {
+                                                Icon(
+                                                    SolarIcons.LineDuotone.Star.imageVector,
+                                                    contentDescription = null,
+                                                    tint = cs.onPrimary,
+                                                    modifier = Modifier.padding(4.dp).size(12.dp),
+                                                )
                                             }
-                                        },
-                                ) {
-                                    SteadyAsyncImage(
-                                        url = item.image,
-                                        contentDescription = null,
-                                        contentScale = ContentScale.Crop,
-                                        modifier = Modifier.fillMaxSize(),
-                                    )
-                                    if (item.adminChoice) {
-                                        Surface(
-                                            color = cs.primary,
-                                            shape = CircleShape,
-                                            modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-                                        ) {
-                                            Icon(
-                                                SolarIcons.LineDuotone.Star.imageVector,
-                                                contentDescription = null,
-                                                tint = cs.onPrimary,
-                                                modifier = Modifier.padding(4.dp).size(12.dp),
-                                            )
                                         }
-                                    }
-                                    if (item.point > 0) {
-                                        Surface(
-                                            color = cs.surface.copy(alpha = 0.82f),
-                                            shape = CircleShape,
-                                            modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
-                                        ) {
-                                            Text(
-                                                "${item.point} pts",
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = cs.onSurface,
-                                                fontWeight = FontWeight.SemiBold,
-                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                            )
+                                        if (item.point > 0) {
+                                            Surface(
+                                                color = cs.surface.copy(alpha = 0.82f),
+                                                shape = CircleShape,
+                                                modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
+                                            ) {
+                                                Text(
+                                                    "${item.point} pts",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = cs.onSurface,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                                )
+                                            }
                                         }
                                     }
                                 }
                             }
-                        }
                             ScrollEdgeButtons(
                                 gridState = gridState,
                                 bottomPadding = 16.dp + LocalBottomInset.current,
@@ -1114,8 +1111,7 @@ fun ProfileMedalsScreen(
         scope.launch {
             runSuspendCatching {
                 if (isSelf) UserApi.myMedals() else UserApi.otherProfileMedals(userId)
-            }
-                .onSuccess { medals = it }
+            }.onSuccess { medals = it }
                 .onFailure { error = it.message }
             loading = false
             refreshing = false
@@ -1183,75 +1179,75 @@ fun ProfileMedalsScreen(
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 itemsIndexed(medals, key = { i, m -> "${m.id}:$i" }) { index, medal ->
-                                val shape = groupedItemShape(index, medals.size)
-                                Row(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .clip(shape)
-                                        .cardBackground()
-                                        .alpha(if (medal.active) 1f else 0.58f)
-                                        .padding(horizontal = 14.dp, vertical = 12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    Box(
+                                    val shape = groupedItemShape(index, medals.size)
+                                    Row(
                                         Modifier
-                                            .size(44.dp)
-                                            .clip(MaterialShapes.Cookie9Sided.toShape())
-                                            .background(
-                                                if (medal.active) {
-                                                    cs.primaryContainer
-                                                } else {
-                                                    cs.surfaceContainerHighest
-                                                },
-                                            ),
-                                        contentAlignment = Alignment.Center,
+                                            .fillMaxWidth()
+                                            .clip(shape)
+                                            .cardBackground()
+                                            .alpha(if (medal.active) 1f else 0.58f)
+                                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                                     ) {
-                                        if (!medal.image.isNullOrBlank()) {
-                                            SteadyAsyncImage(
-                                                url = medal.image,
-                                                contentDescription = medal.name,
-                                                contentScale = ContentScale.Crop,
-                                                modifier = Modifier.fillMaxSize(),
-                                            )
-                                        } else {
-                                            Icon(
-                                                SolarIcons.BoldDuotone.MedalRibbonStar.imageVector,
-                                                contentDescription = null,
-                                                tint = if (medal.active) cs.onPrimaryContainer else cs.onSurfaceVariant,
-                                                modifier = Modifier.size(22.dp),
-                                            )
+                                        Box(
+                                            Modifier
+                                                .size(44.dp)
+                                                .clip(MaterialShapes.Cookie9Sided.toShape())
+                                                .background(
+                                                    if (medal.active) {
+                                                        cs.primaryContainer
+                                                    } else {
+                                                        cs.surfaceContainerHighest
+                                                    },
+                                                ),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            if (!medal.image.isNullOrBlank()) {
+                                                SteadyAsyncImage(
+                                                    url = medal.image,
+                                                    contentDescription = medal.name,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = Modifier.fillMaxSize(),
+                                                )
+                                            } else {
+                                                Icon(
+                                                    SolarIcons.BoldDuotone.MedalRibbonStar.imageVector,
+                                                    contentDescription = null,
+                                                    tint = if (medal.active) cs.onPrimaryContainer else cs.onSurfaceVariant,
+                                                    modifier = Modifier.size(22.dp),
+                                                )
+                                            }
                                         }
-                                    }
-                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(
-                                            medal.name,
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = cs.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                        if (medal.desc.isNotBlank()) {
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                             Text(
-                                                medal.desc,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = cs.onSurfaceVariant,
-                                                maxLines = 2,
+                                                medal.name,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = cs.onSurface,
+                                                maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
                                             )
-                                        }
-                                        if (medal.progress.isNotBlank()) {
-                                            Text(
-                                                medal.progress,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = cs.primary,
-                                            )
+                                            if (medal.desc.isNotBlank()) {
+                                                Text(
+                                                    medal.desc,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = cs.onSurfaceVariant,
+                                                    maxLines = 2,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            }
+                                            if (medal.progress.isNotBlank()) {
+                                                Text(
+                                                    medal.progress,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = cs.primary,
+                                                )
+                                            }
                                         }
                                     }
                                 }
                             }
-                        }
                             ScrollEdgeButtons(
                                 listState = listState,
                                 bottomPadding = 16.dp + LocalBottomInset.current,
@@ -1283,7 +1279,10 @@ fun ProfileLoveScreen(
     var error by remember { mutableStateOf<String?>(null) }
     var users by remember { mutableStateOf<List<AnimeinLoveUser>>(emptyList()) }
 
-    fun load(targetTab: Int, isPullRefresh: Boolean) {
+    fun load(
+        targetTab: Int,
+        isPullRefresh: Boolean,
+    ) {
         val token = ++requestToken
         if (isPullRefresh) refreshing = true else loading = true
         loadingMore = false
@@ -1295,8 +1294,7 @@ fun ProfileLoveScreen(
                     users = fetched
                     page = 0
                     hasMore = fetched.isNotEmpty()
-                }
-                .onFailure {
+                }.onFailure {
                     if (token != requestToken) return@onFailure
                     error = it.message
                 }
@@ -1325,8 +1323,7 @@ fun ProfileLoveScreen(
                         page = nextPage
                         hasMore = true
                     }
-                }
-                .onFailure {
+                }.onFailure {
                     if (token != requestToken) return@onFailure
                     hasMore = false
                 }
@@ -1461,61 +1458,60 @@ fun ProfileLoveScreen(
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 itemsIndexed(users, key = { i, u -> "${u.userId}:$i" }) { index, user ->
-                                val shape = groupedItemShape(index, totalItems)
-                                Row(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .clip(shape)
-                                        .cardBackground()
-                                        .hapticClick {
-                                            if (user.userId.isNotBlank()) {
-                                                onOpenUser(user.userId, user.username, user.avatar)
-                                            }
-                                        }
-                                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    UserAvatar(
-                                        username = user.username,
-                                        size = 40.dp,
-                                        pokemon = user.avatar,
-                                    )
-                                    Column(Modifier.weight(1f)) {
-                                        Text(
-                                            user.username,
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = cs.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
+                                    val shape = groupedItemShape(index, totalItems)
+                                    Row(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .clip(shape)
+                                            .cardBackground()
+                                            .hapticClick {
+                                                if (user.userId.isNotBlank()) {
+                                                    onOpenUser(user.userId, user.username, user.avatar)
+                                                }
+                                            }.padding(horizontal = 14.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    ) {
+                                        UserAvatar(
+                                            username = user.username,
+                                            size = 40.dp,
+                                            pokemon = user.avatar,
                                         )
-                                        val meta =
-                                            buildList {
-                                                if (!user.rank.isNullOrBlank()) add("Rank #${user.rank}")
-                                                if (user.likes > 0L) add("${formatCount(user.likes)} love")
-                                                if (user.views > 0L) add("${formatCount(user.views)} views")
-                                            }.joinToString(" \u2022 ")
-                                        if (meta.isNotBlank()) {
+                                        Column(Modifier.weight(1f)) {
                                             Text(
-                                                meta,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = cs.onSurfaceVariant,
+                                                user.username,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = cs.onSurface,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
                                             )
+                                            val meta =
+                                                buildList {
+                                                    if (!user.rank.isNullOrBlank()) add("Rank #${user.rank}")
+                                                    if (user.likes > 0L) add("${formatCount(user.likes)} love")
+                                                    if (user.views > 0L) add("${formatCount(user.views)} views")
+                                                }.joinToString(" \u2022 ")
+                                            if (meta.isNotBlank()) {
+                                                Text(
+                                                    meta,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = cs.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            }
                                         }
                                     }
                                 }
-                            }
-                            if (loadingMore) {
-                                items(2, key = { "love-load-more-$it" }) { idx ->
-                                    AnimeinLoveListPlaceholderRow(
-                                        shape = groupedItemShape(users.size + idx, totalItems),
-                                    )
+                                if (loadingMore) {
+                                    items(2, key = { "love-load-more-$it" }) { idx ->
+                                        AnimeinLoveListPlaceholderRow(
+                                            shape = groupedItemShape(users.size + idx, totalItems),
+                                        )
+                                    }
                                 }
                             }
-                        }
                             ScrollEdgeButtons(
                                 listState = listState,
                                 bottomPadding = 16.dp + LocalBottomInset.current,

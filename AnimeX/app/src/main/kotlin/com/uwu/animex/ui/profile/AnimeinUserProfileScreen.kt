@@ -64,10 +64,10 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.viewmodel.AnimeinUserProfileViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.boldduotone.MedalRibbonStar
 import io.github.wolfeleo2.solaricons.lineduotone.CupStar
 import io.github.wolfeleo2.solaricons.lineduotone.Eye
 import io.github.wolfeleo2.solaricons.lineduotone.Flag
-import io.github.wolfeleo2.solaricons.boldduotone.MedalRibbonStar
 import io.github.wolfeleo2.solaricons.lineduotone.Gallery
 import io.github.wolfeleo2.solaricons.lineduotone.Heart
 import io.github.wolfeleo2.solaricons.lineduotone.SmileCircle
@@ -244,7 +244,10 @@ fun AnimeinUserProfileScreen(
                                     count = 4,
                                     icon = SolarIcons.LineDuotone.Gallery.imageVector,
                                     title = AppStrings.get(R.string.str_profile_gallery),
-                                    subtitle = AppStrings.get(R.string.fmt_profile_user_gallery_subtitle, resolvedTitle),
+                                    subtitle = AppStrings.get(
+                                        R.string.fmt_profile_user_gallery_subtitle,
+                                        resolvedTitle,
+                                    ),
                                     onClick = { onOpenGallery(userId, resolvedTitle) },
                                 )
                                 AccountActionRow(
@@ -313,7 +316,6 @@ fun AnimeinUserProfileScreen(
             dismissButton = { DialogCancelButton { if (!ui.reportBusy) reportDialog = false } },
         )
     }
-
 }
 
 @Composable

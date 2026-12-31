@@ -889,13 +889,11 @@ object UserApi {
         current: NpcTalkSession? = null,
     ): NpcTalkSession = UserApiWaifu.npcTalkChoose(npcId, eventId, flag, current)
 
-    suspend fun claimNotification(notificationId: String): String =
-        UserApiSocial.claimNotification(notificationId)
+    suspend fun claimNotification(notificationId: String): String = UserApiSocial.claimNotification(notificationId)
 
     suspend fun claimAllNotifications(): String = UserApiSocial.claimAllNotifications()
 
-    suspend fun findUsers(username: String): List<AnimeinSearchUser> =
-        UserApiSocial.findUsers(username)
+    suspend fun findUsers(username: String): List<AnimeinSearchUser> = UserApiSocial.findUsers(username)
 
     suspend fun profileGallery(targetUserId: String): List<AnimeinProfileGalleryItem> =
         UserApiSocial.profileGallery(targetUserId)

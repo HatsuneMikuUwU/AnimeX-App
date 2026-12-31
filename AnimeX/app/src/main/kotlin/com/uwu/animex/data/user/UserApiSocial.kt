@@ -906,15 +906,36 @@ internal object UserApiSocial {
             for (el in arr) {
                 val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
                 val id =
-                    obj.get("id")?.takeIf { !it.isJsonNull }?.asString?.trim()
-                        ?: obj.get("id_user")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                    obj
+                        .get("id")
+                        ?.takeIf { !it.isJsonNull }
+                        ?.asString
+                        ?.trim()
+                        ?: obj
+                            .get("id_user")
+                            ?.takeIf { !it.isJsonNull }
+                            ?.asString
+                            ?.trim()
                         ?: continue
                 val uname =
-                    obj.get("username")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                    obj
+                        .get("username")
+                        ?.takeIf { !it.isJsonNull }
+                        ?.asString
+                        ?.trim()
                         ?.takeIf { it.isNotEmpty() }
                         ?: continue
-                val rank = obj.get("rank")?.takeIf { !it.isJsonNull }?.asString?.trim()?.takeIf { it.isNotEmpty() }
-                val proRaw = obj.get("pro")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                val rank = obj
+                    .get("rank")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() }
+                val proRaw = obj
+                    .get("pro")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.trim()
                 val isPro = proRaw == "1" || proRaw.equals("true", ignoreCase = true)
                 add(
                     AnimeinSearchUser(
@@ -954,13 +975,37 @@ internal object UserApiSocial {
             val arr = data.get(key)?.takeIf { it.isJsonArray }?.asJsonArray ?: return
             for (el in arr) {
                 val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
-                val img = obj.get("image")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                val img = obj
+                    .get("image")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.trim()
+                    .orEmpty()
                 if (img.isEmpty()) continue
-                val id = obj.get("id")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
-                val movieId = obj.get("id_movie")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
-                val rawType = obj.get("type")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                val id = obj
+                    .get("id")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.trim()
+                    .orEmpty()
+                val movieId = obj
+                    .get("id_movie")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.trim()
+                    .orEmpty()
+                val rawType = obj
+                    .get("type")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.trim()
+                    .orEmpty()
                 val type = rawType.ifBlank { defaultType }.lowercase()
-                val point = obj.get("point")?.takeIf { !it.isJsonNull }?.asString?.toIntOrNull() ?: 0
+                val point = obj
+                    .get("point")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.toIntOrNull() ?: 0
                 val adminChoice = obj.get("admin_choice")?.takeIf { !it.isJsonNull }?.asString == "1"
                 result.add(
                     AnimeinProfileGalleryItem(
@@ -1021,14 +1066,42 @@ internal object UserApiSocial {
         return buildList {
             for (el in arr) {
                 val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
-                val id = obj.get("id")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
-                val name = obj.get("name")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                val id = obj
+                    .get("id")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.trim()
+                    .orEmpty()
+                val name = obj
+                    .get("name")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.trim()
+                    .orEmpty()
                 if (name.isEmpty()) continue
-                val desc = obj.get("desc")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
-                val rawImg = obj.get("image")?.takeIf { !it.isJsonNull }?.asString?.trim()
-                val activeRaw = obj.get("active")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                val desc = obj
+                    .get("desc")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.trim()
+                    .orEmpty()
+                val rawImg = obj
+                    .get("image")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.trim()
+                val activeRaw = obj
+                    .get("active")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.trim()
                 val active = activeRaw == "1" || activeRaw.equals("true", ignoreCase = true)
-                val progress = obj.get("progress")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                val progress = obj
+                    .get("progress")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.trim()
+                    .orEmpty()
                 add(
                     AnimeinMedal(
                         id = id.ifBlank { "medal_$size" },
@@ -1065,17 +1138,53 @@ internal object UserApiSocial {
             for (el in arr) {
                 val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
                 val uid =
-                    obj.get("id_user")?.takeIf { !it.isJsonNull }?.asString?.trim()
-                        ?: obj.get("id")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                    obj
+                        .get("id_user")
+                        ?.takeIf { !it.isJsonNull }
+                        ?.asString
+                        ?.trim()
+                        ?: obj
+                            .get("id")
+                            ?.takeIf { !it.isJsonNull }
+                            ?.asString
+                            ?.trim()
                         ?: continue
-                val uname = obj.get("username")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
+                val uname = obj
+                    .get("username")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.trim()
+                    .orEmpty()
                 if (uname.isEmpty()) continue
-                val id = obj.get("id")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty().ifBlank { uid }
-                val rank = obj.get("rank")?.takeIf { !it.isJsonNull }?.asString?.trim()?.takeIf { it.isNotEmpty() }
-                val proRaw = obj.get("pro")?.takeIf { !it.isJsonNull }?.asString?.trim()
+                val id = obj
+                    .get("id")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.trim()
+                    .orEmpty()
+                    .ifBlank { uid }
+                val rank = obj
+                    .get("rank")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() }
+                val proRaw = obj
+                    .get("pro")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.trim()
                 val isPro = proRaw == "1" || proRaw.equals("true", ignoreCase = true)
-                val likes = obj.get("likes")?.takeIf { !it.isJsonNull }?.asString?.toLongOrNull() ?: 0L
-                val views = obj.get("views")?.takeIf { !it.isJsonNull }?.asString?.toLongOrNull() ?: 0L
+                val likes = obj
+                    .get("likes")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.toLongOrNull() ?: 0L
+                val views = obj
+                    .get("views")
+                    ?.takeIf { !it.isJsonNull }
+                    ?.asString
+                    ?.toLongOrNull() ?: 0L
                 add(
                     AnimeinLoveUser(
                         id = id,

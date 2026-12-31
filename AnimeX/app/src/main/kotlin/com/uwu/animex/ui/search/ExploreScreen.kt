@@ -84,11 +84,11 @@ import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.UiState
-import com.uwu.animex.ui.common.UserAvatar
-import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.UiStateContent
+import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.fabBottomInset
+import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.isListScrollingUp
 import com.uwu.animex.ui.common.show
@@ -97,10 +97,10 @@ import com.uwu.animex.ui.viewmodel.ExploreViewModel
 import com.uwu.animex.ui.viewmodel.ExploreViewModels
 import com.uwu.animex.ui.viewmodel.SearchViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowRight
 import io.github.wolfeleo2.solaricons.lineduotone.ArrowLeftUp
 import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
 import io.github.wolfeleo2.solaricons.lineduotone.GalleryCheck
-import io.github.wolfeleo2.solaricons.lineduotone.AltArrowRight
 import io.github.wolfeleo2.solaricons.lineduotone.History
 import io.github.wolfeleo2.solaricons.lineduotone.MagnifierSlash
 import kotlinx.coroutines.CancellationException
@@ -262,7 +262,10 @@ fun SearchHistoryList(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            val sub = user.rank?.takeIf { it.isNotBlank() }?.let { "Rank $it" }.orEmpty()
+                            val sub = user.rank
+                                ?.takeIf { it.isNotBlank() }
+                                ?.let { "Rank $it" }
+                                .orEmpty()
                             if (sub.isNotBlank()) {
                                 Text(
                                     text = sub,

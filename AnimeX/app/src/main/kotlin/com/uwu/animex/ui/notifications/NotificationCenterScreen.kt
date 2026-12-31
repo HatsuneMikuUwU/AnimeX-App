@@ -29,10 +29,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -88,12 +88,12 @@ import io.github.wolfeleo2.solaricons.lineduotone.Broom
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
 import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
+import io.github.wolfeleo2.solaricons.lineduotone.Confetti
 import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
 import io.github.wolfeleo2.solaricons.lineduotone.Filter
 import io.github.wolfeleo2.solaricons.lineduotone.GalleryMinimalistic
 import io.github.wolfeleo2.solaricons.lineduotone.History
 import io.github.wolfeleo2.solaricons.lineduotone.Inbox
-import io.github.wolfeleo2.solaricons.lineduotone.Confetti
 import io.github.wolfeleo2.solaricons.lineduotone.Megaphone
 
 private enum class CenterTab(
@@ -489,7 +489,10 @@ fun NotificationCenterScreen(
                                                                 onClick = hapticClick { viewModel.claimAllBonuses() },
                                                                 enabled = !inbox.claimingAll,
                                                                 shapes = ButtonDefaults.shapes(),
-                                                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                                                contentPadding = PaddingValues(
+                                                                    horizontal = 14.dp,
+                                                                    vertical = 6.dp,
+                                                                ),
                                                             ) {
                                                                 if (inbox.claimingAll) {
                                                                     AppLoadingIndicator(Modifier.size(16.dp))
@@ -635,7 +638,12 @@ private fun AnimeinInboxCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     bonuses.take(3).forEach { bonus ->
-                        val label = listOfNotNull(bonus.value?.takeIf { it.isNotBlank() }, bonus.type?.takeIf { it.isNotBlank() }).joinToString(" ")
+                        val label = listOfNotNull(
+                            bonus.value?.takeIf {
+                                it.isNotBlank()
+                            },
+                            bonus.type?.takeIf { it.isNotBlank() },
+                        ).joinToString(" ")
                         if (label.isNotBlank()) {
                             Surface(
                                 shape = RoundedCornerShape(10.dp),

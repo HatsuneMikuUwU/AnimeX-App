@@ -55,8 +55,8 @@ import com.uwu.animex.data.model.ExploreItem
 import com.uwu.animex.ui.common.hapticClick
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.ArrowRight
-import kotlin.random.Random
 import top.yukonga.miuix.kmp.squircle.squircleSurface
+import kotlin.random.Random
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

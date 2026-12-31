@@ -209,7 +209,13 @@ private fun ExploreListScaffold(
                             TypeCardPalette.reshuffle()
                             viewModel.refresh()
                         },
-                        loading = { ExploreListPlaceholder(cardHeight = cardHeight, itemSpacing = itemSpacing, grouped = grouped) },
+                        loading = {
+                            ExploreListPlaceholder(
+                                cardHeight = cardHeight,
+                                itemSpacing = itemSpacing,
+                                grouped = grouped,
+                            )
+                        },
                     ) { list ->
                         if (list.isEmpty()) {
                             AnimatedEmptyState(
