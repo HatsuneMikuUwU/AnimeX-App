@@ -33,9 +33,11 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -1251,7 +1253,8 @@ private fun BattleRosterSlotCard(
                     ArenaSprite(
                         url = pokemon.spriteUrl,
                         contentDescription = pokemon.displayName,
-                        modifier = Modifier.fillMaxSize().padding(6.dp),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
                     )
 
                     if (summonCooldownSec > 0f && !pokemon.isPlay && !pokemon.isLose) {
@@ -1348,7 +1351,17 @@ private fun BattleTrainerSkillSheet(
             Triple(BattleTrainerSkill.BOOST_CRIT, R.string.str_battle_skill_weakpoint_desc, SolarIcons.LineDuotone.Bolt.imageVector),
         )
 
-    AppModalBottomSheet(onDismissRequest = onDismiss) {
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        )
+
+    AppModalBottomSheet(
+        modifier = Modifier.statusBarsPadding(),
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+    ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -1570,6 +1583,7 @@ private fun ArenaSprite(
     url: String?,
     contentDescription: String?,
     modifier: Modifier = Modifier,
+    contentScale: ContentScale = ContentScale.Fit,
 ) {
     if (url.isNullOrBlank()) {
         Box(modifier = modifier)
@@ -1580,7 +1594,7 @@ private fun ArenaSprite(
     AsyncImage(
         model = request,
         contentDescription = contentDescription,
-        contentScale = ContentScale.Fit,
+        contentScale = contentScale,
         modifier = modifier,
     )
 }
