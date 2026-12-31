@@ -1658,7 +1658,6 @@
     <string name="str_battle_active_tag">AKTIF</string>
     <string name="str_battle_skill_btn">Skill</string>
     <string name="str_battle_skill_sheet_title">Trainer Skill</string>
-    <string name="str_battle_skill_used">Terpakai</string>
     <string name="str_battle_skill_heal_desc">Pulihkan HP semua Pokemon aktif di tim</string>
     <string name="str_battle_skill_mana_desc">Reset MP semua Pokemon lawan</string>
     <string name="str_battle_skill_instinct_desc">Tingkatkan peluang Critical Hit tim kamu</string>
