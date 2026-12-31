@@ -1814,20 +1814,6 @@ private fun BattleTrainerSkillSheet(
                                     color = cs.onSurfaceVariant,
                                 )
                             }
-                            if (isUsed) {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = cs.surfaceContainerHighest,
-                                    contentColor = cs.onSurfaceVariant,
-                                ) {
-                                    Text(
-                                        text = AppStrings.get(R.string.str_battle_skill_used),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                    )
-                                }
-                            }
                         }
                     }
                 }
