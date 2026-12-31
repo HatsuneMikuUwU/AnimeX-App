@@ -598,18 +598,18 @@ internal object UserApiBattle {
         val data = UserApiCore.dataOf(root) ?: root
         val arr = firstArray(data, "slider", "list")
         val items =
-            buildList {
+            buildList<BattleSliderItem> {
                 if (arr != null) {
                     for (el in arr) {
                         val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
-                        val image = str(obj, "image").trim()
+                        val image = obj.str("image").orEmpty().trim()
                         if (image.isBlank()) continue
                         add(
                             BattleSliderItem(
-                                id = str(obj, "id"),
+                                id = obj.str("id").orEmpty(),
                                 image = image,
-                                type = str(obj, "type"),
-                                link = str(obj, "link"),
+                                type = obj.str("type").orEmpty(),
+                                link = obj.str("link").orEmpty(),
                             ),
                         )
                     }
