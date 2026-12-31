@@ -328,7 +328,7 @@ fun PokemonBattleScreen(
                                                 top = LocalTopInset.current + 16.dp,
                                                 bottom = LocalBottomInset.current + 20.dp,
                                             ),
-                                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
                                         if (currentInfo != null) {
                                             item(key = "hero") {
@@ -370,11 +370,6 @@ fun PokemonBattleScreen(
                                                     onOpenVs = {
                                                         if (startingMode == null) showVsSheet = true
                                                     },
-                                                )
-                                            }
-                                            item(key = "team_header") {
-                                                BattleSectionHeader(
-                                                    title = AppStrings.get(R.string.str_battle_team_slots),
                                                 )
                                             }
                                             item(key = "team_slots") {
@@ -732,7 +727,7 @@ private fun BattleSlotsRow(
     val ctx = LocalPlatformContext.current
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         for (i in 0 until 3) {
             val slot = slots.getOrNull(i)
@@ -818,7 +813,7 @@ private fun BattleCollectionCard(
                 modifier =
                     Modifier
                         .size(42.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(MaterialShapes.Cookie9Sided.toShape())
                         .background(cs.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
@@ -928,7 +923,7 @@ private fun BattleBannedCard(
                 modifier =
                     Modifier
                         .size(42.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(MaterialShapes.Cookie9Sided.toShape())
                         .background(cs.errorContainer),
                 contentAlignment = Alignment.Center,
             ) {
@@ -1249,7 +1244,7 @@ private fun PokemonBattlePlaceholder() {
                     end = 16.dp,
                     top = LocalTopInset.current + 16.dp,
                 ),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
             modifier =
@@ -1267,7 +1262,7 @@ private fun PokemonBattlePlaceholder() {
                     .clip(RoundedCornerShape(24.dp))
                     .defaultPlaceholder(visible = true),
         )
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             repeat(3) {
                 Box(
                     modifier =
