@@ -904,7 +904,7 @@ private fun BattleStatPill(
 @Composable
 private fun BattleSectionHeader(
     title: String,
-    subtitle: String,
+    subtitle: String = "",
 ) {
     val cs = MaterialTheme.colorScheme
     Row(

@@ -107,7 +107,7 @@ data class BattleHistoryEntry(
         get() = listOf(pk1, pk2, pk3).mapNotNull(::resolveBattlePokemonGifUrl)
 }
 
-private val POKEMON_FILE_ID_REGEX = Regex("(?:pk_)?(\d+)(?:\.[a-zA-Z0-9]+)?$")
+private val POKEMON_FILE_ID_REGEX = Regex("""(?:pk_)?(\d+)(?:\.[a-zA-Z0-9]+)?$""")
 
 private fun resolveBattlePokemonGifUrl(raw: String): String? {
     val clean = raw.trim().takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) } ?: return null
