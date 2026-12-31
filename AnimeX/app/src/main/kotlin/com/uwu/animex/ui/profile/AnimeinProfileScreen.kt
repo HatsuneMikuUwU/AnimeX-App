@@ -86,7 +86,7 @@ import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppDropdownMenu
-import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
@@ -288,25 +288,6 @@ fun AnimeinProfileScreen(
                     ),
                 tab = 0,
                 scrollState = scrollState,
-                heroActions =
-                    listOf(
-                        ProfileHeroAction(
-                            label = AppStrings.get(R.string.str_profile_gallery),
-                            icon = SolarIcons.LineDuotone.Gallery.imageVector,
-                            primary = true,
-                            onClick = onOpenGallery,
-                        ),
-                        ProfileHeroAction(
-                            label = AppStrings.get(R.string.str_profile_medals),
-                            icon = SolarIcons.BoldDuotone.MedalRibbonStar.imageVector,
-                            onClick = onOpenMedals,
-                        ),
-                        ProfileHeroAction(
-                            label = AppStrings.get(R.string.str_profile_love_list),
-                            icon = SolarIcons.LineDuotone.Heart.imageVector,
-                            onClick = onOpenLove,
-                        ),
-                    ),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(28.dp)) {
                     AnimeinStatsSection(
@@ -999,9 +980,7 @@ fun ProfileGalleryScreen(
             ) {
                 when {
                     loading && items.isEmpty() -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            AppLoadingIndicator()
-                        }
+                        AnimeinGalleryPlaceholder()
                     }
                     error != null && items.isEmpty() -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -1163,9 +1142,7 @@ fun ProfileMedalsScreen(
             ) {
                 when {
                     loading && medals.isEmpty() -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            AppLoadingIndicator()
-                        }
+                        AnimeinMedalsPlaceholder()
                     }
                     error != null && medals.isEmpty() -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -1383,9 +1360,7 @@ fun ProfileLoveScreen(
             ) {
                 when {
                     loading && users.isEmpty() -> {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            AppLoadingIndicator()
-                        }
+                        AnimeinLoveListPlaceholder()
                     }
                     error != null && users.isEmpty() -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -1473,6 +1448,124 @@ fun ProfileLoveScreen(
                             )
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnimeinGalleryPlaceholder(count: Int = 6) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(2),
+        modifier = Modifier.fillMaxSize(),
+        userScrollEnabled = false,
+        contentPadding =
+            PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = LocalTopInset.current + 16.dp,
+                bottom = LocalBottomInset.current + 16.dp,
+            ),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        items(count) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(0.72f)
+                    .squircleClip(18.dp)
+                    .defaultPlaceholder(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun AnimeinMedalsPlaceholder(count: Int = 6) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        userScrollEnabled = false,
+        contentPadding =
+            PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = LocalTopInset.current + 16.dp,
+                bottom = LocalBottomInset.current + 16.dp,
+            ),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        items(count) { index ->
+            val shape = groupedItemShape(index, count)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .cardBackground()
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(Modifier.size(44.dp).clip(CircleShape).defaultPlaceholder())
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        "Placeholder medal",
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.fillMaxWidth(0.55f).defaultPlaceholder(),
+                        maxLines = 1,
+                    )
+                    Text(
+                        "Placeholder description",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.fillMaxWidth(0.82f).defaultPlaceholder(),
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnimeinLoveListPlaceholder(count: Int = 6) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        userScrollEnabled = false,
+        contentPadding =
+            PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = LocalTopInset.current + 16.dp,
+                bottom = LocalBottomInset.current + 16.dp,
+            ),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        items(count) { index ->
+            val shape = groupedItemShape(index, count)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .cardBackground()
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(Modifier.size(40.dp).clip(CircleShape).defaultPlaceholder())
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        "Placeholder user",
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.fillMaxWidth(0.48f).defaultPlaceholder(),
+                        maxLines = 1,
+                    )
+                    Text(
+                        "Rank #1 • 100 love",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.fillMaxWidth(0.64f).defaultPlaceholder(),
+                        maxLines = 1,
+                    )
                 }
             }
         }

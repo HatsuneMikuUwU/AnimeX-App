@@ -3,18 +3,22 @@
 package com.uwu.animex.ui.detail
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -29,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +43,7 @@ import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.profile.statusColors
 import com.uwu.animex.ui.viewmodel.TrackerRanking
 import com.uwu.animex.ui.viewmodel.TrackerScoreBucket
 import com.uwu.animex.ui.viewmodel.TrackerStatusBucket
@@ -236,64 +242,130 @@ internal fun TrackerDistributionCard(
             }
 
             if (statusDistribution.isNotEmpty()) {
-                val total = statusDistribution.sumOf { it.amount }.coerceAtLeast(1)
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CardLabel(
-                        AppStrings.get(R.string.str_status_distribution),
-                        SolarIcons.LineDuotone.Ranking.imageVector,
-                    )
+                val cs = MaterialTheme.colorScheme
+                val total = statusDistribution.sumOf { it.amount }
+                val colorMap = statusColors()
+                var selectedIdx by remember(statusDistribution) { mutableStateOf<Int?>(null) }
+
+                fun bucketColor(raw: String) =
+                    when (raw.uppercase(Locale.US).trim()) {
+                        "WATCHING" -> colorMap["CURRENT"]
+                        "ON_HOLD" -> colorMap["PAUSED"]
+                        "PLAN_TO_WATCH" -> colorMap["PLANNING"]
+                        else -> colorMap[raw.uppercase(Locale.US).trim()]
+                    } ?: cs.outline
+
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .height(10.dp)
-                                .clip(CircleShape),
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        statusDistribution.forEach { bucket ->
-                            val weight = (bucket.amount.toFloat() / total.toFloat()).coerceAtLeast(0.01f)
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .weight(weight)
-                                        .fillMaxSize()
-                                        .background(statusBucketColor(bucket.status)),
+                        CardLabel(
+                            AppStrings.get(R.string.str_status_distribution),
+                            SolarIcons.LineDuotone.Ranking.imageVector,
+                        )
+                        if (total > 0) {
+                            Text(
+                                text = fmtNum(total.toString()),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = cs.onSurfaceVariant,
                             )
                         }
                     }
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        statusDistribution.forEach { bucket ->
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
+                    if (total > 0) {
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(14.dp)
+                                    .clip(CircleShape),
+                            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            statusDistribution.forEachIndexed { idx, bucket ->
+                                if (bucket.amount > 0) {
+                                    val isDim = selectedIdx != null && selectedIdx != idx
                                     Box(
                                         modifier =
                                             Modifier
-                                                .size(8.dp)
-                                                .clip(CircleShape)
-                                                .background(statusBucketColor(bucket.status)),
-                                    )
-                                    Text(
-                                        text = statusBucketLabel(bucket.status),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    Text(
-                                        text = fmtNum(bucket.amount.toString()),
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MaterialTheme.colorScheme.onSurface,
+                                                .weight(bucket.amount.toFloat())
+                                                .fillMaxHeight()
+                                                .alpha(if (isDim) 0.35f else 1f)
+                                                .clip(RoundedCornerShape(4.dp))
+                                                .background(bucketColor(bucket.status))
+                                                .hapticClick {
+                                                    selectedIdx = if (selectedIdx == idx) null else idx
+                                                },
                                     )
                                 }
+                            }
+                        }
+                    } else {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(14.dp)
+                                    .clip(CircleShape)
+                                    .background(cs.surfaceContainerHighest),
+                        )
+                    }
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        statusDistribution.forEachIndexed { idx, bucket ->
+                            val selected = selectedIdx == idx
+                            val percent =
+                                if (total > 0) "%.0f".format(Locale.US, bucket.amount * 100f / total) else "0"
+                            Row(
+                                modifier =
+                                    Modifier
+                                        .clip(CircleShape)
+                                        .background(
+                                            if (selected) {
+                                                cs.primaryContainer.copy(alpha = 0.45f)
+                                            } else {
+                                                cs.surfaceContainerHigh
+                                            },
+                                        ).then(
+                                            if (selected) {
+                                                Modifier.border(BorderStroke(1.dp, cs.primary), CircleShape)
+                                            } else {
+                                                Modifier
+                                            },
+                                        ).hapticClick {
+                                            selectedIdx = if (selectedIdx == idx) null else idx
+                                        }.padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(
+                                    modifier =
+                                        Modifier
+                                            .size(8.dp)
+                                            .clip(CircleShape)
+                                            .background(bucketColor(bucket.status)),
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = statusBucketLabel(bucket.status),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = cs.onSurface,
+                                )
+                                Spacer(Modifier.width(5.dp))
+                                Text(
+                                    text = fmtNum(bucket.amount.toString()),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = cs.onSurface,
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    text = "$percent%",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = cs.onSurfaceVariant,
+                                )
                             }
                         }
                     }

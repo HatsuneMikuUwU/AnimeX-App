@@ -179,7 +179,7 @@ fun MalProfileScreen(
                                             type = "text/plain"
                                             putExtra(Intent.EXTRA_TEXT, profileUrl)
                                         }
-                                    runCatching { ctx.startActivity(Intent.createChooser(send, null)) }
+                                    val _ = runCatching { ctx.startActivity(Intent.createChooser(send, null)) }
                                 },
                             ),
                         )

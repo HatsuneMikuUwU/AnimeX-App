@@ -152,7 +152,7 @@ fun AniListProfileScreen(
                                             type = "text/plain"
                                             putExtra(Intent.EXTRA_TEXT, profileUrl)
                                         }
-                                    runCatching { context.startActivity(Intent.createChooser(send, null)) }
+                                    val _ = runCatching { context.startActivity(Intent.createChooser(send, null)) }
                                 },
                             ),
                         )

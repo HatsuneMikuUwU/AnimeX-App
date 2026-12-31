@@ -1,7 +1,6 @@
 package com.uwu.animex.ui.detail
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.ui.common.fmtNum
@@ -186,16 +185,6 @@ internal fun statusBucketLabel(raw: String): String =
         "PAUSED" -> AppStrings.get(R.string.str_paused)
         "DROPPED" -> AppStrings.get(R.string.str_dropped)
         else -> raw.replace('_', ' ').toTitleCase()
-    }
-
-internal fun statusBucketColor(raw: String): Color =
-    when (raw.uppercase(Locale.US).trim()) {
-        "CURRENT" -> Color(0xFF4CAF50)
-        "COMPLETED" -> Color(0xFF2196F3)
-        "PLANNING" -> Color(0xFF9C27B0)
-        "PAUSED" -> Color(0xFFFF9800)
-        "DROPPED" -> Color(0xFFF44336)
-        else -> Color(0xFF607D8B)
     }
 
 internal fun formatTrackerSource(raw: String): String =
