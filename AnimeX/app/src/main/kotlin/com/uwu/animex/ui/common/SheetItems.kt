@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 
-private val ItemOuter = 19.dp
+private val ItemOuter = 24.dp
 
 private val ItemInner = 4.dp
 

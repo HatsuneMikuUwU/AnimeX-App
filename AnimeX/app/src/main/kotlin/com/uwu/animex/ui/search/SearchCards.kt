@@ -76,7 +76,7 @@ fun TypeCard(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val corner by animateDpAsState(
-        targetValue = if (pressed) 14.dp else 28.dp,
+        targetValue = if (pressed) 16.dp else 28.dp,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
         label = "type-card-corner",
     )

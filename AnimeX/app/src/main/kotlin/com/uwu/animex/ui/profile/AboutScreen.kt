@@ -403,7 +403,7 @@ internal fun groupedShape(
     count: Int,
 ): Shape {
     val outer = 24.dp
-    val inner = 6.dp
+    val inner = 4.dp
     return RoundedCornerShape(
         topStart = if (index == 0) outer else inner,
         topEnd = if (index == 0) outer else inner,

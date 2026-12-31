@@ -82,6 +82,7 @@ fun StudioScreen(
         viewModel = vm,
         cardHeight = 80.dp,
         itemSpacing = 4.dp,
+        grouped = true,
     ) { index, count, item ->
         TypeCard(
             item.displayName,
@@ -108,6 +109,7 @@ fun TypeScreen(
         viewModel = vm,
         cardHeight = 80.dp,
         itemSpacing = 4.dp,
+        grouped = true,
     ) { index, count, item ->
         val label = AppStrings.animeType(item.displayName)
         TypeCard(
@@ -172,6 +174,7 @@ private fun ExploreListScaffold(
     viewModel: LoadViewModel<List<ExploreItem>>,
     cardHeight: Dp = 92.dp,
     itemSpacing: Dp = 8.dp,
+    grouped: Boolean = false,
     itemContent: @Composable (index: Int, count: Int, item: ExploreItem) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -206,7 +209,7 @@ private fun ExploreListScaffold(
                             TypeCardPalette.reshuffle()
                             viewModel.refresh()
                         },
-                        loading = { ExploreListPlaceholder(cardHeight) },
+                        loading = { ExploreListPlaceholder(cardHeight = cardHeight, itemSpacing = itemSpacing, grouped = grouped) },
                     ) { list ->
                         if (list.isEmpty()) {
                             AnimatedEmptyState(

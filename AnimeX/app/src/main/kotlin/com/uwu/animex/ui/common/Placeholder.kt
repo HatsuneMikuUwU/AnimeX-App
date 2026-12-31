@@ -586,14 +586,29 @@ fun ExplorePlaceholder() {
 }
 
 @Composable
-fun ExploreListPlaceholder(cardHeight: Dp = 92.dp) {
+fun ExploreListPlaceholder(
+    cardHeight: Dp = 92.dp,
+    itemSpacing: Dp = 8.dp,
+    grouped: Boolean = false,
+) {
+    val count = 10
     Column(
         Modifier
             .fillMaxSize()
             .clipToBounds()
             .padding(start = 16.dp, end = 16.dp, top = 12.dp + LocalTopInset.current),
+        verticalArrangement = Arrangement.spacedBy(itemSpacing),
     ) {
-        repeat(10) { Box(Modifier.padding(vertical = 4.dp)) { BannerPlaceholder(height = cardHeight) } }
+        repeat(count) { index ->
+            if (grouped) {
+                Ph(
+                    modifier = Modifier.fillMaxWidth().height(cardHeight),
+                    shape = groupedItemShape(index, count),
+                )
+            } else {
+                BannerPlaceholder(height = cardHeight)
+            }
+        }
     }
 }
 

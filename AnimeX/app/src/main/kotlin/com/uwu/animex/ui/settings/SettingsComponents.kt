@@ -67,7 +67,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
 
-private val ItemOuter = 19.dp
+private val ItemOuter = 24.dp
 
 private val ItemInner = 4.dp
 
