@@ -249,23 +249,30 @@ internal object UserApiBattle {
         if (!forceRefresh) {
             UserDiskCache.getBattlePokemonList(cacheKey)?.let { return it }
         }
-        val root =
-            UserApiCore.request(
-                method = "GET",
-                path = NativeCore.path(NativeCore.USER_BATTLE_POKEMON_LIST),
-                authed = true,
-            )
-        val data = UserApiCore.dataOf(root) ?: root
-        val arr = firstArray(data, "pokemon", "list", "data")
-        val items =
-            buildList {
-                if (arr != null) {
-                    for (el in arr) {
-                        val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
-                        parsePokemon(obj)?.let(::add)
-                    }
+        val items = mutableListOf<BattlePokemon>()
+        val seenIds = HashSet<String>()
+        for (page in 1..20) {
+            val root =
+                UserApiCore.request(
+                    method = "GET",
+                    path = NativeCore.path(NativeCore.USER_BATTLE_POKEMON_LIST),
+                    query = mapOf("page" to page.toString()),
+                    authed = true,
+                )
+            val data = UserApiCore.dataOf(root) ?: root
+            val arr = firstArray(data, "pokemon", "list", "data")
+            if (arr == null || arr.size() == 0) break
+            var addedThisPage = 0
+            for (el in arr) {
+                val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                val parsed = parsePokemon(obj) ?: continue
+                if (seenIds.add(parsed.id)) {
+                    items += parsed
+                    addedThisPage++
                 }
             }
+            if (addedThisPage == 0) break
+        }
         UserDiskCache.putBattlePokemonList(cacheKey, items)
         return items
     }

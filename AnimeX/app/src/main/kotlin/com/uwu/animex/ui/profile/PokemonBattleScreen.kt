@@ -530,6 +530,41 @@ fun PokemonBattleScreen(
                 initialValue = SheetValue.Hidden,
                 enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             )
+        val currentSlots = info?.slots ?: listOf(null, null, null)
+        val hasCurrentSlot = currentSlots.getOrNull(slotIdx) != null
+
+        fun saveSlotChange(newId: String, newMode: Int) {
+            val ids =
+                MutableList(3) { i ->
+                    currentSlots.getOrNull(i)?.id.orEmpty().ifBlank { "0" }
+                }
+            val modes =
+                MutableList(3) { i ->
+                    currentSlots.getOrNull(i)?.mode ?: 0
+                }
+            ids[slotIdx] = newId
+            modes[slotIdx] = newMode
+            actionBusy = true
+            scope.launch {
+                runSuspendCatching {
+                    UserApi.battleSaveSlots(ids[0], ids[1], ids[2], modes[0], modes[1], modes[2])
+                }.onSuccess { msg ->
+                    editingSlotIndex = null
+                    snackbar.show(
+                        this,
+                        msg?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_battle_slot_saved),
+                    )
+                    loadTab(BattleTab.LOBBY, isPullRefresh = true)
+                }.onFailure { err ->
+                    snackbar.show(
+                        this,
+                        err.message ?: AppStrings.get(R.string.str_server_returned_error),
+                    )
+                }
+                actionBusy = false
+            }
+        }
+
         AppModalBottomSheet(
             modifier = Modifier.statusBarsPadding(),
             onDismissRequest = { if (!actionBusy) editingSlotIndex = null },
@@ -537,39 +572,22 @@ fun PokemonBattleScreen(
         ) {
             BattleSlotPickerSheet(
                 slotNumber = slotIdx + 1,
+                currentSlotIndex = slotIdx,
+                assignedSlots = currentSlots,
                 pokemonList = pokemonList,
+                hasCurrentSlot = hasCurrentSlot,
                 busy = actionBusy,
+                onClearSlot = { saveSlotChange("0", 0) },
                 onPick = { picked ->
-                    val currentSlots = info?.slots ?: listOf(null, null, null)
-                    val ids =
-                        MutableList(3) { i ->
-                            currentSlots.getOrNull(i)?.id.orEmpty().ifBlank { "0" }
+                    val duplicateSlotIdx =
+                        currentSlots.indexOfFirst { slot ->
+                            slot != null && (slot.id == picked.id || (slot.no.isNotBlank() && slot.no == picked.no))
                         }
-                    val modes =
-                        MutableList(3) { i ->
-                            currentSlots.getOrNull(i)?.mode ?: 0
-                        }
-                    ids[slotIdx] = picked.id
-                    modes[slotIdx] = picked.battleMode
-                    actionBusy = true
-                    scope.launch {
-                        runSuspendCatching {
-                            UserApi.battleSaveSlots(ids[0], ids[1], ids[2], modes[0], modes[1], modes[2])
-                        }.onSuccess { msg ->
-                            editingSlotIndex = null
-                            snackbar.show(
-                                this,
-                                msg?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_battle_slot_saved),
-                            )
-                            loadTab(BattleTab.LOBBY, isPullRefresh = true)
-                        }.onFailure { err ->
-                            snackbar.show(
-                                this,
-                                err.message ?: AppStrings.get(R.string.str_server_returned_error),
-                            )
-                        }
-                        actionBusy = false
+                    if (duplicateSlotIdx >= 0 && duplicateSlotIdx != slotIdx) {
+                        snackbar.show(scope, AppStrings.get(R.string.str_battle_slot_duplicate))
+                        return@BattleSlotPickerSheet
                     }
+                    saveSlotChange(picked.id, picked.battleMode)
                 },
             )
         }
@@ -1138,8 +1156,12 @@ private fun BattleHistoryRow(
 @Composable
 private fun BattleSlotPickerSheet(
     slotNumber: Int,
+    currentSlotIndex: Int,
+    assignedSlots: List<BattleSlot?>,
     pokemonList: List<BattlePokemon>,
+    hasCurrentSlot: Boolean,
     busy: Boolean,
+    onClearSlot: () -> Unit,
     onPick: (BattlePokemon) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -1147,13 +1169,37 @@ private fun BattleSlotPickerSheet(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(
-            text = AppStrings.get(R.string.fmt_battle_pick_slot, slotNumber),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = cs.onSurface,
-            modifier = Modifier.padding(horizontal = 20.dp),
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = AppStrings.get(R.string.fmt_battle_pick_slot, slotNumber),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = cs.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            if (hasCurrentSlot) {
+                Surface(
+                    color = cs.errorContainer,
+                    shape = CircleShape,
+                    modifier =
+                        Modifier
+                            .clip(CircleShape)
+                            .clickable(enabled = !busy, onClick = hapticClick { onClearSlot() }),
+                ) {
+                    Text(
+                        text = AppStrings.get(R.string.str_battle_clear_slot),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = cs.onErrorContainer,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                }
+            }
+        }
         if (pokemonList.isEmpty()) {
             Text(
                 text = AppStrings.get(R.string.str_battle_pokemon_empty),
@@ -1168,10 +1214,22 @@ private fun BattleSlotPickerSheet(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 itemsIndexed(pokemonList, key = { i, p -> "pick:${p.id}:$i" }) { index, pk ->
+                    val assignedIdx =
+                        assignedSlots.indexOfFirst { slot ->
+                            slot != null && (slot.id == pk.id || (slot.no.isNotBlank() && slot.no == pk.no))
+                        }
+                    val badgeText =
+                        if (assignedIdx >= 0) {
+                            AppStrings.get(R.string.fmt_battle_in_slot, assignedIdx + 1)
+                        } else {
+                            null
+                        }
                     BattlePokemonRow(
                         pokemon = pk,
                         index = index,
                         count = pokemonList.size,
+                        trailingBadge = badgeText,
+                        dimmed = assignedIdx >= 0 && assignedIdx != currentSlotIndex,
                         onClick = { if (!busy) onPick(pk) },
                     )
                 }

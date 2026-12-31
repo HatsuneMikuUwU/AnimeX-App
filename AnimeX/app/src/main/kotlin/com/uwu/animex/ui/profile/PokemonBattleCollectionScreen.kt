@@ -49,6 +49,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -473,6 +474,8 @@ internal fun BattlePokemonRow(
     pokemon: BattlePokemon,
     index: Int,
     count: Int,
+    trailingBadge: String? = null,
+    dimmed: Boolean = false,
     onClick: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -483,6 +486,7 @@ internal fun BattlePokemonRow(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .alpha(if (dimmed) 0.55f else 1f)
                 .clip(shape)
                 .cardBackground()
                 .clickable(onClick = hapticClick { onClick() })
@@ -535,15 +539,28 @@ internal fun BattlePokemonRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        if (pokemon.battlePoint > 0) {
-            Surface(color = cs.primaryContainer, shape = CircleShape) {
-                Text(
-                    text = "+${pokemon.battlePoint} pt",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = cs.onPrimaryContainer,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                )
+        when {
+            !trailingBadge.isNullOrBlank() -> {
+                Surface(color = cs.secondaryContainer, shape = CircleShape) {
+                    Text(
+                        text = trailingBadge,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = cs.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            pokemon.battlePoint > 0 -> {
+                Surface(color = cs.primaryContainer, shape = CircleShape) {
+                    Text(
+                        text = "+${pokemon.battlePoint} pt",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = cs.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    )
+                }
             }
         }
     }

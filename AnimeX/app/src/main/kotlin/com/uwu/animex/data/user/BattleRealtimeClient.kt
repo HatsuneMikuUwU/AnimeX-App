@@ -79,6 +79,8 @@ data class RealtimePokemonState(
                 ?: meta?.fntUrl
                 ?: meta?.avaUrl
                 ?: meta?.no?.takeIf { it.isNotBlank() }?.let { PokemonAvatar.resolveUrl(it) }
+    val attackSpriteUrl: String?
+        get() = meta?.atkUrl ?: fieldSpriteUrl
 }
 
 data class RealtimePlayerState(
@@ -111,6 +113,8 @@ data class BattleRealtimeState(
     val me: RealtimePlayerState = RealtimePlayerState(),
     val enemy: RealtimePlayerState = RealtimePlayerState(isEnemy = true),
     val lastPopup: BattleCombatPopup? = null,
+    val attackingPokemonId: String? = null,
+    val attackSeq: Long = 0L,
     val activeSkillBanner: String? = null,
     val enemyEmojiIndex: Int? = null,
     val myEmojiIndex: Int? = null,
@@ -141,6 +145,7 @@ class BattleRealtimeClient(
     @Volatile private var pingSentAtMs: Long = 0L
     private var metaByPokemonId: Map<String, RealtimePokemonMeta> = emptyMap()
     private var popupSeq: Long = 0L
+    private var attackSeqCounter: Long = 0L
 
     fun connect() {
         val token = UserSession.accessToken()
@@ -402,6 +407,18 @@ class BattleRealtimeClient(
                 }
             }
 
+            "battle_attack" -> {
+                val pkId = dataObj.optString("pokemonId", "").ifBlank { obj.optString("pokemonId", "") }
+                if (pkId.isNotBlank()) {
+                    _state.update {
+                        it.copy(
+                            attackingPokemonId = pkId,
+                            attackSeq = ++attackSeqCounter,
+                        )
+                    }
+                }
+            }
+
             "battle_attack_damage" -> {
                 val dmg = dataObj.optInt("damage", 0)
                 val isCrit = dataObj.optBoolean("isCrit", false)
@@ -480,6 +497,7 @@ class BattleRealtimeClient(
                         phase = BattlePhase.DONE,
                         winnerId = winnerId.ifBlank { null },
                         isDraw = false,
+                        attackingPokemonId = null,
                     )
                 }
             }
@@ -491,6 +509,7 @@ class BattleRealtimeClient(
                         phase = BattlePhase.DONE,
                         winnerId = null,
                         isDraw = true,
+                        attackingPokemonId = null,
                     )
                 }
             }

@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -51,6 +52,7 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.BattleBannedPokemon
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.ui.background.screenContainerColor
+import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
@@ -85,6 +87,9 @@ fun PokemonBattleBannedScreen(
     var candidates by remember { mutableStateOf<List<BattleBannedPokemon>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
     var refreshing by remember { mutableStateOf(false) }
+    var loadingMore by remember { mutableStateOf(false) }
+    var hasMore by remember { mutableStateOf(true) }
+    var currentPage by remember { mutableIntStateOf(1) }
     var error by remember { mutableStateOf<String?>(null) }
     var votingId by remember { mutableStateOf<String?>(null) }
 
@@ -102,13 +107,39 @@ fun PokemonBattleBannedScreen(
 
             nowRes.onSuccess { nowBanned = it }
             nextRes.onSuccess { nextBanned = it }
-            listRes.onSuccess { candidates = it }
+            listRes.onSuccess { list ->
+                candidates = list
+                currentPage = 1
+                hasMore = list.isNotEmpty()
+            }
 
             if (nowRes.isFailure && nextRes.isFailure && listRes.isFailure) {
                 error = listRes.exceptionOrNull()?.message ?: AppStrings.get(R.string.str_server_returned_error)
             }
             loading = false
             refreshing = false
+        }
+    }
+
+    fun loadMore() {
+        if (loading || refreshing || loadingMore || !hasMore) return
+        val nextPage = currentPage + 1
+        loadingMore = true
+        scope.launch {
+            runSuspendCatching { UserApi.battleBannedList(nextPage) }
+                .onSuccess { nextItems ->
+                    val existingIds = candidates.map { it.id }.toHashSet()
+                    val uniqueNew = nextItems.filter { existingIds.add(it.id) }
+                    if (uniqueNew.isEmpty()) {
+                        hasMore = false
+                    } else {
+                        candidates = candidates + uniqueNew
+                        currentPage = nextPage
+                    }
+                }.onFailure {
+                    hasMore = false
+                }
+            loadingMore = false
         }
     }
 
@@ -301,6 +332,21 @@ fun PokemonBattleBannedScreen(
                                                     color = if (isVotingThis) cs.onPrimaryContainer else cs.onErrorContainer,
                                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                                                 )
+                                            }
+                                        }
+                                    }
+                                    if (hasMore) {
+                                        item(key = "sec_vote_load_more") {
+                                            LaunchedEffect(currentPage, candidates.size) {
+                                                loadMore()
+                                            }
+                                            if (loadingMore) {
+                                                Box(
+                                                    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+                                                    contentAlignment = Alignment.Center,
+                                                ) {
+                                                    AppLoadingIndicator(Modifier.size(24.dp))
+                                                }
                                             }
                                         }
                                     }

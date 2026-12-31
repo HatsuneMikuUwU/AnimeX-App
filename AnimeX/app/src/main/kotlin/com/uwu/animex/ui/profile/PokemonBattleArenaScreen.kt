@@ -316,10 +316,23 @@ private fun BattleLiveArenaContent(
             emojiIndex = state.enemyEmojiIndex,
         )
 
+        var activeAttackId by remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(state.attackSeq, state.attackingPokemonId) {
+            val id = state.attackingPokemonId
+            if (!id.isNullOrBlank()) {
+                activeAttackId = id
+                delay(450L)
+                if (activeAttackId == id) activeAttackId = null
+            } else {
+                activeAttackId = null
+            }
+        }
+
         // Band 3: 10-Tile Horizontal Arena Track (weight 1f)
         BattleTenTileFieldBand(
             myPokemons = state.me.pokemons,
             enemyPokemons = state.enemy.pokemons,
+            attackingPokemonId = activeAttackId,
             popup = state.lastPopup,
             activeSkillBanner = state.activeSkillBanner,
             modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -578,6 +591,7 @@ private fun BattleMiniPokemonCard(
 private fun BattleTenTileFieldBand(
     myPokemons: List<RealtimePokemonState>,
     enemyPokemons: List<RealtimePokemonState>,
+    attackingPokemonId: String?,
     popup: BattleCombatPopup?,
     activeSkillBanner: String?,
     modifier: Modifier = Modifier,
@@ -690,14 +704,14 @@ private fun BattleTenTileFieldBand(
                         ) {
                             myOnTile.firstOrNull()?.let { pk ->
                                 ArenaSprite(
-                                    url = pk.fieldSpriteUrl,
+                                    url = if (pk.id == attackingPokemonId) pk.attackSpriteUrl else pk.fieldSpriteUrl,
                                     contentDescription = pk.displayName,
                                     modifier = Modifier.size(44.dp),
                                 )
                             }
                             enemyOnTile.firstOrNull()?.let { pk ->
                                 ArenaSprite(
-                                    url = pk.fieldSpriteUrl,
+                                    url = if (pk.id == attackingPokemonId) pk.attackSpriteUrl else pk.fieldSpriteUrl,
                                     contentDescription = pk.displayName,
                                     modifier =
                                         Modifier

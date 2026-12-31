@@ -1676,4 +1676,7 @@
     <string name="str_battle_sort_name">Name A-Z</string>
     <string name="fmt_battle_collection_summary">%1$d Pokemon • +%2$d pt</string>
     <string name="fmt_battle_collection_count">%1$d Pokemon</string>
+    <string name="str_battle_slot_duplicate">Pokemon is already assigned to another slot</string>
+    <string name="str_battle_clear_slot">Clear Slot</string>
+    <string name="fmt_battle_in_slot">Slot %1$d</string>
 </resources>
