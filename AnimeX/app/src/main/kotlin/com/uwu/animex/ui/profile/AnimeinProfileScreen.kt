@@ -621,7 +621,7 @@ private fun AnimeinStatsSection(
     val cs = MaterialTheme.colorScheme
     val favValue =
         when {
-            favoriteCount == null -> "—"
+            favoriteCount == null -> "0"
             hasMoreFavorites -> "${formatCount(favoriteCount.toLong())}+"
             else -> formatCount(favoriteCount.toLong())
         }

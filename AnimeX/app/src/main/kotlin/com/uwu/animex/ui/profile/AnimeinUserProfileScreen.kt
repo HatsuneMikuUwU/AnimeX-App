@@ -328,7 +328,7 @@ private fun OtherUserStatsSection(
     val favValue =
         when {
             profile.favoriteCount > 0 -> formatCount(profile.favoriteCount.toLong())
-            loadedFavorites == null -> "—"
+            loadedFavorites == null -> "0"
             hasMoreFavorites -> "${formatCount(loadedFavorites.toLong())}+"
             else -> formatCount(loadedFavorites.toLong())
         }

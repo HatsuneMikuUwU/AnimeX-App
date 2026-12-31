@@ -33,7 +33,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
@@ -41,7 +40,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -568,30 +566,23 @@ private fun PokemonShopWalletCard(
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = cardBackground(),
+    Column(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .cardBackground()
+                .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 ShapedIconBadge(
-                    shape = MaterialShapes.Cookie9Sided.toShape(),
-                    style = BadgeStyle.PRIMARY,
-                    size = 44.dp,
-                ) {
-                    Icon(
-                        imageVector = SolarIcons.LineDuotone.TagPrice.imageVector,
-                        contentDescription = null,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
+                    icon = SolarIcons.LineDuotone.TagPrice.imageVector,
+                    style = BadgeStyle.Selected,
+                )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = AppStrings.get(R.string.str_shop_balance_title),
@@ -658,7 +649,7 @@ private fun PokemonShopWalletCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FilledTonalButton(
-                    onClick = hapticClick(onOpenBuyCoin),
+                    onClick = hapticClick { onOpenBuyCoin() },
                     shape = CircleShape,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     modifier = Modifier.weight(1f).height(42.dp),
@@ -678,7 +669,7 @@ private fun PokemonShopWalletCard(
                     )
                 }
                 FilledTonalButton(
-                    onClick = hapticClick(onOpenExchangeGem),
+                    onClick = hapticClick { onOpenExchangeGem() },
                     shape = CircleShape,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     modifier = Modifier.weight(1f).height(42.dp),
@@ -698,7 +689,6 @@ private fun PokemonShopWalletCard(
                     )
                 }
             }
-        }
     }
 }
 
@@ -755,20 +745,17 @@ private fun PokemonShopTile(
     val cs = MaterialTheme.colorScheme
     val platformContext = LocalPlatformContext.current
 
-    Surface(
+    Column(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(20.dp))
-                .clickable(onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
-        color = cardBackground(),
+                .cardBackground()
+                .clickable(onClick = onClick)
+                .padding(horizontal = 8.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -866,7 +853,6 @@ private fun PokemonShopTile(
                     }
                 }
             }
-        }
     }
 }
 
@@ -1056,7 +1042,7 @@ private fun PokemonShopBuySheetContent(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             FilledTonalButton(
-                onClick = hapticClick(onCancel),
+                onClick = hapticClick { onCancel() },
                 enabled = !busy,
                 shape = CircleShape,
                 modifier = Modifier.weight(1f).height(48.dp),
@@ -1064,7 +1050,7 @@ private fun PokemonShopBuySheetContent(
                 Text(AppStrings.get(R.string.str_cancel), fontWeight = FontWeight.SemiBold)
             }
             Button(
-                onClick = hapticClick(onBuy),
+                onClick = hapticClick { onBuy() },
                 enabled = !busy && canBuy,
                 shape = CircleShape,
                 colors =
@@ -1106,16 +1092,9 @@ private fun ExchangeGemSheetContent(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         ShapedIconBadge(
-            shape = MaterialShapes.Cookie9Sided.toShape(),
-            style = BadgeStyle.TERTIARY,
-            size = 56.dp,
-        ) {
-            Icon(
-                imageVector = SolarIcons.LineDuotone.TransferHorizontal.imageVector,
-                contentDescription = null,
-                modifier = Modifier.size(26.dp),
-            )
-        }
+            icon = SolarIcons.LineDuotone.TransferHorizontal.imageVector,
+            style = BadgeStyle.Tertiary,
+        )
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
@@ -1222,7 +1201,7 @@ private fun ExchangeGemSheetContent(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             FilledTonalButton(
-                onClick = hapticClick(onCancel),
+                onClick = hapticClick { onCancel() },
                 enabled = !busy,
                 shape = CircleShape,
                 modifier = Modifier.weight(1f).height(48.dp),
@@ -1230,7 +1209,7 @@ private fun ExchangeGemSheetContent(
                 Text(AppStrings.get(R.string.str_cancel), fontWeight = FontWeight.SemiBold)
             }
             Button(
-                onClick = hapticClick(onExchange),
+                onClick = hapticClick { onExchange() },
                 enabled = !busy && canExchange,
                 shape = CircleShape,
                 colors =
@@ -1279,16 +1258,9 @@ private fun CoinTopUpSheetContent(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             ShapedIconBadge(
-                shape = MaterialShapes.Cookie9Sided.toShape(),
-                style = BadgeStyle.PRIMARY,
-                size = 44.dp,
-            ) {
-                Icon(
-                    imageVector = SolarIcons.LineDuotone.Star.imageVector,
-                    contentDescription = null,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
+                icon = SolarIcons.LineDuotone.Star.imageVector,
+                style = BadgeStyle.Selected,
+            )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = AppStrings.get(R.string.str_shop_buy_coin),
@@ -1439,7 +1411,7 @@ private fun CoinTopUpSheetContent(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             FilledTonalButton(
-                onClick = hapticClick(onCancel),
+                onClick = hapticClick { onCancel() },
                 enabled = !paying,
                 shape = CircleShape,
                 modifier = Modifier.weight(1f).height(48.dp),
@@ -1469,7 +1441,6 @@ private fun CoinTopUpSheetContent(
 
 @Composable
 private fun PokemonShopPlaceholder() {
-    val placeholder = defaultPlaceholder()
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 104.dp),
         modifier = Modifier.fillMaxSize(),
@@ -1491,7 +1462,7 @@ private fun PokemonShopPlaceholder() {
                     .height(182.dp)
                     .padding(bottom = 8.dp)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(placeholder),
+                    .defaultPlaceholder(visible = true),
             )
         }
         items(12) {
@@ -1500,7 +1471,7 @@ private fun PokemonShopPlaceholder() {
                     .fillMaxWidth()
                     .height(142.dp)
                     .clip(RoundedCornerShape(20.dp))
-                    .background(placeholder),
+                    .defaultPlaceholder(visible = true),
             )
         }
     }
