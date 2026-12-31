@@ -104,7 +104,6 @@ import com.uwu.animex.ui.common.SteadyAsyncImage
 import com.uwu.animex.ui.common.UserAvatar
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.cardBackground
-import com.uwu.animex.ui.common.fmtNum
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
@@ -881,7 +880,7 @@ fun ProfileGalleryScreen(
     val cs = MaterialTheme.colorScheme
     val backdrop = rememberBlurBackdrop()
     val scope = rememberCoroutineScope()
-    val resolvedTargetId = userId.ifBlank { UserSession.session.value?.id.orEmpty() }
+    val resolvedTargetId = userId.ifBlank { UserSession.userId().orEmpty() }
     val screenTitle =
         if (username.isNotBlank()) {
             "${AppStrings.get(R.string.str_profile_gallery)} \u2022 $username"
@@ -1005,11 +1004,12 @@ fun ProfileGalleryScreen(
                         }
                     }
                     error != null && items.isEmpty() -> {
-                        ErrorState(
-                            message = error ?: AppStrings.get(R.string.str_server_returned_error),
-                            onRetry = { load(isPullRefresh = false) },
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            ErrorState(
+                                message = error ?: AppStrings.get(R.string.str_server_returned_error),
+                                onRetry = { load(isPullRefresh = false) },
+                            )
+                        }
                     }
                     filtered.isEmpty() -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -1050,7 +1050,7 @@ fun ProfileGalleryScreen(
                                         },
                                 ) {
                                     SteadyAsyncImage(
-                                        model = item.image,
+                                        url = item.image,
                                         contentDescription = null,
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize(),
@@ -1108,7 +1108,7 @@ fun ProfileMedalsScreen(
     val cs = MaterialTheme.colorScheme
     val backdrop = rememberBlurBackdrop()
     val scope = rememberCoroutineScope()
-    val myId = UserSession.session.value?.id.orEmpty()
+    val myId = UserSession.userId().orEmpty()
     val isSelf = userId.isBlank() || userId == myId
     val screenTitle =
         if (!isSelf && username.isNotBlank()) {
@@ -1168,11 +1168,12 @@ fun ProfileMedalsScreen(
                         }
                     }
                     error != null && medals.isEmpty() -> {
-                        ErrorState(
-                            message = error ?: AppStrings.get(R.string.str_server_returned_error),
-                            onRetry = { load(isPullRefresh = false) },
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            ErrorState(
+                                message = error ?: AppStrings.get(R.string.str_server_returned_error),
+                                onRetry = { load(isPullRefresh = false) },
+                            )
+                        }
                     }
                     medals.isEmpty() -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -1203,7 +1204,7 @@ fun ProfileMedalsScreen(
                                     Modifier
                                         .fillMaxWidth()
                                         .clip(shape)
-                                        .background(cardBackground())
+                                        .cardBackground()
                                         .alpha(if (medal.active) 1f else 0.58f)
                                         .padding(horizontal = 14.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
@@ -1224,7 +1225,7 @@ fun ProfileMedalsScreen(
                                     ) {
                                         if (!medal.image.isNullOrBlank()) {
                                             SteadyAsyncImage(
-                                                model = medal.image,
+                                                url = medal.image,
                                                 contentDescription = medal.name,
                                                 contentScale = ContentScale.Crop,
                                                 modifier = Modifier.fillMaxSize(),
@@ -1387,11 +1388,12 @@ fun ProfileLoveScreen(
                         }
                     }
                     error != null && users.isEmpty() -> {
-                        ErrorState(
-                            message = error ?: AppStrings.get(R.string.str_server_returned_error),
-                            onRetry = { load(tab, isPullRefresh = false) },
-                            modifier = Modifier.fillMaxSize(),
-                        )
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            ErrorState(
+                                message = error ?: AppStrings.get(R.string.str_server_returned_error),
+                                onRetry = { load(tab, isPullRefresh = false) },
+                            )
+                        }
                     }
                     users.isEmpty() -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -1422,7 +1424,7 @@ fun ProfileLoveScreen(
                                     Modifier
                                         .fillMaxWidth()
                                         .clip(shape)
-                                        .background(cardBackground())
+                                        .cardBackground()
                                         .hapticClick {
                                             if (user.userId.isNotBlank()) {
                                                 onOpenUser(user.userId, user.username, user.avatar)
@@ -1449,8 +1451,8 @@ fun ProfileLoveScreen(
                                         val meta =
                                             buildList {
                                                 if (!user.rank.isNullOrBlank()) add("Rank #${user.rank}")
-                                                if (user.likes > 0L) add("${fmtNum(user.likes)} love")
-                                                if (user.views > 0L) add("${fmtNum(user.views)} views")
+                                                if (user.likes > 0L) add("${formatCount(user.likes)} love")
+                                                if (user.views > 0L) add("${formatCount(user.views)} views")
                                             }.joinToString(" \u2022 ")
                                         if (meta.isNotBlank()) {
                                             Text(

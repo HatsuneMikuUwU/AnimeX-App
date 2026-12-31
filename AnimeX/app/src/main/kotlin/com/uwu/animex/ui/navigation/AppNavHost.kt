@@ -382,7 +382,7 @@ internal fun AppNavHost(
                 pages.Page(key) {
                     ProfileLoveScreen(
                         onBack = state::pop,
-                        onOpenUser = state::openAnimeinProfile,
+                        onOpenUser = state.openAnimeinProfile,
                     )
                 }
             }

@@ -322,7 +322,7 @@ fun DetailScreen(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val searchExpandHaptic = rememberHapticAction()
-    val appearance by Appearance.state.collectAsStateWithLifecycle()
+    val appearance by Appearance.settings.collectAsStateWithLifecycle()
     val statusBarTop = stableStatusBarTopPadding()
 
     LaunchedEffect(episodeSearchExpanded) {
@@ -566,7 +566,7 @@ fun DetailScreen(
                 )
             }
             if (showBar) {
-                AnimatedVisibility(
+                androidx.compose.animation.AnimatedVisibility(
                     visible = !episodeSearchExpanded,
                     enter =
                         fadeIn(tween(200, delayMillis = 60, easing = LinearOutSlowInEasing)) +
@@ -593,7 +593,7 @@ fun DetailScreen(
                 }
             }
 
-            AnimatedVisibility(
+            androidx.compose.animation.AnimatedVisibility(
                 visible = !episodeSearchExpanded,
                 enter =
                     fadeIn(tween(200, delayMillis = 80, easing = LinearOutSlowInEasing)) +
@@ -798,7 +798,7 @@ fun DetailScreen(
                 },
             )
             }
-            AnimatedVisibility(
+            androidx.compose.animation.AnimatedVisibility(
                 visible = episodeSearchExpanded,
                 enter =
                     fadeIn(tween(200, delayMillis = 50, easing = LinearOutSlowInEasing)) +

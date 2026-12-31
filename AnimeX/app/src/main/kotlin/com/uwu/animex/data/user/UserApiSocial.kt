@@ -913,7 +913,6 @@ internal object UserApiSocial {
                     obj.get("username")?.takeIf { !it.isJsonNull }?.asString?.trim()
                         ?.takeIf { it.isNotEmpty() }
                         ?: continue
-                val pokemon = UserApiCore.pokemonFrom(obj)
                 val rank = obj.get("rank")?.takeIf { !it.isJsonNull }?.asString?.trim()?.takeIf { it.isNotEmpty() }
                 val proRaw = obj.get("pro")?.takeIf { !it.isJsonNull }?.asString?.trim()
                 val isPro = proRaw == "1" || proRaw.equals("true", ignoreCase = true)
@@ -921,7 +920,7 @@ internal object UserApiSocial {
                     AnimeinSearchUser(
                         id = id,
                         username = uname,
-                        avatar = UserApiCore.avatarOf(obj, pokemon),
+                        avatar = UserApiCore.avatarOf(obj),
                         rank = rank,
                         isPro = isPro,
                     ),
@@ -1072,7 +1071,6 @@ internal object UserApiSocial {
                 val uname = obj.get("username")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty()
                 if (uname.isEmpty()) continue
                 val id = obj.get("id")?.takeIf { !it.isJsonNull }?.asString?.trim().orEmpty().ifBlank { uid }
-                val pokemon = UserApiCore.pokemonFrom(obj)
                 val rank = obj.get("rank")?.takeIf { !it.isJsonNull }?.asString?.trim()?.takeIf { it.isNotEmpty() }
                 val proRaw = obj.get("pro")?.takeIf { !it.isJsonNull }?.asString?.trim()
                 val isPro = proRaw == "1" || proRaw.equals("true", ignoreCase = true)
@@ -1083,7 +1081,7 @@ internal object UserApiSocial {
                         id = id,
                         userId = uid,
                         username = uname,
-                        avatar = UserApiCore.avatarOf(obj, pokemon),
+                        avatar = UserApiCore.avatarOf(obj),
                         rank = rank,
                         isPro = isPro,
                         likes = likes,

@@ -164,7 +164,7 @@ fun TypeCard(
     }
 }
 
-private class TypeCardColors(
+internal class TypeCardColors(
     val container: Color,
     val onContainer: Color,
     val badge: Color,

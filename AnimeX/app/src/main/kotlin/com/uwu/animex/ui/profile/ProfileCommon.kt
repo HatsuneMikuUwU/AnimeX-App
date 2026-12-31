@@ -877,7 +877,7 @@ private fun LegendPill(
                 } else {
                     Modifier
                 },
-            ).hapticClick(block = onClick)
+            ).hapticClick(onClick = onClick)
             .padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
