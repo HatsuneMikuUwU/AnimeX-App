@@ -1,13 +1,9 @@
-package com.uwu.animex.data.user
+package com.uwu.animex.core.cache
 
 import android.content.Context
 import com.google.gson.Gson
 import com.uwu.animex.core.AppScope
-import com.uwu.animex.core.cache.AppCache
-import com.uwu.animex.core.cache.CacheKind
-import com.uwu.animex.core.cache.CachePolicy
-import com.uwu.animex.core.cache.JsonDiskCache
-import com.uwu.animex.core.cache.TtlCache
+import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.manra.ManraCastGalleryPage
 import com.uwu.animex.data.manra.ManraCastPanel
 import com.uwu.animex.data.manra.ManraDetail
@@ -19,6 +15,21 @@ import com.uwu.animex.data.model.AnimeinNotification
 import com.uwu.animex.data.model.AnimeinProfileGalleryItem
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.model.MovieArtworkPage
+import com.uwu.animex.data.user.AnimeinHistoryItem
+import com.uwu.animex.data.user.BattleBannedPokemon
+import com.uwu.animex.data.user.BattleHistoryEntry
+import com.uwu.animex.data.user.BattleInfo
+import com.uwu.animex.data.user.BattlePokemon
+import com.uwu.animex.data.user.BattleRankEntry
+import com.uwu.animex.data.user.BattleSliderItem
+import com.uwu.animex.data.user.CoinPackage
+import com.uwu.animex.data.user.OtherUserProfile
+import com.uwu.animex.data.user.PokemonBagData
+import com.uwu.animex.data.user.PokemonShopData
+import com.uwu.animex.data.user.UserApi
+import com.uwu.animex.data.user.UserSession
+import com.uwu.animex.data.user.WaifuCollection
+import com.uwu.animex.data.user.WaifuItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -853,5 +864,91 @@ object ManraCache {
         play.clear()
         castPanel.clear()
         castGallery.clear()
+    }
+}
+
+object AnimeinApiCache {
+    private const val MAX_OLDEST_FILES = 64
+    private const val MAX_OLDEST_AGE_MS = 30L * 24 * 60 * 60 * 1000L
+
+    private val gson = Gson()
+    private val unsafeFileChars = Regex("[^A-Za-z0-9_-]")
+    val responses = ResponseCache()
+    private val oldestCache = TtlCache<String, Api.OldestEpisodes>(maxEntries = 16, ttlMs = Long.MAX_VALUE)
+
+    @Volatile
+    private var oldestDir: File? = null
+
+    fun init(context: Context) {
+        val app = context.applicationContext
+        responses.init(File(app.cacheDir, "${AppCache.ANIMEIN_CACHE_DIR}/api"))
+        oldestDir = File(app.cacheDir, "${AppCache.ANIMEIN_CACHE_DIR}/oldest_episodes").also { it.mkdirs() }
+    }
+
+    private fun oldestFile(id: String): File? {
+        val dir = oldestDir ?: return null
+        return File(dir, id.replace(unsafeFileChars, "_") + ".json")
+    }
+
+    fun cachedOldestEpisodes(id: String): Api.OldestEpisodes? {
+        oldestCache.get(id)?.let { return it }
+        val file = oldestFile(id)?.takeIf { it.exists() } ?: return null
+        val loaded =
+            runCatching { gson.fromJson(file.readText(), Api.OldestEpisodes::class.java) }
+                .getOrNull()
+        if (loaded == null) {
+            file.delete()
+            return null
+        }
+        oldestCache.put(id, loaded)
+        return loaded
+    }
+
+    fun cacheOldestEpisodes(
+        id: String,
+        state: Api.OldestEpisodes,
+    ) {
+        oldestCache.put(id, state)
+        val file = oldestFile(id) ?: return
+        val json = gson.toJson(state)
+        AppScope.io.launch {
+            val _ = runCatching {
+                file.parentFile?.mkdirs()
+                val tmp = File(file.parentFile, file.name + ".tmp")
+                tmp.writeText(json)
+                if (!tmp.renameTo(file)) {
+                    file.delete()
+                    tmp.renameTo(file)
+                }
+            }
+        }
+    }
+
+    fun clear() {
+        responses.clear()
+        oldestCache.clear()
+        oldestDir?.listFiles()?.forEach { it.delete() }
+    }
+
+    fun trim() {
+        responses.trim()
+        val dir = oldestDir ?: return
+        val files = dir.listFiles() ?: return
+        val now = System.currentTimeMillis()
+        val jsonFiles = ArrayList<File>(files.size)
+        for (f in files) {
+            if (!f.isFile) continue
+            if (f.name.endsWith(".tmp") || now - f.lastModified() > MAX_OLDEST_AGE_MS) {
+                f.delete()
+            } else {
+                jsonFiles += f
+            }
+        }
+        if (jsonFiles.size > MAX_OLDEST_FILES) {
+            jsonFiles
+                .sortedByDescending { it.lastModified() }
+                .drop(MAX_OLDEST_FILES)
+                .forEach { it.delete() }
+        }
     }
 }

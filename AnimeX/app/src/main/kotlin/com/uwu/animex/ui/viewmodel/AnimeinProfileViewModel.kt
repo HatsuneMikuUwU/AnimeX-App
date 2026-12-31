@@ -1,5 +1,6 @@
 package com.uwu.animex.ui.viewmodel
 
+import com.uwu.animex.core.cache.AnimeinProfileCache
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -14,7 +15,6 @@ import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.AnimeinHistoryItem
-import com.uwu.animex.data.user.AnimeinProfileCache
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
 import kotlinx.coroutines.CancellationException

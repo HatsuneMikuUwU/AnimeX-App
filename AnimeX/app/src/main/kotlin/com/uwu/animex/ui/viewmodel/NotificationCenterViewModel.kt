@@ -1,5 +1,6 @@
 package com.uwu.animex.ui.viewmodel
 
+import com.uwu.animex.core.cache.UserDiskCache
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -12,7 +13,6 @@ import com.uwu.animex.data.local.ArtworkOverrides
 import com.uwu.animex.data.local.EpisodeAlerts
 import com.uwu.animex.data.model.AnimeinNotification
 import com.uwu.animex.data.user.UserApi
-import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.notifications.subscription.AnimeinInboxBadge
 import com.uwu.animex.notifications.subscription.NotificationHistory

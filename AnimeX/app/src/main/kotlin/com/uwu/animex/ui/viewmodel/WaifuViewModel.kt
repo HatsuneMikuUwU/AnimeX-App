@@ -1,5 +1,6 @@
 package com.uwu.animex.ui.viewmodel
 
+import com.uwu.animex.core.cache.UserDiskCache
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -8,7 +9,6 @@ import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.UserApi
-import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.data.user.WaifuCollection
 import com.uwu.animex.data.user.WaifuItem

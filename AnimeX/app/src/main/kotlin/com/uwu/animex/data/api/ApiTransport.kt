@@ -1,5 +1,6 @@
 package com.uwu.animex.data.api
 
+import com.uwu.animex.core.cache.AnimeinApiCache
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.SystemClock
@@ -12,9 +13,6 @@ import com.uwu.animex.R
 import com.uwu.animex.core.AppScope
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
-import com.uwu.animex.core.cache.AppCache
-import com.uwu.animex.core.cache.ResponseCache
-import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.cache.canonicalCacheKey
 import com.uwu.animex.core.network.ApiException
 import com.uwu.animex.core.network.ConnectivityMonitor
@@ -46,14 +44,11 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.File
 import java.io.IOException
 import java.lang.reflect.Type
 import java.util.concurrent.TimeUnit
 
 internal object ApiTransport {
-    private const val MAX_OLDEST_FILES = 64
-    private const val MAX_OLDEST_AGE_MS = 30L * 24 * 60 * 60 * 1000L
     private const val GATE_RETRY_MS = 60 * 1000L
     private const val GATE_TTL_MS = 6 * 60 * 60 * 1000L
     private const val RESTORE_MAX_MS = 10 * 60 * 1000L
@@ -68,8 +63,6 @@ internal object ApiTransport {
     }
     internal val gson = Gson()
     private val absoluteUrlScheme = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:")
-    private val unsafeFileChars = Regex("[^A-Za-z0-9_-]")
-    private val cache = ResponseCache()
     private var prefs: SharedPreferences? = null
 
     @Volatile
@@ -120,49 +113,12 @@ internal object ApiTransport {
     private var restoring = false
     private val mutex = Mutex()
 
-    private val oldestCache = TtlCache<String, Api.OldestEpisodes>(maxEntries = 16, ttlMs = Long.MAX_VALUE)
-
-    @Volatile
-    private var oldestDir: File? = null
-
-    private fun oldestFile(id: String): File? {
-        val dir = oldestDir ?: return null
-        return File(dir, id.replace(unsafeFileChars, "_") + ".json")
-    }
-
-    fun cachedOldestEpisodes(id: String): Api.OldestEpisodes? {
-        oldestCache.get(id)?.let { return it }
-        val file = oldestFile(id)?.takeIf { it.exists() } ?: return null
-        val loaded =
-            runCatching { gson.fromJson(file.readText(), Api.OldestEpisodes::class.java) }
-                .getOrNull()
-        if (loaded == null) {
-            file.delete()
-            return null
-        }
-        oldestCache.put(id, loaded)
-        return loaded
-    }
+    fun cachedOldestEpisodes(id: String): Api.OldestEpisodes? = AnimeinApiCache.cachedOldestEpisodes(id)
 
     fun cacheOldestEpisodes(
         id: String,
         state: Api.OldestEpisodes,
-    ) {
-        oldestCache.put(id, state)
-        val file = oldestFile(id) ?: return
-        val json = gson.toJson(state)
-        AppScope.io.launch {
-            val _ = runCatching {
-                file.parentFile?.mkdirs()
-                val tmp = File(file.parentFile, file.name + ".tmp")
-                tmp.writeText(json)
-                if (!tmp.renameTo(file)) {
-                    file.delete()
-                    tmp.renameTo(file)
-                }
-            }
-        }
-    }
+    ) = AnimeinApiCache.cacheOldestEpisodes(id, state)
 
     private val inflight = HashMap<String, Deferred<String>>()
 
@@ -171,8 +127,7 @@ internal object ApiTransport {
         if (prefs != null) return
         val app = context.applicationContext
         prefs = app.getSharedPreferences(PrefKeys.Api.FILE, Context.MODE_PRIVATE)
-        cache.init(File(app.cacheDir, "${AppCache.ANIMEIN_CACHE_DIR}/api"))
-        oldestDir = File(app.cacheDir, "${AppCache.ANIMEIN_CACHE_DIR}/oldest_episodes").also { it.mkdirs() }
+        AnimeinApiCache.init(app)
 
         val storedChannel = ApiDomainChannel.fromPref(prefs?.getString(PrefKeys.Api.CHANNEL, null))
         _domainChannel.value = storedChannel
@@ -228,11 +183,7 @@ internal object ApiTransport {
         return raw.takeIf { it.isNotBlank() }?.toHttpUrlOrNull()?.host
     }
 
-    fun clearTransportCache() {
-        cache.clear()
-        oldestCache.clear()
-        oldestDir?.listFiles()?.forEach { it.delete() }
-    }
+    fun clearTransportCache() = AnimeinApiCache.clear()
 
     private fun normalizeDomain(raw: String): String = ApiDomainConfig.normalize(raw)
 
@@ -408,7 +359,7 @@ internal object ApiTransport {
         val key = cacheKey(path, params)
         val kind = kindOf(path)
         val maxAge = CachePolicy.ttlMs(kind) + CachePolicy.staleWhileRevalidateMs(kind)
-        val json = cache.getMemory(key, maxAge) ?: cache.getDisk(key, maxAge) ?: return null
+        val json = AnimeinApiCache.responses.getMemory(key, maxAge) ?: AnimeinApiCache.responses.getDisk(key, maxAge) ?: return null
         return try {
             val env: Envelope<T>? =
                 gson.fromJson(json, TypeToken.getParameterized(Envelope::class.java, type).type)
@@ -456,27 +407,7 @@ internal object ApiTransport {
     private fun kindOf(path: String): CacheKind =
         kindRules.firstOrNull { path.startsWith(it.first) }?.second ?: CacheKind.LIST
 
-    fun trimCache() {
-        cache.trim()
-        val dir = oldestDir ?: return
-        val files = dir.listFiles() ?: return
-        val now = System.currentTimeMillis()
-        val jsonFiles = ArrayList<File>(files.size)
-        for (f in files) {
-            if (!f.isFile) continue
-            if (f.name.endsWith(".tmp") || now - f.lastModified() > MAX_OLDEST_AGE_MS) {
-                f.delete()
-            } else {
-                jsonFiles += f
-            }
-        }
-        if (jsonFiles.size > MAX_OLDEST_FILES) {
-            jsonFiles
-                .sortedByDescending { it.lastModified() }
-                .drop(MAX_OLDEST_FILES)
-                .forEach { it.delete() }
-        }
-    }
+    fun trimCache() = AnimeinApiCache.trim()
 
     internal suspend fun fetchCached(
         path: String,
@@ -492,25 +423,25 @@ internal object ApiTransport {
 
         if (!volatile && !force) {
             if (ttl > 0L) {
-                cache.getMemory(key, ttl)?.let { return it }
+                AnimeinApiCache.responses.getMemory(key, ttl)?.let { return it }
                 if (persistToDisk) {
-                    withContext(Dispatchers.IO) { cache.getDisk(key, ttl) }?.let { return it }
+                    withContext(Dispatchers.IO) { AnimeinApiCache.responses.getDisk(key, ttl) }?.let { return it }
                 }
             }
             if (!ConnectivityMonitor.isOnline()) {
                 val offline =
                     if (persistToDisk) {
-                        withContext(Dispatchers.IO) { cache.getStale(key) }
+                        withContext(Dispatchers.IO) { AnimeinApiCache.responses.getStale(key) }
                     } else {
-                        cache.getMemoryAny(key)
+                        AnimeinApiCache.responses.getMemoryAny(key)
                     }
                 offline?.let { return it }
             } else {
                 val swr = CachePolicy.staleWhileRevalidateMs(kind)
                 if (swr > ttl) {
                     val stale =
-                        cache.getMemory(key, swr)
-                            ?: if (persistToDisk) withContext(Dispatchers.IO) { cache.getDisk(key, swr) } else null
+                        AnimeinApiCache.responses.getMemory(key, swr)
+                            ?: if (persistToDisk) withContext(Dispatchers.IO) { AnimeinApiCache.responses.getDisk(key, swr) } else null
                     if (stale != null) {
                         refreshInBackground(key, path, params)
                         return stale
@@ -525,9 +456,9 @@ internal object ApiTransport {
             networkPaths.add(path)
             if (!volatile) {
                 if (persistToDisk) {
-                    withContext(Dispatchers.IO) { cache.put(key, body, persistToDisk = true) }
+                    withContext(Dispatchers.IO) { AnimeinApiCache.responses.put(key, body, persistToDisk = true) }
                 } else {
-                    cache.put(key, body, persistToDisk = false)
+                    AnimeinApiCache.responses.put(key, body, persistToDisk = false)
                 }
             }
             body
@@ -537,9 +468,9 @@ internal object ApiTransport {
             if (!volatile && !force) {
                 val stale =
                     if (persistToDisk) {
-                        withContext(Dispatchers.IO) { cache.getStale(key) }
+                        withContext(Dispatchers.IO) { AnimeinApiCache.responses.getStale(key) }
                     } else {
-                        cache.getMemoryAny(key)
+                        AnimeinApiCache.responses.getMemoryAny(key)
                     }
                 if (stale != null) return stale
             }
@@ -561,7 +492,7 @@ internal object ApiTransport {
                 ensureDomains()
                 val body = withFallback { domain -> fetchShared(key, domain, path, params) }
                 networkPaths.add(path)
-                cache.put(key, body, persistToDisk = kindOf(path) != CacheKind.SEARCH)
+                AnimeinApiCache.responses.put(key, body, persistToDisk = kindOf(path) != CacheKind.SEARCH)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -867,7 +798,7 @@ internal object ApiTransport {
         path: String,
         params: Map<String, String>,
     ) {
-        withContext(Dispatchers.IO) { cache.remove(cacheKey(path, params)) }
+        withContext(Dispatchers.IO) { AnimeinApiCache.responses.remove(cacheKey(path, params)) }
     }
 
     fun absUrl(path: String?): String? {

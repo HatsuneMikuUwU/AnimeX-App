@@ -1,5 +1,6 @@
 package com.uwu.animex.data.user
 
+import com.uwu.animex.core.cache.UserDiskCache
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.ui.common.PokemonAvatar

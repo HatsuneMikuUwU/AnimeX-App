@@ -2,6 +2,7 @@
 
 package com.uwu.animex.ui.profile
 
+import com.uwu.animex.core.cache.UserDiskCache
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -64,7 +65,6 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.PokemonBagData
 import com.uwu.animex.data.user.PokemonBagItem
 import com.uwu.animex.data.user.UserApi
-import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState

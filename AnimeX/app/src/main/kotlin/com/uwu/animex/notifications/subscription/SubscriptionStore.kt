@@ -1,5 +1,6 @@
 package com.uwu.animex.notifications.subscription
 
+import com.uwu.animex.core.cache.UserDiskCache
 import android.content.Context
 import android.content.SharedPreferences
 import com.google.gson.Gson
@@ -9,7 +10,6 @@ import com.uwu.animex.core.storage.PrefKeys
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.model.AnimeinNotification
 import com.uwu.animex.data.user.UserApi
-import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.data.user.UserSession
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

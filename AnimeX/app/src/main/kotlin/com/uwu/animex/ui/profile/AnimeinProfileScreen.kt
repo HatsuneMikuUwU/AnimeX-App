@@ -6,6 +6,7 @@
 
 package com.uwu.animex.ui.profile
 
+import com.uwu.animex.core.cache.UserDiskCache
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -82,7 +83,6 @@ import com.uwu.animex.data.model.AnimeinProfileGalleryItem
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.UserApi
-import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.data.user.UserProfile
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor

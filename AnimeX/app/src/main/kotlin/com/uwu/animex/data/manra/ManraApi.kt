@@ -1,12 +1,12 @@
 package com.uwu.animex.data.manra
 
+import com.uwu.animex.core.cache.ManraCache
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.uwu.animex.core.security.NativeCore
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.api.ApiTransport
-import com.uwu.animex.data.user.ManraCache
 import com.uwu.animex.data.user.UserApiCore
 import com.uwu.animex.data.user.UserSession
 import kotlinx.coroutines.flow.MutableSharedFlow

@@ -17,11 +17,7 @@ import com.uwu.animex.data.api.Translator
 import com.uwu.animex.data.local.db.DbMaintenance
 import com.uwu.animex.data.manra.ManraApi
 import com.uwu.animex.data.update.AppUpdate
-import com.uwu.animex.data.user.AnimeinProfileCache
-import com.uwu.animex.data.user.ArtworkGalleryCache
-import com.uwu.animex.data.user.ManraCache
 import com.uwu.animex.data.user.UserApi
-import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.sync.anilist.AniListApolloClient
 import com.uwu.animex.sync.anilist.clearAniListPublicCache
 import com.uwu.animex.sync.anilist.initAniListPublicCache

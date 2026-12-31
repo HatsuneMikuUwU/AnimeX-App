@@ -1,5 +1,6 @@
 package com.uwu.animex.data.user
 
+import com.uwu.animex.core.cache.UserDiskCache
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.uwu.animex.core.security.NativeCore
