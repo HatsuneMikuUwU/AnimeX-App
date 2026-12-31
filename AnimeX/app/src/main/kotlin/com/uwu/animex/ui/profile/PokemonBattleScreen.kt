@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +21,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -51,7 +54,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -64,6 +69,7 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.BattleBannedPokemon
 import com.uwu.animex.data.user.BattleInfo
 import com.uwu.animex.data.user.BattlePokemon
+import com.uwu.animex.data.user.BattleSliderItem
 import com.uwu.animex.data.user.BattleSlot
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserDiskCache
@@ -101,6 +107,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Gamepad
 import io.github.wolfeleo2.solaricons.lineduotone.History
 import io.github.wolfeleo2.solaricons.lineduotone.Star
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
@@ -125,6 +132,7 @@ fun PokemonBattleScreen(
 
     var info by remember(myId) { mutableStateOf(initialInfo) }
     var pokemonList by remember(myId) { mutableStateOf(initialPokemon ?: emptyList()) }
+    var sliders by remember(myId) { mutableStateOf<List<BattleSliderItem>>(emptyList()) }
 
     var loading by remember(myId) { mutableStateOf(initialInfo == null) }
     var refreshing by remember(myId) { mutableStateOf(false) }
@@ -154,11 +162,14 @@ fun PokemonBattleScreen(
             }
             val infoDeferred = async { runSuspendCatching { UserApi.battleInfo(forceRefresh = isPullRefresh) } }
             val listDeferred = async { runSuspendCatching { UserApi.battlePokemonList(forceRefresh = isPullRefresh) } }
+            val sliderDeferred = async { runSuspendCatching { UserApi.battleSliders() } }
             infoDeferred.await()
                 .onSuccess { info = it }
                 .onFailure { if (info == null) error = it.message }
             listDeferred.await()
                 .onSuccess { pokemonList = it }
+            sliderDeferred.await()
+                .onSuccess { sliders = it }
             loading = false
             refreshing = false
         }
@@ -264,6 +275,11 @@ fun PokemonBattleScreen(
                                             ),
                                         verticalArrangement = Arrangement.spacedBy(8.dp),
                                     ) {
+                                        if (sliders.isNotEmpty()) {
+                                            item(key = "slider") {
+                                                BattleBannerSlider(sliders = sliders)
+                                            }
+                                        }
                                         if (currentInfo != null) {
                                             item(key = "hero") {
                                                 BattleRankHeroCard(info = currentInfo)
@@ -439,6 +455,90 @@ fun PokemonBattleScreen(
                     }
                 },
             )
+        }
+    }
+}
+
+@Composable
+private fun BattleBannerSlider(sliders: List<BattleSliderItem>) {
+    val cs = MaterialTheme.colorScheme
+    val ctx = LocalPlatformContext.current
+    val uriHandler = LocalUriHandler.current
+    val pagerState = rememberPagerState(pageCount = { sliders.size })
+
+    LaunchedEffect(sliders) {
+        if (sliders.size <= 1) return@LaunchedEffect
+        while (true) {
+            delay(3500L)
+            if (pagerState.isScrollInProgress) continue
+            val next = (pagerState.currentPage + 1) % sliders.size
+            pagerState.animateScrollToPage(next)
+        }
+    }
+
+    Box(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(900f / 506f)
+                .clip(RoundedCornerShape(26.dp))
+                .cardBackground(),
+    ) {
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize(),
+        ) { page ->
+            val slide = sliders[page]
+            val targetUrl = slide.link.trim().takeIf { it.startsWith("http://") || it.startsWith("https://") }
+            val slideModifier =
+                if (targetUrl != null) {
+                    Modifier.fillMaxSize().clickable(
+                        onClick =
+                            hapticClick {
+                                try {
+                                    uriHandler.openUri(targetUrl)
+                                } catch (_: Throwable) {
+                                    // Ignore invalid external links
+                                }
+                            },
+                    )
+                } else {
+                    Modifier.fillMaxSize()
+                }
+            AsyncImage(
+                model = ImageRequest.Builder(ctx).data(slide.image).build(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = slideModifier,
+            )
+        }
+
+        if (sliders.size > 1) {
+            Row(
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 10.dp)
+                        .clip(CircleShape)
+                        .background(Color.Black.copy(alpha = 0.35f))
+                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                repeat(sliders.size) { index ->
+                    val selected = pagerState.currentPage == index
+                    Box(
+                        modifier =
+                            Modifier
+                                .height(6.dp)
+                                .width(if (selected) 18.dp else 6.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (selected) cs.primary else Color.White.copy(alpha = 0.65f),
+                                ),
+                    )
+                }
+            }
         }
     }
 }
@@ -924,6 +1024,14 @@ private fun PokemonBattlePlaceholder() {
                 ),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(900f / 506f)
+                    .clip(RoundedCornerShape(26.dp))
+                    .defaultPlaceholder(visible = true),
+        )
         Box(
             modifier =
                 Modifier

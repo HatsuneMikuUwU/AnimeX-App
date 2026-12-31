@@ -468,6 +468,8 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/user/battle/realtime/vs");
   case USER_BATTLE_REALTIME_ROOM_INFO:
     return OBFUSCATED_TEXT("data/user/battle/realtime/room_info");
+  case USER_BATTLE_SLIDER:
+    return OBFUSCATED_TEXT("data/slider/list/battle");
 
   default:
     return "";

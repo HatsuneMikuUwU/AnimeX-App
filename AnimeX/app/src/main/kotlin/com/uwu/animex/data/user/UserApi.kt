@@ -968,4 +968,6 @@ object UserApi {
     suspend fun startBattleTraining(): String = UserApiBattle.startBattleTraining()
 
     suspend fun startBattleVs(username: String): String = UserApiBattle.startBattleVs(username)
+
+    suspend fun battleSliders(): List<BattleSliderItem> = UserApiBattle.battleSliders()
 }

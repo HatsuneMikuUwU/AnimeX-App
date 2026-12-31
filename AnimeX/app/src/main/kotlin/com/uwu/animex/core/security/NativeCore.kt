@@ -158,6 +158,7 @@ object NativeCore {
     const val USER_BATTLE_REALTIME_TRAINING = 150
     const val USER_BATTLE_REALTIME_VS = 151
     const val USER_BATTLE_REALTIME_ROOM_INFO = 152
+    const val USER_BATTLE_SLIDER = 153
 
     init {
         System.loadLibrary("animexcore")

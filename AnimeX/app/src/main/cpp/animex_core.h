@@ -165,6 +165,7 @@ enum EndpointOperation {
   USER_BATTLE_REALTIME_TRAINING = 150,
   USER_BATTLE_REALTIME_VS = 151,
   USER_BATTLE_REALTIME_ROOM_INFO = 152,
+  USER_BATTLE_SLIDER = 153,
 };
 
 std::string decodeSecret(const char *maskedHexText);

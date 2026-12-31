@@ -28,6 +28,13 @@ data class BattleBannedPokemon(
         get() = no.takeIf { it.isNotBlank() && it != "0" }?.let { PokemonAvatar.resolveUrl(it) }
 }
 
+data class BattleSliderItem(
+    val id: String = "",
+    val image: String = "",
+    val type: String = "",
+    val link: String = "",
+)
+
 data class BattleInfo(
     val rank: String = "",
     val rankInfo: String = "",
@@ -555,5 +562,33 @@ internal object UserApiBattle {
                 authed = true,
             )
         return root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
+    }
+
+    suspend fun battleSliders(): List<BattleSliderItem> {
+        val root =
+            UserApiCore.request(
+                method = "GET",
+                path = NativeCore.path(NativeCore.USER_BATTLE_SLIDER),
+                authed = true,
+            )
+        val data = UserApiCore.dataOf(root) ?: root
+        val arr = firstArray(data, "slider", "list")
+        return buildList {
+            if (arr != null) {
+                for (el in arr) {
+                    val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                    val image = str(obj, "image").trim()
+                    if (image.isBlank()) continue
+                    add(
+                        BattleSliderItem(
+                            id = str(obj, "id"),
+                            image = image,
+                            type = str(obj, "type"),
+                            link = str(obj, "link"),
+                        ),
+                    )
+                }
+            }
+        }
     }
 }
