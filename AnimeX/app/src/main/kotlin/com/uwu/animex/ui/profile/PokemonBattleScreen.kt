@@ -55,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
@@ -901,7 +902,7 @@ private fun ArenaMenuRow(
     badgeStyle: BadgeStyle,
     title: String,
     subtitle: String,
-    shape: RoundedCornerShape,
+    shape: Shape,
     onClick: () -> Unit,
     previewSprites: List<Pair<String, String?>> = emptyList(),
 ) {
