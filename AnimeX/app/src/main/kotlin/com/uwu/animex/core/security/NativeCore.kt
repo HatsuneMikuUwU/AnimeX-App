@@ -142,6 +142,18 @@ object NativeCore {
     const val USER_BAG_POKEMON = 134
     const val USER_BAG_USE = 135
     const val USER_BAG_EVO = 136
+    const val USER_BATTLE_INFO = 137
+    const val USER_BATTLE_POKEMON_LIST = 138
+    const val USER_BATTLE_SLOT_SAVE = 139
+    const val USER_BATTLE_STATUS_UP = 140
+    const val USER_BATTLE_STATUS_UPGRADE = 141
+    const val USER_BATTLE_STATUS_RESET = 142
+    const val USER_BATTLE_RANK_LIST = 143
+    const val USER_BATTLE_HISTORY = 144
+    const val USER_BATTLE_BANNED_NOW = 145
+    const val USER_BATTLE_BANNED_NEXT = 146
+    const val USER_BATTLE_BANNED_LIST = 147
+    const val USER_BATTLE_BANNED_DO = 148
 
     init {
         System.loadLibrary("animexcore")

@@ -436,6 +436,30 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("3/2/user/bag/use");
   case USER_BAG_EVO:
     return OBFUSCATED_TEXT("3/2/user/bag/evo");
+  case USER_BATTLE_INFO:
+    return OBFUSCATED_TEXT("data/user/battle/data/info");
+  case USER_BATTLE_POKEMON_LIST:
+    return OBFUSCATED_TEXT("data/user/battle/pokemon/list");
+  case USER_BATTLE_SLOT_SAVE:
+    return OBFUSCATED_TEXT("data/user/battle/data/slot_save");
+  case USER_BATTLE_STATUS_UP:
+    return OBFUSCATED_TEXT("data/user/battle/pokemon/status_up");
+  case USER_BATTLE_STATUS_UPGRADE:
+    return OBFUSCATED_TEXT("data/user/battle/pokemon/status_upgrade");
+  case USER_BATTLE_STATUS_RESET:
+    return OBFUSCATED_TEXT("data/user/battle/pokemon/status_reset");
+  case USER_BATTLE_RANK_LIST:
+    return OBFUSCATED_TEXT("3/2/user/battle/rank_list");
+  case USER_BATTLE_HISTORY:
+    return OBFUSCATED_TEXT("3/2/user/battle/history");
+  case USER_BATTLE_BANNED_NOW:
+    return OBFUSCATED_TEXT("data/user/battle/banned/info/now");
+  case USER_BATTLE_BANNED_NEXT:
+    return OBFUSCATED_TEXT("data/user/battle/banned/info/next");
+  case USER_BATTLE_BANNED_LIST:
+    return OBFUSCATED_TEXT("data/user/battle/banned/list");
+  case USER_BATTLE_BANNED_DO:
+    return OBFUSCATED_TEXT("data/user/battle/banned/do");
 
   default:
     return "";

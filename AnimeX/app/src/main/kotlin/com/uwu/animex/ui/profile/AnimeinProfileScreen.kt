@@ -122,6 +122,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Earth
 import io.github.wolfeleo2.solaricons.lineduotone.Eye
 import io.github.wolfeleo2.solaricons.lineduotone.Filter
 import io.github.wolfeleo2.solaricons.lineduotone.Gallery
+import io.github.wolfeleo2.solaricons.lineduotone.Gamepad
 import io.github.wolfeleo2.solaricons.lineduotone.Heart
 import io.github.wolfeleo2.solaricons.lineduotone.Letter
 import io.github.wolfeleo2.solaricons.lineduotone.Lock
@@ -160,6 +161,7 @@ fun AnimeinProfileScreen(
     onOpenMedals: () -> Unit = {},
     onOpenLove: () -> Unit = {},
     onOpenBag: () -> Unit = {},
+    onOpenBattle: () -> Unit = {},
     viewModel: AnimeinProfileViewModel = viewModel(),
 ) {
     val cs = MaterialTheme.colorScheme
@@ -308,7 +310,7 @@ fun AnimeinProfileScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             AccountActionRow(
                                 index = 0,
-                                count = 8,
+                                count = 9,
                                 icon = SolarIcons.LineDuotone.Heart.imageVector,
                                 title = AppStrings.get(R.string.str_favorites),
                                 subtitle = AppStrings.get(R.string.str_profile_favorites_subtitle),
@@ -316,7 +318,7 @@ fun AnimeinProfileScreen(
                             )
                             AccountActionRow(
                                 index = 1,
-                                count = 8,
+                                count = 9,
                                 icon = SolarIcons.LineDuotone.HistoryLine.imageVector,
                                 title = AppStrings.get(R.string.str_history),
                                 subtitle = AppStrings.get(R.string.str_profile_history_subtitle),
@@ -324,7 +326,7 @@ fun AnimeinProfileScreen(
                             )
                             AccountActionRow(
                                 index = 2,
-                                count = 8,
+                                count = 9,
                                 icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
                                 title = AppStrings.get(R.string.str_cuplix),
                                 subtitle = AppStrings.get(R.string.str_profile_cuplix_subtitle),
@@ -332,39 +334,47 @@ fun AnimeinProfileScreen(
                             )
                             AccountActionRow(
                                 index = 3,
-                                count = 8,
+                                count = 9,
+                                icon = SolarIcons.LineDuotone.Gamepad.imageVector,
+                                title = AppStrings.get(R.string.str_profile_battle),
+                                subtitle = AppStrings.get(R.string.str_profile_battle_subtitle),
+                                onClick = onOpenBattle,
+                            )
+                            AccountActionRow(
+                                index = 4,
+                                count = 9,
                                 icon = SolarIcons.LineDuotone.UserCircle.imageVector,
                                 title = AppStrings.get(R.string.str_profile_bag),
                                 subtitle = AppStrings.get(R.string.str_profile_bag_subtitle),
                                 onClick = onOpenBag,
                             )
                             AccountActionRow(
-                                index = 4,
-                                count = 8,
+                                index = 5,
+                                count = 9,
                                 icon = SolarIcons.LineDuotone.SmileCircle.imageVector,
                                 title = AppStrings.get(R.string.str_waifu_collection),
                                 subtitle = AppStrings.get(R.string.str_profile_waifu_subtitle),
                                 onClick = onOpenWaifu,
                             )
                             AccountActionRow(
-                                index = 5,
-                                count = 8,
+                                index = 6,
+                                count = 9,
                                 icon = SolarIcons.LineDuotone.Gallery.imageVector,
                                 title = AppStrings.get(R.string.str_profile_gallery),
                                 subtitle = AppStrings.get(R.string.str_profile_gallery_subtitle),
                                 onClick = onOpenGallery,
                             )
                             AccountActionRow(
-                                index = 6,
-                                count = 8,
+                                index = 7,
+                                count = 9,
                                 icon = SolarIcons.BoldDuotone.MedalRibbonStar.imageVector,
                                 title = AppStrings.get(R.string.str_profile_medals),
                                 subtitle = AppStrings.get(R.string.str_profile_medals_subtitle),
                                 onClick = onOpenMedals,
                             )
                             AccountActionRow(
-                                index = 7,
-                                count = 8,
+                                index = 8,
+                                count = 9,
                                 icon = SolarIcons.LineDuotone.UsersGroupRounded.imageVector,
                                 title = AppStrings.get(R.string.str_profile_love_list),
                                 subtitle = AppStrings.get(R.string.str_profile_love_list_subtitle),

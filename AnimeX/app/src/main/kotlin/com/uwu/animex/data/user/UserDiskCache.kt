@@ -32,6 +32,18 @@ internal data class LoveUsersDiskEnvelope(
     val items: List<AnimeinLoveUser> = emptyList(),
 )
 
+internal data class BattlePokemonListDiskEnvelope(
+    val items: List<BattlePokemon> = emptyList(),
+)
+
+internal data class BattleRankListDiskEnvelope(
+    val items: List<BattleRankEntry> = emptyList(),
+)
+
+internal data class BattleHistoryListDiskEnvelope(
+    val items: List<BattleHistoryEntry> = emptyList(),
+)
+
 internal data class DiscussionListDiskEnvelope(
     val items: List<UserApi.Discussion> = emptyList(),
 )
@@ -59,6 +71,10 @@ object UserDiskCache {
         TtlCache<String, List<AnimeinProfileGalleryItem>>(maxEntries = 64, ttlMs = ::stableTtlMs)
     private val medalsMem = TtlCache<String, List<AnimeinMedal>>(maxEntries = 64, ttlMs = ::stableTtlMs)
     private val loveUsersMem = TtlCache<String, List<AnimeinLoveUser>>(maxEntries = 64, ttlMs = ::stableTtlMs)
+    private val battleInfoMem = TtlCache<String, BattleInfo>(maxEntries = 8, ttlMs = ::stableTtlMs)
+    private val battlePokemonListMem = TtlCache<String, List<BattlePokemon>>(maxEntries = 8, ttlMs = ::stableTtlMs)
+    private val battleRankListMem = TtlCache<String, List<BattleRankEntry>>(maxEntries = 8, ttlMs = ::stableTtlMs)
+    private val battleHistoryMem = TtlCache<String, List<BattleHistoryEntry>>(maxEntries = 8, ttlMs = ::stableTtlMs)
     private val discussionMem = TtlCache<String, List<UserApi.Discussion>>(maxEntries = 100, ttlMs = DISCUSSION_TTL_MS)
     private val notificationMem =
         TtlCache<String, List<AnimeinNotification>>(maxEntries = 32, ttlMs = NOTIFICATION_TTL_MS)
@@ -71,6 +87,10 @@ object UserDiskCache {
     private val profileGalleryDisk = JsonDiskCache("user_profile_gallery_cache", maxFiles = 256)
     private val medalsDisk = JsonDiskCache("user_medals_cache", maxFiles = 256)
     private val loveUsersDisk = JsonDiskCache("user_love_users_cache", maxFiles = 256)
+    private val battleInfoDisk = JsonDiskCache("user_battle_info_cache", maxFiles = 16)
+    private val battlePokemonListDisk = JsonDiskCache("user_battle_pokemon_cache", maxFiles = 16)
+    private val battleRankListDisk = JsonDiskCache("user_battle_rank_cache", maxFiles = 16)
+    private val battleHistoryDisk = JsonDiskCache("user_battle_history_cache", maxFiles = 16)
     private val discussionDisk = JsonDiskCache("user_discussion_cache", maxFiles = 512)
     private val notificationDisk = JsonDiskCache("user_notifications_cache", maxFiles = 256)
 
@@ -83,6 +103,10 @@ object UserDiskCache {
         profileGalleryDisk.init(context)
         medalsDisk.init(context)
         loveUsersDisk.init(context)
+        battleInfoDisk.init(context)
+        battlePokemonListDisk.init(context)
+        battleRankListDisk.init(context)
+        battleHistoryDisk.init(context)
         discussionDisk.init(context)
         notificationDisk.init(context)
     }
@@ -343,6 +367,164 @@ object UserDiskCache {
     fun clearLoveUsers() {
         loveUsersMem.clear()
         loveUsersDisk.clear()
+        clearBattleCaches()
+    }
+
+    fun peekBattleInfo(userId: String?): BattleInfo? {
+        val key = userId?.takeIf { it.isNotBlank() } ?: "0"
+        return battleInfoMem.get(key)
+    }
+
+    suspend fun readStaleBattleInfo(userId: String?): BattleInfo? {
+        val key = userId?.takeIf { it.isNotBlank() } ?: "0"
+        battleInfoMem.get(key)?.let { return it }
+        return battleInfoDisk.read(
+            key = key,
+            type = BattleInfo::class.java,
+            ttlMs = stableStalePeekMs(),
+        )
+    }
+
+    suspend fun getBattleInfo(key: String): BattleInfo? {
+        battleInfoMem.get(key)?.let { return it }
+        val fromDisk =
+            battleInfoDisk.read<BattleInfo>(
+                key = key,
+                type = BattleInfo::class.java,
+                ttlMs = stableTtlMs(),
+            ) ?: return null
+        battleInfoMem.put(key, fromDisk)
+        return fromDisk
+    }
+
+    suspend fun putBattleInfo(
+        key: String,
+        info: BattleInfo,
+    ) {
+        battleInfoMem.put(key, info)
+        battleInfoDisk.write(key, info)
+    }
+
+    fun peekBattlePokemonList(userId: String?): List<BattlePokemon>? {
+        val key = userId?.takeIf { it.isNotBlank() } ?: "0"
+        return battlePokemonListMem.get(key)
+    }
+
+    suspend fun readStaleBattlePokemonList(userId: String?): List<BattlePokemon>? {
+        val key = userId?.takeIf { it.isNotBlank() } ?: "0"
+        battlePokemonListMem.get(key)?.let { return it }
+        return battlePokemonListDisk
+            .read<BattlePokemonListDiskEnvelope>(
+                key = key,
+                type = BattlePokemonListDiskEnvelope::class.java,
+                ttlMs = stableStalePeekMs(),
+            )?.items
+    }
+
+    suspend fun getBattlePokemonList(key: String): List<BattlePokemon>? {
+        battlePokemonListMem.get(key)?.let { return it }
+        val fromDisk =
+            battlePokemonListDisk
+                .read<BattlePokemonListDiskEnvelope>(
+                    key = key,
+                    type = BattlePokemonListDiskEnvelope::class.java,
+                    ttlMs = stableTtlMs(),
+                )?.items ?: return null
+        battlePokemonListMem.put(key, fromDisk)
+        return fromDisk
+    }
+
+    suspend fun putBattlePokemonList(
+        key: String,
+        items: List<BattlePokemon>,
+    ) {
+        battlePokemonListMem.put(key, items)
+        battlePokemonListDisk.write(key, BattlePokemonListDiskEnvelope(items))
+    }
+
+    fun peekBattleRankList(userId: String?): List<BattleRankEntry>? {
+        val key = userId?.takeIf { it.isNotBlank() } ?: "0"
+        return battleRankListMem.get(key)
+    }
+
+    suspend fun readStaleBattleRankList(userId: String?): List<BattleRankEntry>? {
+        val key = userId?.takeIf { it.isNotBlank() } ?: "0"
+        battleRankListMem.get(key)?.let { return it }
+        return battleRankListDisk
+            .read<BattleRankListDiskEnvelope>(
+                key = key,
+                type = BattleRankListDiskEnvelope::class.java,
+                ttlMs = stableStalePeekMs(),
+            )?.items
+    }
+
+    suspend fun getBattleRankList(key: String): List<BattleRankEntry>? {
+        battleRankListMem.get(key)?.let { return it }
+        val fromDisk =
+            battleRankListDisk
+                .read<BattleRankListDiskEnvelope>(
+                    key = key,
+                    type = BattleRankListDiskEnvelope::class.java,
+                    ttlMs = stableTtlMs(),
+                )?.items ?: return null
+        battleRankListMem.put(key, fromDisk)
+        return fromDisk
+    }
+
+    suspend fun putBattleRankList(
+        key: String,
+        items: List<BattleRankEntry>,
+    ) {
+        battleRankListMem.put(key, items)
+        battleRankListDisk.write(key, BattleRankListDiskEnvelope(items))
+    }
+
+    fun peekBattleHistory(userId: String?): List<BattleHistoryEntry>? {
+        val key = userId?.takeIf { it.isNotBlank() } ?: "0"
+        return battleHistoryMem.get(key)
+    }
+
+    suspend fun readStaleBattleHistory(userId: String?): List<BattleHistoryEntry>? {
+        val key = userId?.takeIf { it.isNotBlank() } ?: "0"
+        battleHistoryMem.get(key)?.let { return it }
+        return battleHistoryDisk
+            .read<BattleHistoryListDiskEnvelope>(
+                key = key,
+                type = BattleHistoryListDiskEnvelope::class.java,
+                ttlMs = stableStalePeekMs(),
+            )?.items
+    }
+
+    suspend fun getBattleHistory(key: String): List<BattleHistoryEntry>? {
+        battleHistoryMem.get(key)?.let { return it }
+        val fromDisk =
+            battleHistoryDisk
+                .read<BattleHistoryListDiskEnvelope>(
+                    key = key,
+                    type = BattleHistoryListDiskEnvelope::class.java,
+                    ttlMs = stableTtlMs(),
+                )?.items ?: return null
+        battleHistoryMem.put(key, fromDisk)
+        return fromDisk
+    }
+
+    suspend fun putBattleHistory(
+        key: String,
+        items: List<BattleHistoryEntry>,
+    ) {
+        battleHistoryMem.put(key, items)
+        battleHistoryDisk.write(key, BattleHistoryListDiskEnvelope(items))
+    }
+
+    fun clearBattleCaches() {
+        battleInfoMem.clear()
+        battlePokemonListMem.clear()
+        battleRankListMem.clear()
+        battleHistoryMem.clear()
+        battleInfoDisk.clear()
+        battlePokemonListDisk.clear()
+        battleRankListDisk.clear()
+        battleHistoryDisk.clear()
     }
 
     suspend fun getDiscussions(key: String): List<UserApi.Discussion>? {
@@ -454,6 +636,10 @@ object UserDiskCache {
         profileGalleryMem.clear()
         medalsMem.clear()
         loveUsersMem.clear()
+        battleInfoMem.clear()
+        battlePokemonListMem.clear()
+        battleRankListMem.clear()
+        battleHistoryMem.clear()
         discussionMem.clear()
         notificationMem.clear()
     }
@@ -467,6 +653,10 @@ object UserDiskCache {
         profileGalleryDisk.trim(MAX_DISK_AGE_MS)
         medalsDisk.trim(MAX_DISK_AGE_MS)
         loveUsersDisk.trim(MAX_DISK_AGE_MS)
+        battleInfoDisk.trim(MAX_DISK_AGE_MS)
+        battlePokemonListDisk.trim(MAX_DISK_AGE_MS)
+        battleRankListDisk.trim(MAX_DISK_AGE_MS)
+        battleHistoryDisk.trim(MAX_DISK_AGE_MS)
         discussionDisk.trim(MAX_DISK_AGE_MS)
         notificationDisk.trim(MAX_DISK_AGE_MS)
     }

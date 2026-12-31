@@ -922,4 +922,40 @@ object UserApi {
     ): String? = UserApiBag.usePokemon(pokemonId, pokemonNo)
 
     suspend fun evolvePokemon(pokemonId: String): String? = UserApiBag.evolvePokemon(pokemonId)
+
+    suspend fun battleInfo(forceRefresh: Boolean = false): BattleInfo = UserApiBattle.battleInfo(forceRefresh)
+
+    suspend fun battlePokemonList(forceRefresh: Boolean = false): List<BattlePokemon> =
+        UserApiBattle.battlePokemonList(forceRefresh)
+
+    suspend fun battleSaveSlots(
+        slot1Id: String,
+        slot2Id: String,
+        slot3Id: String,
+        mode1: Int = 0,
+        mode2: Int = 0,
+        mode3: Int = 0,
+    ): String? = UserApiBattle.battleSaveSlots(slot1Id, slot2Id, slot3Id, mode1, mode2, mode3)
+
+    suspend fun battleStatusUp(
+        userPokemonId: String,
+        upHp: Int = 0,
+        upAtk: Int = 0,
+        upDef: Int = 0,
+        upSpd: Int = 0,
+    ): String? = UserApiBattle.battleStatusUp(userPokemonId, upHp, upAtk, upDef, upSpd)
+
+    suspend fun battleStatusUpgrade(userPokemonId: String): String? = UserApiBattle.battleStatusUpgrade(userPokemonId)
+
+    suspend fun battleStatusReset(userPokemonId: String): String? = UserApiBattle.battleStatusReset(userPokemonId)
+
+    suspend fun battleRankList(forceRefresh: Boolean = false): List<BattleRankEntry> =
+        UserApiBattle.battleRankList(forceRefresh)
+
+    suspend fun battleHistory(forceRefresh: Boolean = false): List<BattleHistoryEntry> =
+        UserApiBattle.battleHistory(forceRefresh)
+
+    suspend fun battleBannedList(page: Int = 1): List<BattleBannedPokemon> = UserApiBattle.battleBannedList(page)
+
+    suspend fun battleVoteBanned(pokemonId: String): String? = UserApiBattle.battleVoteBanned(pokemonId)
 }
