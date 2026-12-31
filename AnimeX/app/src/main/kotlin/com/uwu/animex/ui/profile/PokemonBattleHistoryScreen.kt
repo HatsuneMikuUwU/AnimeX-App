@@ -63,6 +63,7 @@ import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.discussion.formatDiscussionTime
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.History
@@ -210,18 +211,19 @@ private fun BattleHistoryRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        val (badgeBg, badgeFg, badgeRes) =
+        val (badgeBg, badgeFg, badgeText) =
             when {
-                entry.isWin -> Triple(cs.primaryContainer, cs.onPrimaryContainer, R.string.str_battle_win)
-                entry.isLose -> Triple(cs.errorContainer, cs.onErrorContainer, R.string.str_battle_lose)
-                else -> Triple(cs.tertiaryContainer, cs.onTertiaryContainer, R.string.str_battle_draw)
+                entry.isWin -> Triple(cs.primaryContainer, cs.onPrimaryContainer, AppStrings.get(R.string.str_battle_win))
+                entry.isLose -> Triple(cs.errorContainer, cs.onErrorContainer, AppStrings.get(R.string.str_battle_lose))
+                entry.isDraw -> Triple(cs.tertiaryContainer, cs.onTertiaryContainer, AppStrings.get(R.string.str_battle_draw))
+                else -> Triple(cs.surfaceContainerHighest, cs.onSurfaceVariant, entry.status.ifBlank { "-" })
             }
         Surface(
             color = badgeBg,
             shape = RoundedCornerShape(12.dp),
         ) {
             Text(
-                text = AppStrings.get(badgeRes),
+                text = badgeText,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = badgeFg,
@@ -237,8 +239,9 @@ private fun BattleHistoryRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            val formattedTime = formatDiscussionTime(entry.time).orEmpty()
             Text(
-                text = listOf(entry.type, entry.rank, entry.time).filter { it.isNotBlank() }.joinToString(" \u2022 "),
+                text = listOf(entry.type, entry.rank, formattedTime).filter { it.isNotBlank() }.joinToString(" \u2022 "),
                 style = MaterialTheme.typography.bodySmall,
                 color = cs.onSurfaceVariant,
                 maxLines = 1,

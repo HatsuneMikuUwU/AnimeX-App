@@ -54,6 +54,7 @@ import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
+import com.uwu.animex.ui.discussion.formatDiscussionTime
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
 import io.github.wolfeleo2.solaricons.lineduotone.History
@@ -319,9 +320,10 @@ private fun HistoryTile(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (item.time.isNotBlank()) {
+            val formattedTime = formatDiscussionTime(item.time)
+            if (!formattedTime.isNullOrBlank()) {
                 Text(
-                    item.time,
+                    formattedTime,
                     modifier = Modifier.padding(top = 2.dp),
                     color = cs.onSurfaceVariant,
                     style = MaterialTheme.typography.labelMedium,

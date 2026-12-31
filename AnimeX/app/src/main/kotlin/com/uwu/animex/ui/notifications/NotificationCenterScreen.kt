@@ -79,6 +79,7 @@ import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.hapticClick
+import com.uwu.animex.ui.discussion.formatDiscussionTime
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import com.uwu.animex.ui.viewmodel.NotificationCenterViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
@@ -589,7 +590,7 @@ private fun AnimeinInboxCard(
                     AppStrings.get(R.string.str_notif_type_cover)
             else -> SolarIcons.LineDuotone.Megaphone.imageVector to AppStrings.get(R.string.str_notif_type_info)
         }
-    val meta = listOfNotNull(typeLabel, item.date?.takeIf { it.isNotBlank() }).joinToString(" · ")
+    val meta = listOfNotNull(typeLabel, formatDiscussionTime(item.date)).joinToString(" · ")
 
     Row(
         Modifier

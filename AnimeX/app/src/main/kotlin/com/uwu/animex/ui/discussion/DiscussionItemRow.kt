@@ -821,8 +821,17 @@ private val DiscussionTimeFormatters: ThreadLocal<List<SimpleDateFormat>> =
             }
     }
 
+private val RelativeJustNow =
+    Regex(
+        """^(?:just\s+now|a\s+few\s+seconds\s+ago|moments?\s+ago|baru\s+saja)$""",
+        RegexOption.IGNORE_CASE,
+    )
+
 internal fun formatDiscussionTime(raw: String?): String? {
     val trimmed = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    if (RelativeJustNow.matches(trimmed)) {
+        return AppStrings.get(R.string.str_news_just_now)
+    }
     RelativeAgoEn.matchEntire(trimmed)?.let { m ->
         val num = m.groupValues[1].toLongOrNull() ?: 1L
         return formatRelativeUnit(num.coerceAtLeast(1L), m.groupValues[2].lowercase(Locale.US))

@@ -109,13 +109,24 @@ data class BattleHistoryEntry(
     val pk3: String = "",
 ) {
     val isWin: Boolean
-        get() = status.equals("win", ignoreCase = true) || status == "1"
+        get() =
+            status.equals("win", ignoreCase = true) ||
+                status.equals("menang", ignoreCase = true) ||
+                status == "1"
 
     val isLose: Boolean
-        get() = status.equals("lose", ignoreCase = true) || status == "-1" || status == "2"
+        get() =
+            status.equals("lose", ignoreCase = true) ||
+                status.equals("loss", ignoreCase = true) ||
+                status.equals("kalah", ignoreCase = true) ||
+                status == "-1" ||
+                status == "2"
 
     val isDraw: Boolean
-        get() = status.equals("draw", ignoreCase = true) || status == "0" || (!isWin && !isLose)
+        get() =
+            status.equals("draw", ignoreCase = true) ||
+                status.equals("seri", ignoreCase = true) ||
+                status == "0"
 
     val pokemonUrls: List<String>
         get() = listOf(pk1, pk2, pk3).mapNotNull { raw -> raw.takeIf { it.isNotBlank() }?.let(PokemonAvatar::resolveUrl) }
