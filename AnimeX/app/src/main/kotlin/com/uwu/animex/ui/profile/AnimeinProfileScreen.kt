@@ -82,6 +82,7 @@ import com.uwu.animex.data.model.AnimeinProfileGalleryItem
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.UserApi
+import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.data.user.UserProfile
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
@@ -130,6 +131,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Star
 import io.github.wolfeleo2.solaricons.lineduotone.StarsMinimalistic
 import io.github.wolfeleo2.solaricons.lineduotone.TrashBinTrash
 import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
+import io.github.wolfeleo2.solaricons.lineduotone.UserCircle
 import io.github.wolfeleo2.solaricons.lineduotone.UsersGroupRounded
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -157,6 +159,7 @@ fun AnimeinProfileScreen(
     onOpenGallery: () -> Unit = {},
     onOpenMedals: () -> Unit = {},
     onOpenLove: () -> Unit = {},
+    onOpenBag: () -> Unit = {},
     viewModel: AnimeinProfileViewModel = viewModel(),
 ) {
     val cs = MaterialTheme.colorScheme
@@ -305,7 +308,7 @@ fun AnimeinProfileScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             AccountActionRow(
                                 index = 0,
-                                count = 7,
+                                count = 8,
                                 icon = SolarIcons.LineDuotone.Heart.imageVector,
                                 title = AppStrings.get(R.string.str_favorites),
                                 subtitle = AppStrings.get(R.string.str_profile_favorites_subtitle),
@@ -313,7 +316,7 @@ fun AnimeinProfileScreen(
                             )
                             AccountActionRow(
                                 index = 1,
-                                count = 7,
+                                count = 8,
                                 icon = SolarIcons.LineDuotone.HistoryLine.imageVector,
                                 title = AppStrings.get(R.string.str_history),
                                 subtitle = AppStrings.get(R.string.str_profile_history_subtitle),
@@ -321,7 +324,7 @@ fun AnimeinProfileScreen(
                             )
                             AccountActionRow(
                                 index = 2,
-                                count = 7,
+                                count = 8,
                                 icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
                                 title = AppStrings.get(R.string.str_cuplix),
                                 subtitle = AppStrings.get(R.string.str_profile_cuplix_subtitle),
@@ -329,31 +332,39 @@ fun AnimeinProfileScreen(
                             )
                             AccountActionRow(
                                 index = 3,
-                                count = 7,
+                                count = 8,
+                                icon = SolarIcons.LineDuotone.UserCircle.imageVector,
+                                title = AppStrings.get(R.string.str_profile_bag),
+                                subtitle = AppStrings.get(R.string.str_profile_bag_subtitle),
+                                onClick = onOpenBag,
+                            )
+                            AccountActionRow(
+                                index = 4,
+                                count = 8,
                                 icon = SolarIcons.LineDuotone.SmileCircle.imageVector,
                                 title = AppStrings.get(R.string.str_waifu_collection),
                                 subtitle = AppStrings.get(R.string.str_profile_waifu_subtitle),
                                 onClick = onOpenWaifu,
                             )
                             AccountActionRow(
-                                index = 4,
-                                count = 7,
+                                index = 5,
+                                count = 8,
                                 icon = SolarIcons.LineDuotone.Gallery.imageVector,
                                 title = AppStrings.get(R.string.str_profile_gallery),
                                 subtitle = AppStrings.get(R.string.str_profile_gallery_subtitle),
                                 onClick = onOpenGallery,
                             )
                             AccountActionRow(
-                                index = 5,
-                                count = 7,
+                                index = 6,
+                                count = 8,
                                 icon = SolarIcons.BoldDuotone.MedalRibbonStar.imageVector,
                                 title = AppStrings.get(R.string.str_profile_medals),
                                 subtitle = AppStrings.get(R.string.str_profile_medals_subtitle),
                                 onClick = onOpenMedals,
                             )
                             AccountActionRow(
-                                index = 6,
-                                count = 7,
+                                index = 7,
+                                count = 8,
                                 icon = SolarIcons.LineDuotone.UsersGroupRounded.imageVector,
                                 title = AppStrings.get(R.string.str_profile_love_list),
                                 subtitle = AppStrings.get(R.string.str_profile_love_list_subtitle),
@@ -873,10 +884,15 @@ fun ProfileGalleryScreen(
             AppStrings.get(R.string.str_profile_gallery)
         }
 
-    var loading by remember(resolvedTargetId) { mutableStateOf(true) }
+    val cacheKey = "${UserSession.userId().orEmpty().ifBlank { "0" }}:$resolvedTargetId"
+    val initialItems =
+        remember(cacheKey) {
+            if (resolvedTargetId.isBlank()) null else UserDiskCache.peekProfileGallery(cacheKey)
+        }
+    var loading by remember(resolvedTargetId) { mutableStateOf(initialItems == null) }
     var refreshing by remember(resolvedTargetId) { mutableStateOf(false) }
     var error by remember(resolvedTargetId) { mutableStateOf<String?>(null) }
-    var items by remember(resolvedTargetId) { mutableStateOf<List<AnimeinProfileGalleryItem>>(emptyList()) }
+    var items by remember(resolvedTargetId) { mutableStateOf(initialItems ?: emptyList()) }
     var filterTab by remember(resolvedTargetId) { mutableIntStateOf(0) } // 0=All, 1=Posters, 2=Covers
     var filterMenuOpen by remember { mutableStateOf(false) }
 
@@ -887,10 +903,20 @@ fun ProfileGalleryScreen(
             items = emptyList()
             return
         }
-        if (isPullRefresh) refreshing = true else loading = true
+        if (isPullRefresh) {
+            refreshing = true
+        } else if (items.isEmpty()) {
+            loading = true
+        }
         error = null
         scope.launch {
-            runSuspendCatching { UserApi.profileGallery(resolvedTargetId) }
+            if (!isPullRefresh && items.isEmpty()) {
+                UserDiskCache.readStaleProfileGallery(cacheKey)?.takeIf { it.isNotEmpty() }?.let { stale ->
+                    items = stale
+                    loading = false
+                }
+            }
+            runSuspendCatching { UserApi.profileGallery(resolvedTargetId, forceRefresh = isPullRefresh) }
                 .onSuccess { items = it }
                 .onFailure { error = it.message }
             loading = false
@@ -1100,17 +1126,38 @@ fun ProfileMedalsScreen(
             AppStrings.get(R.string.str_profile_medals)
         }
 
-    var loading by remember(userId) { mutableStateOf(true) }
+    val cacheKey =
+        if (isSelf) {
+            "self:${myId.ifBlank { "0" }}"
+        } else {
+            "other:${myId.ifBlank { "0" }}:${userId.trim()}"
+        }
+    val initialMedals = remember(cacheKey) { UserDiskCache.peekMedals(cacheKey) }
+    var loading by remember(userId) { mutableStateOf(initialMedals == null) }
     var refreshing by remember(userId) { mutableStateOf(false) }
     var error by remember(userId) { mutableStateOf<String?>(null) }
-    var medals by remember(userId) { mutableStateOf<List<AnimeinMedal>>(emptyList()) }
+    var medals by remember(userId) { mutableStateOf(initialMedals ?: emptyList()) }
 
     fun load(isPullRefresh: Boolean) {
-        if (isPullRefresh) refreshing = true else loading = true
+        if (isPullRefresh) {
+            refreshing = true
+        } else if (medals.isEmpty()) {
+            loading = true
+        }
         error = null
         scope.launch {
+            if (!isPullRefresh && medals.isEmpty()) {
+                UserDiskCache.readStaleMedals(cacheKey)?.takeIf { it.isNotEmpty() }?.let { stale ->
+                    medals = stale
+                    loading = false
+                }
+            }
             runSuspendCatching {
-                if (isSelf) UserApi.myMedals() else UserApi.otherProfileMedals(userId)
+                if (isSelf) {
+                    UserApi.myMedals(forceRefresh = isPullRefresh)
+                } else {
+                    UserApi.otherProfileMedals(userId, forceRefresh = isPullRefresh)
+                }
             }.onSuccess { medals = it }
                 .onFailure { error = it.message }
             loading = false
@@ -1270,25 +1317,54 @@ fun ProfileLoveScreen(
     val scope = rememberCoroutineScope()
     var tab by remember { mutableIntStateOf(0) } // 0=lopers (who loved me), 1=loping (who I loved)
     var filterMenuOpen by remember { mutableStateOf(false) }
-    var loading by remember { mutableStateOf(true) }
+    val myId = UserSession.userId().orEmpty().ifBlank { "0" }
+    fun loveCacheKey(
+        targetTab: Int,
+        pageIndex: Int = 0,
+    ): String = "$myId:${if (targetTab == 1) "loping" else "lopers"}:$pageIndex"
+
+    val initialUsers = remember(myId, tab) { UserDiskCache.peekLoveUsers(loveCacheKey(tab)) }
+    var loading by remember { mutableStateOf(initialUsers == null) }
     var refreshing by remember { mutableStateOf(false) }
     var loadingMore by remember { mutableStateOf(false) }
-    var hasMore by remember { mutableStateOf(false) }
+    var hasMore by remember { mutableStateOf(!initialUsers.isNullOrEmpty()) }
     var page by remember { mutableIntStateOf(0) }
     var requestToken by remember { mutableIntStateOf(0) }
     var error by remember { mutableStateOf<String?>(null) }
-    var users by remember { mutableStateOf<List<AnimeinLoveUser>>(emptyList()) }
+    var users by remember { mutableStateOf(initialUsers ?: emptyList()) }
 
     fun load(
         targetTab: Int,
         isPullRefresh: Boolean,
     ) {
         val token = ++requestToken
-        if (isPullRefresh) refreshing = true else loading = true
+        val key = loveCacheKey(targetTab)
+        val cachedMem = if (isPullRefresh) null else UserDiskCache.peekLoveUsers(key)
+        if (cachedMem != null) {
+            users = cachedMem
+            page = 0
+            hasMore = cachedMem.isNotEmpty()
+            loading = false
+        } else if (isPullRefresh) {
+            refreshing = true
+        } else {
+            users = emptyList()
+            loading = true
+        }
         loadingMore = false
         error = null
         scope.launch {
-            runSuspendCatching { UserApi.loveUsers(loping = targetTab == 1, page = 0) }
+            if (!isPullRefresh && cachedMem == null) {
+                UserDiskCache.readStaleLoveUsers(key)?.takeIf { it.isNotEmpty() }?.let { stale ->
+                    if (token == requestToken) {
+                        users = stale
+                        page = 0
+                        hasMore = true
+                        loading = false
+                    }
+                }
+            }
+            runSuspendCatching { UserApi.loveUsers(loping = targetTab == 1, page = 0, forceRefresh = isPullRefresh) }
                 .onSuccess { fetched ->
                     if (token != requestToken) return@onSuccess
                     users = fetched

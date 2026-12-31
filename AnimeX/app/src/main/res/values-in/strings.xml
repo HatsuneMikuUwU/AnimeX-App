@@ -1582,4 +1582,25 @@
     <string name="str_gallery_posters">Poster</string>
     <string name="str_gallery_covers">Cover</string>
     <string name="str_gallery_all">Semua</string>
+    <string name="str_profile_bag">Tas Pokemon</string>
+    <string name="str_profile_bag_subtitle">Lihat koleksi Pokemon &amp; ganti avatar aktif</string>
+    <string name="str_bag_filter">Filter Pokemon</string>
+    <string name="str_bag_filter_all">Semua</string>
+    <string name="str_bag_filter_owned">Dimiliki</string>
+    <string name="str_bag_filter_locked">Belum Dimiliki</string>
+    <string name="str_bag_active_label">Avatar Aktif</string>
+    <string name="fmt_bag_owned_progress">%1$d dari %2$d Pokemon dimiliki</string>
+    <string name="str_bag_empty_title">Tas Pokemon masih kosong</string>
+    <string name="str_bag_empty_desc">Pokemon yang kamu miliki di akun AnimeIN akan muncul di sini.</string>
+    <string name="str_bag_filter_empty">Tidak ada Pokemon pada filter ini</string>
+    <string name="str_bag_status_active">Sedang dipakai</string>
+    <string name="str_bag_status_owned">Dimiliki</string>
+    <string name="str_bag_status_locked">Belum dimiliki</string>
+    <string name="str_bag_use_avatar">Pakai sebagai Avatar</string>
+    <string name="str_bag_evolve">Evolusi</string>
+    <string name="str_bag_evolve_available">Evolusi tersedia</string>
+    <string name="str_bag_locked_hint">Miliki Pokemon ini terlebih dahulu untuk dipakai sebagai avatar.</string>
+    <string name="fmt_bag_equipped">%1$s sekarang menjadi avatar aktifmu</string>
+    <string name="str_bag_evolve_success">Pokemon berhasil dievolusi</string>
+    <string name="str_bag_action_failed">Gagal memperbarui Pokemon</string>
 </resources>

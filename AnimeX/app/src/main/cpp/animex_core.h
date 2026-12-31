@@ -146,6 +146,9 @@ enum EndpointOperation {
   USER_PROFILE_MEDAL = 131,
   USER_LOVE_LOPERS = 132,
   USER_LOVE_LOPING = 133,
+  USER_BAG_POKEMON = 134,
+  USER_BAG_USE = 135,
+  USER_BAG_EVO = 136,
 };
 
 std::string decodeSecret(const char *maskedHexText);

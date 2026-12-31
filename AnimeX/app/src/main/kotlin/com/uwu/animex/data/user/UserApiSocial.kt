@@ -950,10 +950,17 @@ internal object UserApiSocial {
         }
     }
 
-    suspend fun profileGallery(targetUserId: String): List<AnimeinProfileGalleryItem> {
+    suspend fun profileGallery(
+        targetUserId: String,
+        forceRefresh: Boolean = false,
+    ): List<AnimeinProfileGalleryItem> {
         val target = targetUserId.trim()
         if (target.isEmpty()) return emptyList()
         val myId = UserSession.userId().orEmpty().ifBlank { "0" }
+        val cacheKey = "$myId:$target"
+        if (!forceRefresh) {
+            UserDiskCache.getProfileGallery(cacheKey)?.let { return it }
+        }
         val root =
             request(
                 method = "GET",
@@ -1026,23 +1033,35 @@ internal object UserApiSocial {
             collectFrom("gallery", "poster")
             collectFrom("items", "poster")
         }
+        UserDiskCache.putProfileGallery(cacheKey, result)
         return result
     }
 
-    suspend fun myMedals(): List<AnimeinMedal> {
+    suspend fun myMedals(forceRefresh: Boolean = false): List<AnimeinMedal> {
+        val cacheKey = "self:${UserSession.userId()?.takeIf { it.isNotBlank() } ?: "0"}"
+        if (!forceRefresh) {
+            UserDiskCache.getMedals(cacheKey)?.let { return it }
+        }
         val root =
             request(
                 method = "GET",
                 path = NativeCore.path(NativeCore.USER_PROFILE_MEDAL),
                 authed = true,
             )
-        return parseMedals(root)
+        return parseMedals(root).also { UserDiskCache.putMedals(cacheKey, it) }
     }
 
-    suspend fun otherProfileMedals(targetUserId: String): List<AnimeinMedal> {
+    suspend fun otherProfileMedals(
+        targetUserId: String,
+        forceRefresh: Boolean = false,
+    ): List<AnimeinMedal> {
         val target = targetUserId.trim()
         if (target.isEmpty()) return emptyList()
         val myId = UserSession.userId().orEmpty().ifBlank { "0" }
+        val cacheKey = "other:$myId:$target"
+        if (!forceRefresh) {
+            UserDiskCache.getMedals(cacheKey)?.let { return it }
+        }
         val root =
             request(
                 method = "GET",
@@ -1054,7 +1073,7 @@ internal object UserApiSocial {
                     ),
                 authed = UserSession.isLoggedIn(),
             )
-        return parseMedals(root)
+        return parseMedals(root).also { UserDiskCache.putMedals(cacheKey, it) }
     }
 
     private fun parseMedals(root: JsonObject): List<AnimeinMedal> {
@@ -1119,7 +1138,13 @@ internal object UserApiSocial {
     suspend fun loveUsers(
         loping: Boolean,
         page: Int = 1,
+        forceRefresh: Boolean = false,
     ): List<AnimeinLoveUser> {
+        val myId = UserSession.userId()?.takeIf { it.isNotBlank() } ?: "0"
+        val cacheKey = "$myId:${if (loping) "loping" else "lopers"}:$page"
+        if (!forceRefresh) {
+            UserDiskCache.getLoveUsers(cacheKey)?.let { return it }
+        }
         val op = if (loping) NativeCore.USER_LOVE_LOPING else NativeCore.USER_LOVE_LOPERS
         val root =
             request(
@@ -1198,6 +1223,6 @@ internal object UserApiSocial {
                     ),
                 )
             }
-        }
+        }.also { UserDiskCache.putLoveUsers(cacheKey, it) }
     }
 }

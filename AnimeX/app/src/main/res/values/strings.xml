@@ -1583,4 +1583,25 @@
     <string name="str_gallery_posters">Posters</string>
     <string name="str_gallery_covers">Covers</string>
     <string name="str_gallery_all">All</string>
+    <string name="str_profile_bag">Pokemon Bag</string>
+    <string name="str_profile_bag_subtitle">View your Pokemon collection &amp; switch active avatar</string>
+    <string name="str_bag_filter">Filter Pokemon</string>
+    <string name="str_bag_filter_all">All</string>
+    <string name="str_bag_filter_owned">Owned</string>
+    <string name="str_bag_filter_locked">Locked</string>
+    <string name="str_bag_active_label">Active Avatar</string>
+    <string name="fmt_bag_owned_progress">%1$d of %2$d Pokemon owned</string>
+    <string name="str_bag_empty_title">Pokemon bag is empty</string>
+    <string name="str_bag_empty_desc">Pokemon you collect on AnimeIN will appear here.</string>
+    <string name="str_bag_filter_empty">No Pokemon match this filter</string>
+    <string name="str_bag_status_active">Currently active</string>
+    <string name="str_bag_status_owned">Owned</string>
+    <string name="str_bag_status_locked">Not owned yet</string>
+    <string name="str_bag_use_avatar">Use as Avatar</string>
+    <string name="str_bag_evolve">Evolve</string>
+    <string name="str_bag_evolve_available">Evolution available</string>
+    <string name="str_bag_locked_hint">Unlock this Pokemon first to equip it as your avatar.</string>
+    <string name="fmt_bag_equipped">%1$s is now your active avatar</string>
+    <string name="str_bag_evolve_success">Pokemon evolved successfully</string>
+    <string name="str_bag_action_failed">Failed to update Pokemon</string>
 </resources>

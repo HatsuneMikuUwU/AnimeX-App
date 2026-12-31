@@ -139,6 +139,9 @@ object NativeCore {
     const val USER_PROFILE_MEDAL = 131
     const val USER_LOVE_LOPERS = 132
     const val USER_LOVE_LOPING = 133
+    const val USER_BAG_POKEMON = 134
+    const val USER_BAG_USE = 135
+    const val USER_BAG_EVO = 136
 
     init {
         System.loadLibrary("animexcore")

@@ -430,6 +430,12 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("3/2/user/love/lopers");
   case USER_LOVE_LOPING:
     return OBFUSCATED_TEXT("3/2/user/love/loping");
+  case USER_BAG_POKEMON:
+    return OBFUSCATED_TEXT("3/2/user/bag/pokemon_rev");
+  case USER_BAG_USE:
+    return OBFUSCATED_TEXT("3/2/user/bag/use");
+  case USER_BAG_EVO:
+    return OBFUSCATED_TEXT("3/2/user/bag/evo");
 
   default:
     return "";

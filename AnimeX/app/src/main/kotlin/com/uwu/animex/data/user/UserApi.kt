@@ -319,6 +319,7 @@ object UserApi {
             authed = true,
         )
         UserDiskCache.removeOtherProfile("${UserSession.userId() ?: "0"}:$targetId")
+        UserDiskCache.clearLoveUsers()
     }
 
     suspend fun viewOtherProfile(userId: String) {
@@ -895,16 +896,30 @@ object UserApi {
 
     suspend fun findUsers(username: String): List<AnimeinSearchUser> = UserApiSocial.findUsers(username)
 
-    suspend fun profileGallery(targetUserId: String): List<AnimeinProfileGalleryItem> =
-        UserApiSocial.profileGallery(targetUserId)
+    suspend fun profileGallery(
+        targetUserId: String,
+        forceRefresh: Boolean = false,
+    ): List<AnimeinProfileGalleryItem> = UserApiSocial.profileGallery(targetUserId, forceRefresh)
 
-    suspend fun myMedals(): List<AnimeinMedal> = UserApiSocial.myMedals()
+    suspend fun myMedals(forceRefresh: Boolean = false): List<AnimeinMedal> = UserApiSocial.myMedals(forceRefresh)
 
-    suspend fun otherProfileMedals(targetUserId: String): List<AnimeinMedal> =
-        UserApiSocial.otherProfileMedals(targetUserId)
+    suspend fun otherProfileMedals(
+        targetUserId: String,
+        forceRefresh: Boolean = false,
+    ): List<AnimeinMedal> = UserApiSocial.otherProfileMedals(targetUserId, forceRefresh)
 
     suspend fun loveUsers(
         loping: Boolean,
         page: Int = 1,
-    ): List<AnimeinLoveUser> = UserApiSocial.loveUsers(loping, page)
+        forceRefresh: Boolean = false,
+    ): List<AnimeinLoveUser> = UserApiSocial.loveUsers(loping, page, forceRefresh)
+
+    suspend fun bagPokemon(forceRefresh: Boolean = false): PokemonBagData = UserApiBag.bagPokemon(forceRefresh)
+
+    suspend fun usePokemon(
+        pokemonId: String,
+        pokemonNo: String,
+    ): String? = UserApiBag.usePokemon(pokemonId, pokemonNo)
+
+    suspend fun evolvePokemon(pokemonId: String): String? = UserApiBag.evolvePokemon(pokemonId)
 }
