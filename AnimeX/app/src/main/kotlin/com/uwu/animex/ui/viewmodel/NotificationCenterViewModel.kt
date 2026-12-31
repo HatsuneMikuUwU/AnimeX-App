@@ -14,6 +14,7 @@ import com.uwu.animex.data.model.AnimeinNotification
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.data.user.UserSession
+import com.uwu.animex.notifications.subscription.AnimeinInboxBadge
 import com.uwu.animex.notifications.subscription.NotificationHistory
 import com.uwu.animex.notifications.subscription.SubscriptionStore
 import kotlinx.coroutines.Job
@@ -58,12 +59,14 @@ class NotificationCenterViewModel : ViewModel() {
         if (!loggedIn) {
             inboxJob?.cancel()
             _inbox.value = NotificationInboxUi()
+            AnimeinInboxBadge.clear()
             return
         }
         val cur = _inbox.value
         if (cur.items.isEmpty() && !cur.loading) {
             val cached = UserDiskCache.peekNotifications(UserSession.userId(), page = 1)
             if (!cached.isNullOrEmpty()) {
+                AnimeinInboxBadge.updateFrom(cached)
                 _inbox.update {
                     it.copy(
                         items = cached,
@@ -107,12 +110,14 @@ class NotificationCenterViewModel : ViewModel() {
             res
                 .onSuccess { msg ->
                     _inbox.update { state ->
+                        val updated =
+                            state.items.map { item ->
+                                if (item.id == id) item.copy(flag_claim = "1", flag_read = "1") else item
+                            }
+                        AnimeinInboxBadge.updateFrom(updated)
                         state.copy(
                             claimingIds = state.claimingIds - id,
-                            items =
-                                state.items.map { item ->
-                                    if (item.id == id) item.copy(flag_claim = "1", flag_read = "1") else item
-                                },
+                            items = updated,
                         )
                     }
                     _messages.tryEmit(msg.ifBlank { AppStrings.get(R.string.str_bonus_claimed_toast) })
@@ -132,16 +137,18 @@ class NotificationCenterViewModel : ViewModel() {
             res
                 .onSuccess { msg ->
                     _inbox.update { state ->
+                        val updated =
+                            state.items.map { item ->
+                                if (item.hasClaimableBonus) {
+                                    item.copy(flag_claim = "1", flag_read = "1")
+                                } else {
+                                    item
+                                }
+                            }
+                        AnimeinInboxBadge.updateFrom(updated)
                         state.copy(
                             claimingAll = false,
-                            items =
-                                state.items.map { item ->
-                                    if (item.hasClaimableBonus) {
-                                        item.copy(flag_claim = "1", flag_read = "1")
-                                    } else {
-                                        item
-                                    }
-                                },
+                            items = updated,
                         )
                     }
                     _messages.tryEmit(msg.ifBlank { AppStrings.get(R.string.str_bonus_claimed_toast) })
@@ -160,6 +167,7 @@ class NotificationCenterViewModel : ViewModel() {
         if (!loggedIn) {
             inboxJob?.cancel()
             _inbox.value = NotificationInboxUi()
+            AnimeinInboxBadge.clear()
             return
         }
         val cur = _inbox.value
@@ -208,6 +216,7 @@ class NotificationCenterViewModel : ViewModel() {
                                     val appended = list.filter { it.id == null || it.id !in existingIds }
                                     state.items + appended
                                 }
+                            AnimeinInboxBadge.updateFrom(nextItems)
                             state.copy(
                                 items = nextItems,
                                 page = if (reset) 2 else targetPage + 1,

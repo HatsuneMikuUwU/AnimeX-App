@@ -95,6 +95,8 @@ import com.uwu.animex.data.mal.MalLibrary
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.tracker.SyncSource
 import com.uwu.animex.data.tracker.SyncSourcePref
+import com.uwu.animex.data.user.UserSession
+import com.uwu.animex.notifications.subscription.AnimeinInboxBadge
 import com.uwu.animex.notifications.subscription.NotificationHistory
 import com.uwu.animex.ui.background.AnimatedBackground
 import com.uwu.animex.ui.background.LocalAnimatedBackgroundActive
@@ -280,9 +282,20 @@ fun MainScreen(
 
     val newReleases = PreloadTabData(syncSource)
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
+    val animeinSession by UserSession.user.collectAsStateWithLifecycle()
+    val animeinLoggedIn = animeinAccountEnabled && animeinSession?.isAuthenticated == true
     val historyCount = NotificationHistory.items
         .collectAsStateWithLifecycle()
         .value.size
+    val inboxUnreadCount by AnimeinInboxBadge.unreadCount.collectAsStateWithLifecycle()
+    val totalNotifCount = historyCount + (if (animeinLoggedIn) inboxUnreadCount else 0)
+    LaunchedEffect(animeinLoggedIn) {
+        if (animeinLoggedIn) {
+            AnimeinInboxBadge.refreshIfLoggedIn()
+        } else {
+            AnimeinInboxBadge.clear()
+        }
+    }
     LaunchedEffect(malLoggedIn) {
         if (malLoggedIn) MalLibrary.refresh(silent = MalLibrary.items.value.isNotEmpty())
     }
@@ -507,7 +520,7 @@ fun MainScreen(
                             selected = false,
                             onClick = hapticClick(block = onOpenNotifications),
                             icon = {
-                                AppBadgedBox(count = historyCount) {
+                                AppBadgedBox(count = totalNotifCount) {
                                     Icon(SolarIcons.LineDuotone.Bell.imageVector, contentDescription = null)
                                 }
                             },
@@ -784,7 +797,7 @@ fun MainScreen(
                                     onClick = hapticClick(block = onOpenNotifications),
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
-                                    AppBadgedBox(count = historyCount) {
+                                    AppBadgedBox(count = totalNotifCount) {
                                         Icon(
                                             SolarIcons.LineDuotone.Bell.imageVector,
                                             contentDescription = stringResource(R.string.notifications_center_cd),

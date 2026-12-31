@@ -63,6 +63,7 @@ import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.AnimeinNotification
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
+import com.uwu.animex.ui.common.AppBadgedBox
 import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.BlurContentBox
@@ -132,10 +133,8 @@ fun NotificationCenterScreen(
         }
     val watching = remember(alerts) { alerts.values.sortedByDescending { it.createdAt } }
 
-    LaunchedEffect(current, loggedIn) {
-        if (current == CenterTab.Inbox || !loggedIn) {
-            viewModel.ensureInboxLoaded(loggedIn)
-        }
+    LaunchedEffect(loggedIn) {
+        viewModel.ensureInboxLoaded(loggedIn)
     }
 
     val historyState = rememberLazyListState()
@@ -145,11 +144,12 @@ fun NotificationCenterScreen(
         remember(animeinAccountEnabled) {
             if (animeinAccountEnabled) CenterTab.entries else listOf(CenterTab.History, CenterTab.Watching)
         }
+    val inboxUnread = remember(inbox.items) { inbox.items.count { it.flag_read != "1" } }
     val counts =
         mapOf(
             CenterTab.History to history.size,
             CenterTab.Watching to watching.size,
-            CenterTab.Inbox to inbox.items.size,
+            CenterTab.Inbox to if (inboxUnread > 0) inboxUnread else inbox.items.size,
         )
 
     val ctx = LocalContext.current
@@ -183,17 +183,25 @@ fun NotificationCenterScreen(
                 trailingButton = {
                     val cs = MaterialTheme.colorScheme
                     Box {
+                        val filterBadgeCount =
+                            when {
+                                current != CenterTab.Inbox && loggedIn && inboxUnread > 0 -> inboxUnread
+                                current != CenterTab.History && history.isNotEmpty() -> history.size
+                                else -> 0
+                            }
                         FloatingGlassButton(
                             contentDescription = "Filter",
                             onClick = hapticClick { filterMenuOpen = true },
                             backdrop = backdrop,
                             size = 56.dp,
                         ) {
-                            Icon(
-                                imageVector = SolarIcons.LineDuotone.Filter.imageVector,
-                                contentDescription = null,
-                                tint = if (current != CenterTab.History) cs.primary else cs.onSurface,
-                            )
+                            AppBadgedBox(count = filterBadgeCount) {
+                                Icon(
+                                    imageVector = SolarIcons.LineDuotone.Filter.imageVector,
+                                    contentDescription = null,
+                                    tint = if (current != CenterTab.History) cs.primary else cs.onSurface,
+                                )
+                            }
                         }
                         AppDropdownMenu(
                             expanded = filterMenuOpen,
@@ -202,6 +210,9 @@ fun NotificationCenterScreen(
                             availableTabs.forEach { t ->
                                 val selected = t == current
                                 val count = counts.getValue(t)
+                                val highlightBadge =
+                                    (t == CenterTab.Inbox && inboxUnread > 0) ||
+                                        (t == CenterTab.History && history.isNotEmpty())
                                 FloatingGlassMenuItem(
                                     leadingIcon = {
                                         Icon(
@@ -210,16 +221,51 @@ fun NotificationCenterScreen(
                                         )
                                     },
                                     text = {
-                                        Text(if (count > 0) "${t.label} ($count)" else t.label)
+                                        Text(t.label)
                                     },
                                     trailingIcon =
-                                        if (selected) {
+                                        if (count > 0 || selected) {
                                             {
-                                                Icon(
-                                                    imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
-                                                    contentDescription = null,
-                                                    tint = cs.primary,
-                                                )
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                ) {
+                                                    if (count > 0) {
+                                                        Surface(
+                                                            shape = CircleShape,
+                                                            color =
+                                                                if (highlightBadge) {
+                                                                    cs.primary
+                                                                } else {
+                                                                    cs.secondaryContainer
+                                                                },
+                                                            contentColor =
+                                                                if (highlightBadge) {
+                                                                    cs.onPrimary
+                                                                } else {
+                                                                    cs.onSecondaryContainer
+                                                                },
+                                                        ) {
+                                                            Text(
+                                                                text = if (count > 99) "99+" else count.toString(),
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                fontWeight = FontWeight.Bold,
+                                                                modifier =
+                                                                    Modifier.padding(
+                                                                        horizontal = 7.dp,
+                                                                        vertical = 2.dp,
+                                                                    ),
+                                                            )
+                                                        }
+                                                    }
+                                                    if (selected) {
+                                                        Icon(
+                                                            imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                                            contentDescription = null,
+                                                            tint = cs.primary,
+                                                        )
+                                                    }
+                                                }
                                             }
                                         } else {
                                             null

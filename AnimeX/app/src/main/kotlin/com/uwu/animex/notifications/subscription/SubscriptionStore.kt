@@ -4,7 +4,13 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.storage.PrefKeys
+import com.uwu.animex.data.local.AnimeinAccountPrefs
+import com.uwu.animex.data.model.AnimeinNotification
+import com.uwu.animex.data.user.UserApi
+import com.uwu.animex.data.user.UserDiskCache
+import com.uwu.animex.data.user.UserSession
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -67,5 +73,31 @@ object NotificationHistory {
             ?.edit()
             ?.putString(PrefKeys.NotificationHistory.ITEMS, gson.toJson(_items.value))
             ?.apply()
+    }
+}
+
+object AnimeinInboxBadge {
+    private val _unreadCount = MutableStateFlow(0)
+    val unreadCount: StateFlow<Int> = _unreadCount.asStateFlow()
+
+    fun updateFrom(items: List<AnimeinNotification>) {
+        _unreadCount.value = items.count { it.flag_read != "1" }
+    }
+
+    fun clear() {
+        _unreadCount.value = 0
+    }
+
+    suspend fun refreshIfLoggedIn() {
+        if (!AnimeinAccountPrefs.enabled.value || !UserSession.isLoggedIn()) {
+            _unreadCount.value = 0
+            return
+        }
+        val uid = UserSession.userId()
+        UserDiskCache.peekNotifications(uid, page = 1)?.let(::updateFrom)
+        val fresh = runSuspendCatching { UserApi.userNotifications(page = 1, force = false) }.getOrNull()
+        if (fresh != null) {
+            updateFrom(fresh)
+        }
     }
 }
