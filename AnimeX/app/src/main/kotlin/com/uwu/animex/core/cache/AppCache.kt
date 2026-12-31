@@ -34,6 +34,7 @@ import java.io.File
 
 object AppCache {
     private const val MAX_UPDATE_APK_AGE_MS = 3L * 24 * 60 * 60 * 1000
+    const val ANIMEIN_CACHE_DIR = "animein_cache"
     private const val IMAGE_CACHE_DIR = "image_cache"
     private val SQLITE_SUFFIXES = listOf("", "-journal", "-wal", "-shm")
 

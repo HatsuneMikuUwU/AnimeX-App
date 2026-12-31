@@ -1,6 +1,7 @@
 package com.uwu.animex.data.user
 
 import android.content.Context
+import com.uwu.animex.core.cache.AppCache
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
 import com.uwu.animex.core.cache.JsonDiskCache
@@ -101,25 +102,25 @@ object UserDiskCache {
     private val notificationMem =
         TtlCache<String, List<AnimeinNotification>>(maxEntries = 32, ttlMs = NOTIFICATION_TTL_MS)
 
-    private val otherProfileDisk = JsonDiskCache("user_other_profile_cache", maxFiles = 512)
-    private val otherFavoritesDisk = JsonDiskCache("user_other_favorites_cache", maxFiles = 512)
-    private val userWaifuDisk = JsonDiskCache("user_waifu_cache", maxFiles = 32)
-    private val otherWaifuDisk = JsonDiskCache("user_other_waifu_cache", maxFiles = 512)
-    private val otherPokemonDisk = JsonDiskCache("user_other_pokemon_cache", maxFiles = 512)
-    private val pokemonBagDisk = JsonDiskCache("user_pokemon_bag_cache", maxFiles = 16)
-    private val pokemonShopDisk = JsonDiskCache("user_pokemon_shop_cache", maxFiles = 16)
-    private val coinPackagesDisk = JsonDiskCache("user_coin_packages_cache", maxFiles = 16)
-    private val profileGalleryDisk = JsonDiskCache("user_profile_gallery_cache", maxFiles = 256)
-    private val medalsDisk = JsonDiskCache("user_medals_cache", maxFiles = 256)
-    private val loveUsersDisk = JsonDiskCache("user_love_users_cache", maxFiles = 256)
-    private val battleInfoDisk = JsonDiskCache("user_battle_info_cache", maxFiles = 16)
-    private val battlePokemonListDisk = JsonDiskCache("user_battle_pokemon_cache", maxFiles = 16)
-    private val battleRankListDisk = JsonDiskCache("user_battle_rank_cache", maxFiles = 16)
-    private val battleHistoryDisk = JsonDiskCache("user_battle_history_cache", maxFiles = 16)
-    private val battleSlidersDisk = JsonDiskCache("user_battle_sliders_cache", maxFiles = 8)
-    private val battleBannedDisk = JsonDiskCache("user_battle_banned_cache", maxFiles = 16)
-    private val discussionDisk = JsonDiskCache("user_discussion_cache", maxFiles = 512)
-    private val notificationDisk = JsonDiskCache("user_notifications_cache", maxFiles = 256)
+    private val otherProfileDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/other_profile", maxFiles = 512)
+    private val otherFavoritesDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/other_favorites", maxFiles = 512)
+    private val userWaifuDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/waifu", maxFiles = 32)
+    private val otherWaifuDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/other_waifu", maxFiles = 512)
+    private val otherPokemonDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/other_pokemon", maxFiles = 512)
+    private val pokemonBagDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/pokemon_bag", maxFiles = 16)
+    private val pokemonShopDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/pokemon_shop", maxFiles = 16)
+    private val coinPackagesDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/coin_packages", maxFiles = 16)
+    private val profileGalleryDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/profile_gallery", maxFiles = 256)
+    private val medalsDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/medals", maxFiles = 256)
+    private val loveUsersDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/love_users", maxFiles = 256)
+    private val battleInfoDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/battle_info", maxFiles = 16)
+    private val battlePokemonListDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/battle_pokemon", maxFiles = 16)
+    private val battleRankListDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/battle_rank", maxFiles = 16)
+    private val battleHistoryDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/battle_history", maxFiles = 16)
+    private val battleSlidersDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/battle_sliders", maxFiles = 8)
+    private val battleBannedDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/battle_banned", maxFiles = 16)
+    private val discussionDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/discussions", maxFiles = 512)
+    private val notificationDisk = JsonDiskCache("${AppCache.ANIMEIN_CACHE_DIR}/notifications", maxFiles = 256)
 
     fun init(context: Context) {
         otherProfileDisk.init(context)

@@ -2,6 +2,7 @@ package com.uwu.animex.data.user
 
 import android.content.Context
 import com.google.gson.Gson
+import com.uwu.animex.core.cache.AppCache
 import com.uwu.animex.data.model.Movie
 import java.io.File
 import java.util.concurrent.Executors
@@ -40,7 +41,8 @@ object AnimeinProfileCache {
     @Synchronized
     fun init(context: Context) {
         if (cacheFile != null) return
-        val f = File(context.applicationContext.cacheDir, "animein_profile_cache.json")
+        val root = File(context.applicationContext.cacheDir, AppCache.ANIMEIN_CACHE_DIR).also { it.mkdirs() }
+        val f = File(root, "profile_snapshot.json")
         cacheFile = f
         val gen = writeGen.get()
         ioExecutor.execute {
@@ -174,6 +176,7 @@ object AnimeinProfileCache {
             if (writeGen.get() != gen) return@execute
             try {
                 val parent = f.parentFile
+                if (parent != null && !parent.exists()) parent.mkdirs()
                 val tmp = File(parent, "${f.name}.${tmpSeq.incrementAndGet()}.tmp")
                 tmp.writeText(json)
                 if (writeGen.get() != gen) {

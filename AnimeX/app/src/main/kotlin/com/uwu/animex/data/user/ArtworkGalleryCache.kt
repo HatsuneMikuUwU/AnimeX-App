@@ -3,6 +3,7 @@ package com.uwu.animex.data.user
 import android.content.Context
 import com.google.gson.Gson
 import com.uwu.animex.core.AppScope
+import com.uwu.animex.core.cache.AppCache
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
 import com.uwu.animex.data.model.MovieArtworkPage
@@ -40,7 +41,7 @@ object ArtworkGalleryCache {
     @Synchronized
     fun init(context: Context) {
         if (dir != null) return
-        dir = File(context.applicationContext.cacheDir, "artwork_gallery_cache").also { it.mkdirs() }
+        dir = File(context.applicationContext.cacheDir, "${AppCache.ANIMEIN_CACHE_DIR}/artwork_gallery").also { it.mkdirs() }
     }
 
     fun key(
@@ -56,6 +57,7 @@ object ArtworkGalleryCache {
 
     private fun fileFor(cacheKey: String): File? {
         val d = dir ?: return null
+        if (!d.exists()) d.mkdirs()
         val safe = cacheKey.replace(Regex("[^A-Za-z0-9_-]"), "_").take(140)
         return File(d, "$safe.json")
     }

@@ -12,6 +12,7 @@ import com.uwu.animex.R
 import com.uwu.animex.core.AppScope
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
+import com.uwu.animex.core.cache.AppCache
 import com.uwu.animex.core.cache.ResponseCache
 import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.cache.canonicalCacheKey
@@ -170,8 +171,8 @@ internal object ApiTransport {
         if (prefs != null) return
         val app = context.applicationContext
         prefs = app.getSharedPreferences(PrefKeys.Api.FILE, Context.MODE_PRIVATE)
-        cache.init(File(app.cacheDir, "api_cache"))
-        oldestDir = File(app.cacheDir, "oldest_episodes").also { it.mkdirs() }
+        cache.init(File(app.cacheDir, "${AppCache.ANIMEIN_CACHE_DIR}/api"))
+        oldestDir = File(app.cacheDir, "${AppCache.ANIMEIN_CACHE_DIR}/oldest_episodes").also { it.mkdirs() }
 
         val storedChannel = ApiDomainChannel.fromPref(prefs?.getString(PrefKeys.Api.CHANNEL, null))
         _domainChannel.value = storedChannel
