@@ -151,6 +151,9 @@ internal object UserApiBag {
             )
         UserApiCore.clearActivePokemonCache()
         UserDiskCache.clearPokemonBag()
+        UserDiskCache.clearBattleCaches()
+        UserDiskCache.clearPokemonShop()
+        AnimeinProfileCache.clear()
         return UserApiCore.messageOf(root)
     }
 }

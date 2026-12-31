@@ -799,6 +799,7 @@ object UserDiskCache {
 
     fun clearAll() {
         clearProfileCaches()
+        clearBattleCaches()
         clearDiscussions()
         notificationMem.clear()
         notificationDisk.clear()

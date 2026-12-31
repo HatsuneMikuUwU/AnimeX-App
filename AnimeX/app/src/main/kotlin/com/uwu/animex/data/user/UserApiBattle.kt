@@ -351,6 +351,8 @@ internal object UserApiBattle {
                 authed = true,
             )
         UserDiskCache.clearBattleCaches()
+        UserDiskCache.clearPokemonShop()
+        AnimeinProfileCache.clear()
         return UserApiCore.messageOf(root)
     }
 
@@ -363,6 +365,8 @@ internal object UserApiBattle {
                 authed = true,
             )
         UserDiskCache.clearBattleCaches()
+        UserDiskCache.clearPokemonShop()
+        AnimeinProfileCache.clear()
         return UserApiCore.messageOf(root)
     }
 
