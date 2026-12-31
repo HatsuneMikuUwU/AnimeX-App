@@ -490,13 +490,17 @@ internal object UserApiBattle {
     private fun extractRoomId(root: JsonObject): String {
         val data = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
         val roomId =
-            data?.str("id_room")
+            data?.str("room")
+                ?: data?.str("id_room")
                 ?: data?.str("roomId")
                 ?: data?.str("room_id")
+                ?: root.str("room")
                 ?: root.str("id_room")
                 ?: root.str("roomId")
+                ?: root.str("room_id")
+                ?: root.get("data")?.takeIf { it.isJsonPrimitive }?.asString?.trim()
                 ?: ""
-        if (roomId.isBlank()) {
+        if (roomId.isBlank() || roomId == "0") {
             throw IllegalStateException(UserApiCore.messageOf(root) ?: "Room battle tidak tersedia")
         }
         return roomId
