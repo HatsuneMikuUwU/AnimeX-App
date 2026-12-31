@@ -221,51 +221,55 @@ fun NotificationCenterScreen(
                                         )
                                     },
                                     text = {
-                                        Text(t.label)
+                                        Text(
+                                            text = t.label,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
                                     },
-                                    trailingIcon =
-                                        if (count > 0 || selected) {
+                                    trailingContent =
+                                        if (count > 0) {
                                             {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                Surface(
+                                                    shape = CircleShape,
+                                                    color =
+                                                        if (highlightBadge) {
+                                                            cs.primary
+                                                        } else {
+                                                            cs.secondaryContainer
+                                                        },
+                                                    contentColor =
+                                                        if (highlightBadge) {
+                                                            cs.onPrimary
+                                                        } else {
+                                                            cs.onSecondaryContainer
+                                                        },
                                                 ) {
-                                                    if (count > 0) {
-                                                        Surface(
-                                                            shape = CircleShape,
-                                                            color =
-                                                                if (highlightBadge) {
-                                                                    cs.primary
-                                                                } else {
-                                                                    cs.secondaryContainer
-                                                                },
-                                                            contentColor =
-                                                                if (highlightBadge) {
-                                                                    cs.onPrimary
-                                                                } else {
-                                                                    cs.onSecondaryContainer
-                                                                },
-                                                        ) {
-                                                            Text(
-                                                                text = if (count > 99) "99+" else count.toString(),
-                                                                style = MaterialTheme.typography.labelSmall,
-                                                                fontWeight = FontWeight.Bold,
-                                                                modifier =
-                                                                    Modifier.padding(
-                                                                        horizontal = 7.dp,
-                                                                        vertical = 2.dp,
-                                                                    ),
-                                                            )
-                                                        }
-                                                    }
-                                                    if (selected) {
-                                                        Icon(
-                                                            imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
-                                                            contentDescription = null,
-                                                            tint = cs.primary,
-                                                        )
-                                                    }
+                                                    Text(
+                                                        text = if (count > 99) "99+" else count.toString(),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.Bold,
+                                                        maxLines = 1,
+                                                        softWrap = false,
+                                                        modifier =
+                                                            Modifier.padding(
+                                                                horizontal = 7.dp,
+                                                                vertical = 2.dp,
+                                                            ),
+                                                    )
                                                 }
+                                            }
+                                        } else {
+                                            null
+                                        },
+                                    trailingIcon =
+                                        if (selected) {
+                                            {
+                                                Icon(
+                                                    imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                                    contentDescription = null,
+                                                    tint = cs.primary,
+                                                )
                                             }
                                         } else {
                                             null

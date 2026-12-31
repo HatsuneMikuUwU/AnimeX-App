@@ -262,6 +262,7 @@ fun FloatingGlassMenuItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     leadingIcon: (@Composable () -> Unit)? = null,
+    trailingContent: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     isDestructive: Boolean = false,
@@ -305,10 +306,22 @@ fun FloatingGlassMenuItem(
                 }
             }
         }
-        if (trailingIcon != null) {
-            CompositionLocalProvider(LocalContentColor provides iconColor) {
-                Box(modifier = Modifier.size(18.dp), contentAlignment = Alignment.Center) {
-                    trailingIcon()
+        if (trailingContent != null || trailingIcon != null) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (trailingContent != null) {
+                    CompositionLocalProvider(LocalContentColor provides iconColor) {
+                        trailingContent()
+                    }
+                }
+                if (trailingIcon != null) {
+                    CompositionLocalProvider(LocalContentColor provides iconColor) {
+                        Box(modifier = Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+                            trailingIcon()
+                        }
+                    }
                 }
             }
         }

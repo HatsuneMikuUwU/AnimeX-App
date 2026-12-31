@@ -596,7 +596,7 @@ fun ExploreListPlaceholder(
         Modifier
             .fillMaxSize()
             .clipToBounds()
-            .padding(start = 16.dp, end = 16.dp, top = 12.dp + LocalTopInset.current),
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp + LocalTopInset.current),
         verticalArrangement = Arrangement.spacedBy(itemSpacing),
     ) {
         repeat(count) { index ->
