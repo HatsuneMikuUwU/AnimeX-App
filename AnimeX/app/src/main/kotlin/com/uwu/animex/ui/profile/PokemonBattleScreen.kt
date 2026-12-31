@@ -674,19 +674,7 @@ private fun BattleRankHeroCard(info: BattleInfo) {
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = AppStrings.get(R.string.str_battle_season_arena),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = cs.primary,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text =
-                        buildString {
-                            append(info.rank.ifBlank { "Unranked" })
-                            if (info.ranking.isNotBlank()) {
-                                append(" \u2022 #${info.ranking}")
-                            }
-                        },
+                    text = "${info.rank.ifBlank { "0" }} BP",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = cs.onSurface,
