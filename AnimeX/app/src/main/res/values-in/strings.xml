@@ -1614,7 +1614,6 @@
     <string name="str_battle_ranking">Peringkat</string>
     <string name="str_battle_win">Menang</string>
     <string name="str_battle_lose">Kalah</string>
-    <string name="str_battle_coin">Koin</string>
     <string name="str_battle_team_slots">Tim Battle Aktif (3 Slot)</string>
     <string name="fmt_battle_slot_empty">Slot %1$d</string>
     <string name="fmt_battle_pick_slot">Pilih Pokemon untuk Slot %1$d</string>
