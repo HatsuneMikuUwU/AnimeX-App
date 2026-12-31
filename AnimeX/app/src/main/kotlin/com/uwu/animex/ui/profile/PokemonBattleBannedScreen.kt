@@ -2,9 +2,6 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.ui.viewmodel.PokemonBattleBannedViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +49,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -79,12 +78,11 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.viewmodel.PokemonBattleBannedViewModel
 import kotlinx.coroutines.launch
 
 @Composable
-fun PokemonBattleBannedScreen(
-    onBack: () -> Unit,
-) {
+fun PokemonBattleBannedScreen(onBack: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val backdrop = rememberBlurBackdrop()
     val scope = rememberCoroutineScope()
@@ -230,8 +228,7 @@ fun PokemonBattleBannedScreen(
                                                     .clickable(
                                                         enabled = votingId == null,
                                                         onClick = hapticClick { pendingVotePokemon = item },
-                                                    )
-                                                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                                                    ).padding(horizontal = 14.dp, vertical = 10.dp),
                                             verticalAlignment = Alignment.CenterVertically,
                                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                                         ) {
@@ -252,7 +249,10 @@ fun PokemonBattleBannedScreen(
                                                     )
                                                 }
                                             }
-                                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Column(
+                                                modifier = Modifier.weight(1f),
+                                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                                            ) {
                                                 Text(
                                                     text = item.name,
                                                     style = MaterialTheme.typography.titleSmall,

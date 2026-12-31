@@ -100,7 +100,6 @@ sealed interface Route : NavKey {
         override val uid: String = newUid(),
     ) : Route
 
-
     @Serializable data class ProfileLove(
         override val uid: String = newUid(),
     ) : Route

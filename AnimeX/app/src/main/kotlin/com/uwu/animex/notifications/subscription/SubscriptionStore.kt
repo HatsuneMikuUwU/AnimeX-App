@@ -1,10 +1,10 @@
 package com.uwu.animex.notifications.subscription
 
-import com.uwu.animex.core.cache.UserDiskCache
 import android.content.Context
 import android.content.SharedPreferences
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.uwu.animex.core.cache.UserDiskCache
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.storage.PrefKeys
 import com.uwu.animex.data.local.AnimeinAccountPrefs

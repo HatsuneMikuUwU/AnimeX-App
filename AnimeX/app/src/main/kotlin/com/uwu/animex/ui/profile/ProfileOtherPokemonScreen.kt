@@ -2,9 +2,6 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.ui.viewmodel.ProfileOtherPokemonViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +37,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -61,6 +60,7 @@ import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.defaultPlaceholder
 import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.viewmodel.ProfileOtherPokemonViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.Gamepad
 
@@ -147,7 +147,9 @@ fun ProfileOtherPokemonScreen(
                         val listState = rememberLazyListState()
                         val shouldLoadMore by remember {
                             derivedStateOf {
-                                val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+                                val lastVisible = listState.layoutInfo.visibleItemsInfo
+                                    .lastOrNull()
+                                    ?.index ?: 0
                                 val total = listState.layoutInfo.totalItemsCount
                                 total > 0 && lastVisible >= total - 4
                             }

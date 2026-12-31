@@ -2,9 +2,6 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.ui.viewmodel.PokemonBattleCollectionViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -57,6 +54,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
@@ -87,6 +86,7 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
+import com.uwu.animex.ui.viewmodel.PokemonBattleCollectionViewModel
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.AddCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Bolt
@@ -105,9 +105,7 @@ private enum class BattleCollectionSort {
 }
 
 @Composable
-fun PokemonBattleCollectionScreen(
-    onBack: () -> Unit,
-) {
+fun PokemonBattleCollectionScreen(onBack: () -> Unit) {
     val cs = MaterialTheme.colorScheme
     val backdrop = rememberBlurBackdrop()
     val scope = rememberCoroutineScope()
@@ -123,7 +121,10 @@ fun PokemonBattleCollectionScreen(
     val error = ui.error
 
     var sortName by rememberSaveable { mutableStateOf(BattleCollectionSort.CP.name) }
-    val sort = remember(sortName) { runCatching { BattleCollectionSort.valueOf(sortName) }.getOrDefault(BattleCollectionSort.CP) }
+    val sort =
+        remember(
+            sortName,
+        ) { runCatching { BattleCollectionSort.valueOf(sortName) }.getOrDefault(BattleCollectionSort.CP) }
     var sortMenuOpen by remember { mutableStateOf(false) }
 
     var selectedPokemon by remember { mutableStateOf<BattlePokemon?>(null) }
@@ -138,8 +139,16 @@ fun PokemonBattleCollectionScreen(
         remember(pokemonList, sort) {
             when (sort) {
                 BattleCollectionSort.CP -> pokemonList.sortedByDescending { it.battleCp }
-                BattleCollectionSort.LEVEL -> pokemonList.sortedWith(compareByDescending<BattlePokemon> { it.battleLv }.thenByDescending { it.battleCp })
-                BattleCollectionSort.POINTS -> pokemonList.sortedWith(compareByDescending<BattlePokemon> { it.battlePoint }.thenByDescending { it.battleCp })
+                BattleCollectionSort.LEVEL -> pokemonList.sortedWith(
+                    compareByDescending<BattlePokemon> {
+                        it.battleLv
+                    }.thenByDescending { it.battleCp },
+                )
+                BattleCollectionSort.POINTS -> pokemonList.sortedWith(
+                    compareByDescending<BattlePokemon> {
+                        it.battlePoint
+                    }.thenByDescending { it.battleCp },
+                )
                 BattleCollectionSort.NAME -> pokemonList.sortedBy { it.name.lowercase() }
             }
         }
@@ -236,7 +245,8 @@ fun PokemonBattleCollectionScreen(
                     }
                     else -> {
                         val topCp = remember(pokemonList) { pokemonList.maxOfOrNull { it.battleCp } ?: 0 }
-                        val totalPoints = remember(pokemonList) { pokemonList.sumOf { it.battlePoint.coerceAtLeast(0) } }
+                        val totalPoints =
+                            remember(pokemonList) { pokemonList.sumOf { it.battlePoint.coerceAtLeast(0) } }
 
                         Box(Modifier.fillMaxSize()) {
                             LazyColumn(
@@ -617,10 +627,22 @@ private fun BattlePokemonStatsSheet(
             }
         }
 
-        StatAllocateRow("HP", pokemon.hp, pokemon.hpMax, addHp, remaining > 0) { delta -> addHp = (addHp + delta).coerceAtLeast(0) }
-        StatAllocateRow("ATK", pokemon.atk, pokemon.atkMax, addAtk, remaining > 0) { delta -> addAtk = (addAtk + delta).coerceAtLeast(0) }
-        StatAllocateRow("DEF", pokemon.def, pokemon.defMax, addDef, remaining > 0) { delta -> addDef = (addDef + delta).coerceAtLeast(0) }
-        StatAllocateRow("SPD", pokemon.spd, pokemon.spdMax, addSpd, remaining > 0) { delta -> addSpd = (addSpd + delta).coerceAtLeast(0) }
+        StatAllocateRow("HP", pokemon.hp, pokemon.hpMax, addHp, remaining > 0) { delta ->
+            addHp =
+                (addHp + delta).coerceAtLeast(0)
+        }
+        StatAllocateRow("ATK", pokemon.atk, pokemon.atkMax, addAtk, remaining > 0) { delta ->
+            addAtk =
+                (addAtk + delta).coerceAtLeast(0)
+        }
+        StatAllocateRow("DEF", pokemon.def, pokemon.defMax, addDef, remaining > 0) { delta ->
+            addDef =
+                (addDef + delta).coerceAtLeast(0)
+        }
+        StatAllocateRow("SPD", pokemon.spd, pokemon.spdMax, addSpd, remaining > 0) { delta ->
+            addSpd =
+                (addSpd + delta).coerceAtLeast(0)
+        }
 
         Button(
             onClick = hapticClick { onApplyStats(addHp, addAtk, addDef, addSpd) },
@@ -646,7 +668,13 @@ private fun BattlePokemonStatsSheet(
                 }
             Surface(
                 shape = RoundedCornerShape(20.dp),
-                color = if (isResetConfirm) cs.errorContainer.copy(alpha = 0.65f) else cs.tertiaryContainer.copy(alpha = 0.65f),
+                color = if (isResetConfirm) {
+                    cs.errorContainer.copy(
+                        alpha = 0.65f,
+                    )
+                } else {
+                    cs.tertiaryContainer.copy(alpha = 0.65f)
+                },
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
@@ -710,7 +738,11 @@ private fun BattlePokemonStatsSheet(
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.weight(1f).height(46.dp),
                 ) {
-                    Icon(SolarIcons.LineDuotone.Bolt.imageVector, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(
+                        SolarIcons.LineDuotone.Bolt.imageVector,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text =
@@ -734,7 +766,11 @@ private fun BattlePokemonStatsSheet(
                         ),
                     modifier = Modifier.height(46.dp),
                 ) {
-                    Icon(SolarIcons.LineDuotone.Restart.imageVector, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(
+                        SolarIcons.LineDuotone.Restart.imageVector,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
                     Spacer(Modifier.width(6.dp))
                     Text(AppStrings.get(R.string.str_battle_reset))
                 }
@@ -786,14 +822,22 @@ private fun StatAllocateRow(
             enabled = added > 0,
             modifier = Modifier.size(28.dp),
         ) {
-            Icon(SolarIcons.LineDuotone.MinusCircle.imageVector, contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(
+                SolarIcons.LineDuotone.MinusCircle.imageVector,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
         }
         IconButton(
             onClick = hapticClick { onDelta(1) },
             enabled = canAdd,
             modifier = Modifier.size(28.dp),
         ) {
-            Icon(SolarIcons.LineDuotone.AddCircle.imageVector, contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(
+                SolarIcons.LineDuotone.AddCircle.imageVector,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }

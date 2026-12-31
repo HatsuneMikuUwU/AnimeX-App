@@ -1,11 +1,11 @@
 package com.uwu.animex.data.user
 
-import com.uwu.animex.core.cache.AnimeinProfileCache
-import com.uwu.animex.core.cache.UserDiskCache
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.uwu.animex.R
+import com.uwu.animex.core.cache.AnimeinProfileCache
+import com.uwu.animex.core.cache.UserDiskCache
 import com.uwu.animex.core.network.ApiException
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.security.NativeCore
@@ -952,7 +952,6 @@ object UserApi {
         forceRefresh: Boolean = false,
     ): List<BattlePokemon> = UserApiSocial.otherProfilePokemon(targetUserId, page, forceRefresh)
 
-
     suspend fun loveUsers(
         loping: Boolean,
         page: Int = 1,
@@ -974,7 +973,8 @@ object UserApi {
 
     suspend fun exchangeCoinToGem(): String? = UserApiShop.exchangeCoinToGem()
 
-    suspend fun coinPackages(forceRefresh: Boolean = false): List<CoinPackage> = UserApiShop.coinPackages(forceRefresh = forceRefresh)
+    suspend fun coinPackages(forceRefresh: Boolean = false): List<CoinPackage> =
+        UserApiShop.coinPackages(forceRefresh = forceRefresh)
 
     suspend fun createCoinPaymentLink(coinId: String): String = UserApiShop.createCoinPaymentLink(coinId)
 

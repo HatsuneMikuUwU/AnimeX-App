@@ -6,7 +6,6 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.core.cache.UserDiskCache
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -74,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.R
+import com.uwu.animex.core.cache.UserDiskCache
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
@@ -87,12 +87,12 @@ import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.BlurContentBox
+import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.common.DialogCancelButton
 import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
-import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
@@ -133,8 +133,8 @@ import io.github.wolfeleo2.solaricons.lineduotone.StarShine
 import io.github.wolfeleo2.solaricons.lineduotone.StarsMinimalistic
 import io.github.wolfeleo2.solaricons.lineduotone.TagPrice
 import io.github.wolfeleo2.solaricons.lineduotone.TrashBinTrash
-import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
 import io.github.wolfeleo2.solaricons.lineduotone.UserCircle
+import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
 import io.github.wolfeleo2.solaricons.lineduotone.UsersGroupRounded
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -1403,6 +1403,7 @@ fun ProfileLoveScreen(
     var tab by remember { mutableIntStateOf(0) } // 0=lopers (who loved me), 1=loping (who I loved)
     var filterMenuOpen by remember { mutableStateOf(false) }
     val myId = UserSession.userId().orEmpty().ifBlank { "0" }
+
     fun loveCacheKey(
         targetTab: Int,
         pageIndex: Int = 0,
