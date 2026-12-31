@@ -3,8 +3,10 @@
 package com.uwu.animex.ui.profile
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,11 +36,9 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -74,12 +74,9 @@ import com.uwu.animex.data.user.RealtimePlayerState
 import com.uwu.animex.data.user.RealtimePokemonState
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppLoadingIndicator
-import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.BadgeStyle
 import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.ShapedIconBadge
-import com.uwu.animex.ui.common.SheetItemSurface
-import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
@@ -107,8 +104,6 @@ fun PokemonBattleArenaScreen(
     val snackbar = remember { SnackbarHostState() }
     val client = remember(roomId, mode) { BattleRealtimeClient(roomId = roomId, mode = mode) }
     val state by client.state.collectAsStateWithLifecycle()
-
-    var showSkillSheet by remember { mutableStateOf(false) }
 
     DisposableEffect(client) {
         client.connect()
@@ -161,7 +156,7 @@ fun PokemonBattleArenaScreen(
                     BattleLiveArenaContent(
                         state = state,
                         onSummon = { pkId -> client.summonPokemon(pkId) },
-                        onOpenSkills = { showSkillSheet = true },
+                        onUseSkill = { skill -> client.useSkill(skill) },
                         onSendEmoji = { idx -> client.sendEmoji(idx) },
                         onExit = {
                             client.cancelMatch()
@@ -200,26 +195,6 @@ fun PokemonBattleArenaScreen(
         }
     }
 
-    if (showSkillSheet) {
-        val sheetState =
-            rememberBottomSheetState(
-                initialValue = SheetValue.Hidden,
-                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-            )
-        AppModalBottomSheet(
-            modifier = Modifier.statusBarsPadding(),
-            onDismissRequest = { showSkillSheet = false },
-            sheetState = sheetState,
-        ) {
-            BattleTrainerSkillSheet(
-                currentCp = state.me.cp,
-                onSelectSkill = { skill ->
-                    client.useSkill(skill)
-                    showSkillSheet = false
-                },
-            )
-        }
-    }
 }
 
 @Composable
@@ -320,7 +295,7 @@ private fun BattleMatchmakingView(
 private fun BattleLiveArenaContent(
     state: BattleRealtimeState,
     onSummon: (String) -> Unit,
-    onOpenSkills: () -> Unit,
+    onUseSkill: (BattleTrainerSkill) -> Unit,
     onSendEmoji: (Int) -> Unit,
     onExit: () -> Unit,
 ) {
@@ -359,7 +334,7 @@ private fun BattleLiveArenaContent(
         BattlePlayerBand(
             me = state.me,
             onSummon = onSummon,
-            onOpenSkills = onOpenSkills,
+            onUseSkill = onUseSkill,
             onSendEmoji = onSendEmoji,
         )
     }
@@ -776,10 +751,12 @@ private fun BattleTenTileFieldBand(
 private fun BattlePlayerBand(
     me: RealtimePlayerState,
     onSummon: (String) -> Unit,
-    onOpenSkills: () -> Unit,
+    onUseSkill: (BattleTrainerSkill) -> Unit,
     onSendEmoji: (Int) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
+    var skillsExpanded by remember { mutableStateOf(false) }
+
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = cs.surfaceContainer,
@@ -790,7 +767,7 @@ private fun BattlePlayerBand(
             modifier = Modifier.fillMaxWidth().padding(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            // Player header + Trainer SP bar
+            // Player header + Trainer SP bar + Inline Skill toggle
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -825,22 +802,111 @@ private fun BattlePlayerBand(
                     )
                 }
 
-                Button(
-                    onClick = hapticClick { onOpenSkills() },
-                    shapes = ButtonDefaults.shapes(),
-                    modifier = Modifier.height(40.dp),
-                ) {
-                    Icon(
-                        imageVector = SolarIcons.LineDuotone.Bolt.imageVector,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
+                if (skillsExpanded) {
+                    FilledTonalButton(
+                        onClick = hapticClick { skillsExpanded = false },
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.height(40.dp),
+                    ) {
+                        Icon(
+                            imageVector = SolarIcons.LineDuotone.Bolt.imageVector,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = AppStrings.get(R.string.str_battle_skill_btn),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                } else {
+                    Button(
+                        onClick = hapticClick { skillsExpanded = true },
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.height(40.dp),
+                    ) {
+                        Icon(
+                            imageVector = SolarIcons.LineDuotone.Bolt.imageVector,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = AppStrings.get(R.string.str_battle_skill_btn),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+            }
+
+            // Inline expandable Trainer Skill 2x2 bar (keeps 10-tile arena 100% visible)
+            AnimatedVisibility(
+                visible = skillsExpanded,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
+            ) {
+                val skills =
+                    listOf(
+                        Triple(BattleTrainerSkill.HEAL_ALL, R.string.str_battle_skill_heal_desc, SolarIcons.LineDuotone.CheckCircle.imageVector),
+                        Triple(BattleTrainerSkill.RESET_ENEMY_MP, R.string.str_battle_skill_mana_desc, SolarIcons.LineDuotone.ForbiddenCircle.imageVector),
+                        Triple(BattleTrainerSkill.BOOST_ENEMY_GRAZE, R.string.str_battle_skill_instinct_desc, SolarIcons.LineDuotone.Star.imageVector),
+                        Triple(BattleTrainerSkill.BOOST_CRIT, R.string.str_battle_skill_weakpoint_desc, SolarIcons.LineDuotone.Bolt.imageVector),
                     )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = AppStrings.get(R.string.str_battle_skill_btn),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    skills.chunked(2).forEachIndexed { rowIdx, rowSkills ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            rowSkills.forEachIndexed { colIdx, (skill, descRes, icon) ->
+                                Surface(
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = cs.surfaceContainerHigh,
+                                    border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.35f)),
+                                    modifier =
+                                        Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(16.dp))
+                                            .hapticClick {
+                                                onUseSkill(skill)
+                                                skillsExpanded = false
+                                            },
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        ShapedIconBadge(
+                                            icon = icon,
+                                            style = if ((rowIdx + colIdx) % 2 == 0) BadgeStyle.Default else BadgeStyle.Tertiary,
+                                            size = 30.dp,
+                                            iconSize = 15.dp,
+                                        )
+                                        Column(Modifier.weight(1f)) {
+                                            Text(
+                                                text = skill.title,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.Bold,
+                                                color = cs.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Text(
+                                                text = AppStrings.get(descRes),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = cs.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
@@ -969,90 +1035,6 @@ private fun BattlePlayerBand(
                             color = cs.onSurface,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(vertical = 6.dp),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BattleTrainerSkillSheet(
-    currentCp: Int,
-    onSelectSkill: (BattleTrainerSkill) -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    val skills =
-        listOf(
-            Triple(BattleTrainerSkill.HEAL_ALL, R.string.str_battle_skill_heal_desc, SolarIcons.LineDuotone.CheckCircle.imageVector),
-            Triple(BattleTrainerSkill.RESET_ENEMY_MP, R.string.str_battle_skill_mana_desc, SolarIcons.LineDuotone.ForbiddenCircle.imageVector),
-            Triple(BattleTrainerSkill.BOOST_ENEMY_GRAZE, R.string.str_battle_skill_instinct_desc, SolarIcons.LineDuotone.Star.imageVector),
-            Triple(BattleTrainerSkill.BOOST_CRIT, R.string.str_battle_skill_weakpoint_desc, SolarIcons.LineDuotone.Bolt.imageVector),
-        )
-
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(bottom = 24.dp),
-    ) {
-        SheetItemSurface(
-            shape = groupedItemShape(0, skills.size + 1),
-            container = cs.surfaceContainer,
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    text = AppStrings.get(R.string.str_battle_skill_sheet_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = cs.onSurface,
-                )
-                Surface(
-                    shape = CircleShape,
-                    color = cs.primaryContainer,
-                    contentColor = cs.onPrimaryContainer,
-                ) {
-                    Text(
-                        text = "SP $currentCp/100",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    )
-                }
-            }
-        }
-
-        skills.forEachIndexed { idx, (skill, descRes, icon) ->
-            SheetItemSurface(
-                shape = groupedItemShape(idx + 1, skills.size + 1),
-                onClick = { onSelectSkill(skill) },
-                container = cs.surfaceContainer,
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    ShapedIconBadge(
-                        icon = icon,
-                        style = if (idx % 2 == 0) BadgeStyle.Default else BadgeStyle.Tertiary,
-                    )
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            text = skill.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = cs.onSurface,
-                        )
-                        Text(
-                            text = AppStrings.get(descRes),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = cs.onSurfaceVariant,
                         )
                     }
                 }
