@@ -120,6 +120,14 @@ sealed interface Route : NavKey {
         override val uid: String = newUid(),
     ) : Route
 
+    @Serializable data class ProfileBattleRank(
+        override val uid: String = newUid(),
+    ) : Route
+
+    @Serializable data class ProfileBattleHistory(
+        override val uid: String = newUid(),
+    ) : Route
+
     @Serializable data class ExploreChar(
         override val uid: String = newUid(),
     ) : Route

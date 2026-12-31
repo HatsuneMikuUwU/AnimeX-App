@@ -47,7 +47,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,16 +62,13 @@ import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.BattleBannedPokemon
-import com.uwu.animex.data.user.BattleHistoryEntry
 import com.uwu.animex.data.user.BattleInfo
 import com.uwu.animex.data.user.BattlePokemon
-import com.uwu.animex.data.user.BattleRankEntry
 import com.uwu.animex.data.user.BattleSlot
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
-import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppModalBottomSheet
@@ -98,7 +94,6 @@ import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.AddCircle
-import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.CupStar
 import io.github.wolfeleo2.solaricons.lineduotone.Filter
 import io.github.wolfeleo2.solaricons.lineduotone.ForbiddenCircle
@@ -108,19 +103,14 @@ import io.github.wolfeleo2.solaricons.lineduotone.Star
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
-private enum class BattleTab {
-    LOBBY,
-    RANK,
-    HISTORY,
-}
-
 @Composable
 fun PokemonBattleScreen(
     onBack: () -> Unit,
-    onOpenUser: (userId: String, username: String?, avatar: String?) -> Unit,
     onOpenArena: (roomId: String, mode: String) -> Unit = { _, _ -> },
     onOpenCollection: () -> Unit = {},
     onOpenBanned: () -> Unit = {},
+    onOpenRank: () -> Unit = {},
+    onOpenHistory: () -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme
     val backdrop = rememberBlurBackdrop()
@@ -128,19 +118,13 @@ fun PokemonBattleScreen(
     val snackbar = remember { SnackbarHostState() }
     val myId = UserSession.userId()
 
-    var tabName by rememberSaveable { mutableStateOf(BattleTab.LOBBY.name) }
-    val tab = remember(tabName) { runCatching { BattleTab.valueOf(tabName) }.getOrDefault(BattleTab.LOBBY) }
-    var tabMenuOpen by remember { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
 
     val initialInfo = remember(myId) { UserDiskCache.peekBattleInfo(myId) }
     val initialPokemon = remember(myId) { UserDiskCache.peekBattlePokemonList(myId) }
-    val initialRank = remember(myId) { UserDiskCache.peekBattleRankList(myId) }
-    val initialHistory = remember(myId) { UserDiskCache.peekBattleHistory(myId) }
 
     var info by remember(myId) { mutableStateOf(initialInfo) }
     var pokemonList by remember(myId) { mutableStateOf(initialPokemon ?: emptyList()) }
-    var rankList by remember(myId) { mutableStateOf(initialRank ?: emptyList()) }
-    var historyList by remember(myId) { mutableStateOf(initialHistory ?: emptyList()) }
 
     var loading by remember(myId) { mutableStateOf(initialInfo == null) }
     var refreshing by remember(myId) { mutableStateOf(false) }
@@ -151,78 +135,36 @@ fun PokemonBattleScreen(
     var startingMode by remember { mutableStateOf<String?>(null) }
     var actionBusy by remember { mutableStateOf(false) }
 
-    fun loadTab(
-        targetTab: BattleTab,
-        isPullRefresh: Boolean,
-    ) {
+    fun loadLobby(isPullRefresh: Boolean) {
         if (isPullRefresh) {
             refreshing = true
-        } else {
-            val empty =
-                when (targetTab) {
-                    BattleTab.LOBBY -> info == null
-                    BattleTab.RANK -> rankList.isEmpty()
-                    BattleTab.HISTORY -> historyList.isEmpty()
-                }
-            if (empty) loading = true
+        } else if (info == null) {
+            loading = true
         }
         error = null
         scope.launch {
-            when (targetTab) {
-                BattleTab.LOBBY -> {
-                    if (!isPullRefresh && info == null) {
-                        UserDiskCache.readStaleBattleInfo(myId)?.let {
-                            info = it
-                            loading = false
-                        }
-                        UserDiskCache.readStaleBattlePokemonList(myId)?.let {
-                            pokemonList = it
-                        }
-                    }
-                    val infoDeferred = async { runSuspendCatching { UserApi.battleInfo(forceRefresh = isPullRefresh) } }
-                    val listDeferred = async { runSuspendCatching { UserApi.battlePokemonList(forceRefresh = isPullRefresh) } }
-                    infoDeferred.await()
-                        .onSuccess { info = it }
-                        .onFailure { if (info == null) error = it.message }
-                    listDeferred.await()
-                        .onSuccess { pokemonList = it }
+            if (!isPullRefresh && info == null) {
+                UserDiskCache.readStaleBattleInfo(myId)?.let {
+                    info = it
+                    loading = false
                 }
-                BattleTab.RANK -> {
-                    if (!isPullRefresh && rankList.isEmpty()) {
-                        UserDiskCache.readStaleBattleRankList(myId)?.takeIf { it.isNotEmpty() }?.let {
-                            rankList = it
-                            loading = false
-                        }
-                    }
-                    runSuspendCatching { UserApi.battleRankList(forceRefresh = isPullRefresh) }
-                        .onSuccess { rankList = it }
-                        .onFailure { if (rankList.isEmpty()) error = it.message }
-                }
-                BattleTab.HISTORY -> {
-                    if (!isPullRefresh && historyList.isEmpty()) {
-                        UserDiskCache.readStaleBattleHistory(myId)?.takeIf { it.isNotEmpty() }?.let {
-                            historyList = it
-                            loading = false
-                        }
-                    }
-                    runSuspendCatching { UserApi.battleHistory(forceRefresh = isPullRefresh) }
-                        .onSuccess { historyList = it }
-                        .onFailure { if (historyList.isEmpty()) error = it.message }
+                UserDiskCache.readStaleBattlePokemonList(myId)?.let {
+                    pokemonList = it
                 }
             }
+            val infoDeferred = async { runSuspendCatching { UserApi.battleInfo(forceRefresh = isPullRefresh) } }
+            val listDeferred = async { runSuspendCatching { UserApi.battlePokemonList(forceRefresh = isPullRefresh) } }
+            infoDeferred.await()
+                .onSuccess { info = it }
+                .onFailure { if (info == null) error = it.message }
+            listDeferred.await()
+                .onSuccess { pokemonList = it }
             loading = false
             refreshing = false
         }
     }
 
-    LaunchedEffect(myId, tab) { loadTab(tab, isPullRefresh = false) }
-
-    val tabTitle =
-        when (tab) {
-            BattleTab.LOBBY -> AppStrings.get(R.string.str_profile_battle)
-            BattleTab.RANK -> AppStrings.get(R.string.str_battle_tab_rank)
-            BattleTab.HISTORY -> AppStrings.get(R.string.str_battle_tab_history)
-        }
+    LaunchedEffect(myId) { loadLobby(isPullRefresh = false) }
 
     Scaffold(
         topBar = {
@@ -231,63 +173,57 @@ fun PokemonBattleScreen(
                 onBack = onBack,
                 title = {
                     Text(
-                        tabTitle,
+                        AppStrings.get(R.string.str_profile_battle),
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
-                trailingButton = {
+                actions = {
                     Box {
-                        FloatingGlassButton(
-                            contentDescription = AppStrings.get(R.string.str_battle_switch_tab),
-                            onClick = hapticClick { tabMenuOpen = true },
+                        FloatingGlassIconButton(
+                            onClick = { menuOpen = true },
                             backdrop = backdrop,
                             size = 56.dp,
                         ) {
                             Icon(
                                 imageVector = SolarIcons.LineDuotone.Filter.imageVector,
                                 contentDescription = null,
-                                tint = if (tab != BattleTab.LOBBY) cs.primary else cs.onSurface,
+                                tint = cs.onSurface,
                             )
                         }
                         AppDropdownMenu(
-                            expanded = tabMenuOpen,
-                            onDismissRequest = { tabMenuOpen = false },
+                            expanded = menuOpen,
+                            onDismissRequest = { menuOpen = false },
                         ) {
-                            listOf(
-                                Triple(BattleTab.LOBBY, AppStrings.get(R.string.str_battle_tab_lobby), SolarIcons.LineDuotone.Gamepad.imageVector),
-                                Triple(BattleTab.RANK, AppStrings.get(R.string.str_battle_tab_rank), SolarIcons.LineDuotone.CupStar.imageVector),
-                                Triple(BattleTab.HISTORY, AppStrings.get(R.string.str_battle_tab_history), SolarIcons.LineDuotone.History.imageVector),
-                            ).forEach { (itemTab, label, icon) ->
-                                val selected = tab == itemTab
-                                FloatingGlassMenuItem(
-                                    text = { Text(label) },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = icon,
-                                            contentDescription = null,
-                                            tint = if (selected) cs.primary else cs.onSurfaceVariant,
-                                        )
-                                    },
-                                    trailingIcon =
-                                        if (selected) {
-                                            {
-                                                Icon(
-                                                    imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
-                                                    contentDescription = null,
-                                                    tint = cs.primary,
-                                                )
-                                            }
-                                        } else {
-                                            null
-                                        },
-                                    onClick = {
-                                        tabMenuOpen = false
-                                        tabName = itemTab.name
-                                    },
-                                )
-                            }
+                            FloatingGlassMenuItem(
+                                text = { Text(AppStrings.get(R.string.str_battle_tab_rank)) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = SolarIcons.LineDuotone.CupStar.imageVector,
+                                        contentDescription = null,
+                                        tint = cs.onSurfaceVariant,
+                                    )
+                                },
+                                onClick = {
+                                    menuOpen = false
+                                    onOpenRank()
+                                },
+                            )
+                            FloatingGlassMenuItem(
+                                text = { Text(AppStrings.get(R.string.str_battle_tab_history)) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = SolarIcons.LineDuotone.History.imageVector,
+                                        contentDescription = null,
+                                        tint = cs.onSurfaceVariant,
+                                    )
+                                },
+                                onClick = {
+                                    menuOpen = false
+                                    onOpenHistory()
+                                },
+                            )
                         }
                     }
                 },
@@ -299,11 +235,9 @@ fun PokemonBattleScreen(
         BlurContentBox(pad, backdrop) {
             ExpressivePullToRefreshBox(
                 isRefreshing = refreshing,
-                onRefresh = { loadTab(tab, isPullRefresh = true) },
+                onRefresh = { loadLobby(isPullRefresh = true) },
                 modifier = Modifier.fillMaxSize(),
             ) {
-                when (tab) {
-                    BattleTab.LOBBY -> {
                         val currentInfo = info
                         when {
                             loading && currentInfo == null -> PokemonBattlePlaceholder()
@@ -311,7 +245,7 @@ fun PokemonBattleScreen(
                                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                                     ErrorState(
                                         message = error ?: AppStrings.get(R.string.str_server_returned_error),
-                                        onRetry = { loadTab(BattleTab.LOBBY, isPullRefresh = false) },
+                                        onRetry = { loadLobby(isPullRefresh = false) },
                                     )
                                 }
                             }
@@ -399,121 +333,6 @@ fun PokemonBattleScreen(
                                 }
                             }
                         }
-                    }
-
-                    BattleTab.RANK -> {
-                        when {
-                            loading && rankList.isEmpty() -> PokemonBattleListPlaceholder()
-                            error != null && rankList.isEmpty() -> {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    ErrorState(
-                                        message = error ?: AppStrings.get(R.string.str_server_returned_error),
-                                        onRetry = { loadTab(BattleTab.RANK, isPullRefresh = false) },
-                                    )
-                                }
-                            }
-                            rankList.isEmpty() -> {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    AnimatedEmptyState(
-                                        icon = SolarIcons.LineDuotone.CupStar.imageVector,
-                                        title = AppStrings.get(R.string.str_battle_rank_empty),
-                                    )
-                                }
-                            }
-                            else -> {
-                                val listState = rememberLazyListState()
-                                Box(Modifier.fillMaxSize()) {
-                                    LazyColumn(
-                                        state = listState,
-                                        modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
-                                        contentPadding =
-                                            PaddingValues(
-                                                start = 16.dp,
-                                                end = 16.dp,
-                                                top = LocalTopInset.current + 16.dp,
-                                                bottom = LocalBottomInset.current + 20.dp,
-                                            ),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                                    ) {
-                                        itemsIndexed(rankList, key = { i, r -> "rank:${r.userId}:$i" }) { index, entry ->
-                                            BattleRankRow(
-                                                entry = entry,
-                                                position = index + 1,
-                                                index = index,
-                                                count = rankList.size,
-                                                onClick = {
-                                                    if (entry.userId.isNotBlank()) {
-                                                        onOpenUser(entry.userId, entry.username, entry.pokemonUrls.firstOrNull())
-                                                    }
-                                                },
-                                            )
-                                        }
-                                    }
-                                    ScrollEdgeButtons(
-                                        listState = listState,
-                                        bottomPadding = 16.dp + LocalBottomInset.current,
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    BattleTab.HISTORY -> {
-                        when {
-                            loading && historyList.isEmpty() -> PokemonBattleListPlaceholder()
-                            error != null && historyList.isEmpty() -> {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    ErrorState(
-                                        message = error ?: AppStrings.get(R.string.str_server_returned_error),
-                                        onRetry = { loadTab(BattleTab.HISTORY, isPullRefresh = false) },
-                                    )
-                                }
-                            }
-                            historyList.isEmpty() -> {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    AnimatedEmptyState(
-                                        icon = SolarIcons.LineDuotone.History.imageVector,
-                                        title = AppStrings.get(R.string.str_battle_history_empty),
-                                    )
-                                }
-                            }
-                            else -> {
-                                val listState = rememberLazyListState()
-                                Box(Modifier.fillMaxSize()) {
-                                    LazyColumn(
-                                        state = listState,
-                                        modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
-                                        contentPadding =
-                                            PaddingValues(
-                                                start = 16.dp,
-                                                end = 16.dp,
-                                                top = LocalTopInset.current + 16.dp,
-                                                bottom = LocalBottomInset.current + 20.dp,
-                                            ),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                                    ) {
-                                        itemsIndexed(historyList, key = { i, h -> "hist:${h.userId}:${h.time}:$i" }) { index, entry ->
-                                            BattleHistoryRow(
-                                                entry = entry,
-                                                index = index,
-                                                count = historyList.size,
-                                                onClick = {
-                                                    if (entry.userId.isNotBlank()) {
-                                                        onOpenUser(entry.userId, entry.username, entry.pokemonUrls.firstOrNull())
-                                                    }
-                                                },
-                                            )
-                                        }
-                                    }
-                                    ScrollEdgeButtons(
-                                        listState = listState,
-                                        bottomPadding = 16.dp + LocalBottomInset.current,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
             }
         }
     }
@@ -549,7 +368,7 @@ fun PokemonBattleScreen(
                         this,
                         msg?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_battle_slot_saved),
                     )
-                    loadTab(BattleTab.LOBBY, isPullRefresh = true)
+                    loadLobby(isPullRefresh = true)
                 }.onFailure { err ->
                     snackbar.show(
                         this,
@@ -1008,147 +827,6 @@ private fun BattleBannedCard(
 }
 
 @Composable
-private fun BattleRankRow(
-    entry: BattleRankEntry,
-    position: Int,
-    index: Int,
-    count: Int,
-    onClick: () -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    val ctx = LocalPlatformContext.current
-    val shape = groupedItemShape(index, count)
-
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .cardBackground()
-                .clickable(onClick = hapticClick { onClick() })
-                .padding(horizontal = 14.dp, vertical = 11.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(if (position <= 3) cs.primaryContainer else cs.surfaceContainerHigh),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = "#$position",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = if (position <= 3) cs.onPrimaryContainer else cs.onSurfaceVariant,
-            )
-        }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = entry.username,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = cs.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = "${entry.rank.ifBlank { "Trainer" }} \u2022 ${entry.bp} BP",
-                style = MaterialTheme.typography.bodySmall,
-                color = cs.onSurfaceVariant,
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            entry.pokemonUrls.take(3).forEach { url ->
-                AsyncImage(
-                    model = ImageRequest.Builder(ctx).data(url).build(),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier =
-                        Modifier
-                            .size(28.dp)
-                            .clip(CircleShape)
-                            .background(cs.surfaceContainerHigh),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun BattleHistoryRow(
-    entry: BattleHistoryEntry,
-    index: Int,
-    count: Int,
-    onClick: () -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    val ctx = LocalPlatformContext.current
-    val shape = groupedItemShape(index, count)
-
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .cardBackground()
-                .clickable(onClick = hapticClick { onClick() })
-                .padding(horizontal = 14.dp, vertical = 11.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Surface(
-            color = if (entry.isWin) cs.primaryContainer else cs.errorContainer,
-            shape = RoundedCornerShape(12.dp),
-        ) {
-            Text(
-                text =
-                    AppStrings.get(
-                        if (entry.isWin) R.string.str_battle_win else R.string.str_battle_lose,
-                    ),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = if (entry.isWin) cs.onPrimaryContainer else cs.onErrorContainer,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            )
-        }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = "vs ${entry.username}",
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = cs.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = listOf(entry.type, entry.rank, entry.time).filter { it.isNotBlank() }.joinToString(" \u2022 "),
-                style = MaterialTheme.typography.bodySmall,
-                color = cs.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            entry.pokemonUrls.take(3).forEach { url ->
-                AsyncImage(
-                    model = ImageRequest.Builder(ctx).data(url).build(),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier =
-                        Modifier
-                            .size(26.dp)
-                            .clip(CircleShape)
-                            .background(cs.surfaceContainerHigh),
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun BattleSlotPickerSheet(
     slotNumber: Int,
     currentSlotIndex: Int,
@@ -1281,32 +959,6 @@ private fun PokemonBattlePlaceholder() {
                         .fillMaxWidth()
                         .height(84.dp)
                         .clip(RoundedCornerShape(22.dp))
-                        .defaultPlaceholder(visible = true),
-            )
-        }
-    }
-}
-
-@Composable
-private fun PokemonBattleListPlaceholder() {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = LocalTopInset.current + 16.dp,
-                ),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        repeat(8) { i ->
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(66.dp)
-                        .clip(groupedItemShape(i, 8))
                         .defaultPlaceholder(visible = true),
             )
         }

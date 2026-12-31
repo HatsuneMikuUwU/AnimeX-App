@@ -59,6 +59,8 @@ import com.uwu.animex.ui.profile.ProfileLoveScreen
 import com.uwu.animex.ui.profile.PokemonBagScreen
 import com.uwu.animex.ui.profile.PokemonBattleArenaScreen
 import com.uwu.animex.ui.profile.PokemonBattleBannedScreen
+import com.uwu.animex.ui.profile.PokemonBattleHistoryScreen
+import com.uwu.animex.ui.profile.PokemonBattleRankScreen
 import com.uwu.animex.ui.profile.PokemonBattleCollectionScreen
 import com.uwu.animex.ui.profile.PokemonBattleScreen
 import com.uwu.animex.ui.profile.ProfileMedalsScreen
@@ -404,12 +406,13 @@ internal fun AppNavHost(
                 pages.Page(key) {
                     PokemonBattleScreen(
                         onBack = state::pop,
-                        onOpenUser = state.openAnimeinProfile,
                         onOpenArena = { roomId, mode ->
                             nav.push(Route.ProfileBattleArena(roomId = roomId, mode = mode))
                         },
                         onOpenCollection = { nav.push(Route.ProfileBattleCollection()) },
                         onOpenBanned = { nav.push(Route.ProfileBattleBanned()) },
+                        onOpenRank = { nav.push(Route.ProfileBattleRank()) },
+                        onOpenHistory = { nav.push(Route.ProfileBattleHistory()) },
                     )
                 }
             }
@@ -433,6 +436,22 @@ internal fun AppNavHost(
                 pages.Page(key) {
                     PokemonBattleBannedScreen(
                         onBack = state::pop,
+                    )
+                }
+            }
+            entry<Route.ProfileBattleRank>(swipeDismiss = swipeBackDirection) { key ->
+                pages.Page(key) {
+                    PokemonBattleRankScreen(
+                        onBack = state::pop,
+                        onOpenUser = state.openAnimeinProfile,
+                    )
+                }
+            }
+            entry<Route.ProfileBattleHistory>(swipeDismiss = swipeBackDirection) { key ->
+                pages.Page(key) {
+                    PokemonBattleHistoryScreen(
+                        onBack = state::pop,
+                        onOpenUser = state.openAnimeinProfile,
                     )
                 }
             }
