@@ -1714,4 +1714,16 @@
     <string name="str_shop_insufficient_coin">Koin tidak cukup untuk membeli Pokemon ini</string>
     <string name="str_shop_insufficient_gem">Gem tidak cukup untuk membeli Pokemon ini</string>
     <string name="str_shop_insufficient_both">Koin dan Gem tidak cukup untuk membeli Pokemon ini</string>
+    <string name="str_shop_buy_coin">Beli Koin</string>
+    <string name="str_shop_buy_coin_subtitle">Pilih paket koin yang ingin dibeli</string>
+    <string name="str_shop_coin_load_failed">Gagal memuat daftar paket koin</string>
+    <string name="str_shop_coin_empty">Paket koin belum tersedia saat ini</string>
+    <string name="str_shop_continue_pay">Lanjut Bayar</string>
+    <string name="str_shop_coin_pay_failed">Gagal membuka link pembayaran</string>
+    <string name="str_shop_exchange_gem">Tukar Gem</string>
+    <string name="str_shop_exchange_desc">Tukar 500 Koin menjadi 1 Gem.</string>
+    <string name="str_shop_exchange_insufficient">Minimal butuh 500 Koin untuk ditukar menjadi 1 Gem</string>
+    <string name="str_shop_exchange_now">Tukar Sekarang</string>
+    <string name="str_shop_exchange_success">Berhasil menukar 500 Koin menjadi 1 Gem</string>
+    <string name="str_shop_exchange_failed">Gagal menukar Koin menjadi Gem</string>
 </resources>

@@ -13,14 +13,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -49,9 +53,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -60,6 +68,7 @@ import coil3.request.ImageRequest
 import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
+import com.uwu.animex.data.user.CoinPackage
 import com.uwu.animex.data.user.PokemonShopData
 import com.uwu.animex.data.user.PokemonShopItem
 import com.uwu.animex.data.user.UserApi
@@ -84,10 +93,12 @@ import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.defaultPlaceholder
+import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AddCircle
 import io.github.wolfeleo2.solaricons.lineduotone.ArrowRight
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.ClockCircle
@@ -96,7 +107,10 @@ import io.github.wolfeleo2.solaricons.lineduotone.Filter
 import io.github.wolfeleo2.solaricons.lineduotone.Star
 import io.github.wolfeleo2.solaricons.lineduotone.Stars
 import io.github.wolfeleo2.solaricons.lineduotone.TagPrice
+import io.github.wolfeleo2.solaricons.lineduotone.TransferHorizontal
 import kotlinx.coroutines.launch
+
+private const val COIN_TO_GEM_RATE = 500
 
 private enum class ShopFilter {
     ALL,
@@ -110,6 +124,7 @@ fun PokemonShopScreen(onBack: () -> Unit) {
     val backdrop = rememberBlurBackdrop()
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    val uriHandler = LocalUriHandler.current
     val myId = UserSession.userId()
 
     var loading by remember(myId) { mutableStateOf(true) }
@@ -120,6 +135,16 @@ fun PokemonShopScreen(onBack: () -> Unit) {
     var filterMenuOpen by remember { mutableStateOf(false) }
     var selectedItem by remember { mutableStateOf<PokemonShopItem?>(null) }
     var buyBusy by remember { mutableStateOf(false) }
+
+    var showExchangeSheet by remember { mutableStateOf(false) }
+    var exchangeBusy by remember { mutableStateOf(false) }
+
+    var showBuyCoinSheet by remember { mutableStateOf(false) }
+    var coinLoading by remember { mutableStateOf(false) }
+    var coinError by remember { mutableStateOf<String?>(null) }
+    var coinPackages by remember { mutableStateOf<List<CoinPackage>>(emptyList()) }
+    var selectedCoinPkgId by remember { mutableStateOf<String?>(null) }
+    var coinPayBusy by remember { mutableStateOf(false) }
 
     val filter = remember(filterName) { runCatching { ShopFilter.valueOf(filterName) }.getOrDefault(ShopFilter.ALL) }
 
@@ -136,6 +161,23 @@ fun PokemonShopScreen(onBack: () -> Unit) {
                 .onFailure { error = it.message }
             loading = false
             refreshing = false
+        }
+    }
+
+    fun loadCoinPackages() {
+        coinLoading = true
+        coinError = null
+        scope.launch {
+            runSuspendCatching { UserApi.coinPackages() }
+                .onSuccess { list ->
+                    coinPackages = list
+                    if (selectedCoinPkgId == null || list.none { it.id == selectedCoinPkgId }) {
+                        selectedCoinPkgId = list.firstOrNull()?.id
+                    }
+                }.onFailure { err ->
+                    coinError = err.message ?: AppStrings.get(R.string.str_shop_coin_load_failed)
+                }
+            coinLoading = false
         }
     }
 
@@ -318,6 +360,13 @@ fun PokemonShopScreen(onBack: () -> Unit) {
                                     ) {
                                         PokemonShopWalletCard(
                                             shop = shop,
+                                            onOpenBuyCoin = {
+                                                showBuyCoinSheet = true
+                                                if (coinPackages.isEmpty() && !coinLoading) {
+                                                    loadCoinPackages()
+                                                }
+                                            },
+                                            onOpenExchangeGem = { showExchangeSheet = true },
                                             modifier = Modifier.padding(bottom = 8.dp),
                                         )
                                     }
@@ -418,11 +467,104 @@ fun PokemonShopScreen(onBack: () -> Unit) {
             )
         }
     }
+
+    if (showExchangeSheet) {
+        val sheetState =
+            rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            )
+        AppModalBottomSheet(
+            modifier = Modifier.statusBarsPadding(),
+            onDismissRequest = { if (!exchangeBusy) showExchangeSheet = false },
+            sheetState = sheetState,
+        ) {
+            ExchangeGemSheetContent(
+                moneyCoin = shop.moneyCoin,
+                moneyCoinText = shop.moneyCoinText,
+                moneyGemText = shop.moneyGemText,
+                busy = exchangeBusy,
+                onCancel = { if (!exchangeBusy) showExchangeSheet = false },
+                onExchange = {
+                    if (exchangeBusy) return@ExchangeGemSheetContent
+                    exchangeBusy = true
+                    scope.launch {
+                        runSuspendCatching { UserApi.exchangeCoinToGem() }
+                            .onSuccess { msg ->
+                                showExchangeSheet = false
+                                snackbar.show(
+                                    this,
+                                    msg?.takeIf { it.isNotBlank() }
+                                        ?: AppStrings.get(R.string.str_shop_exchange_success),
+                                )
+                                load(isPullRefresh = true)
+                            }.onFailure { err ->
+                                snackbar.show(
+                                    this,
+                                    err.message ?: AppStrings.get(R.string.str_shop_exchange_failed),
+                                )
+                            }
+                        exchangeBusy = false
+                    }
+                },
+            )
+        }
+    }
+
+    if (showBuyCoinSheet) {
+        val sheetState =
+            rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            )
+        AppModalBottomSheet(
+            modifier = Modifier.statusBarsPadding(),
+            onDismissRequest = { if (!coinPayBusy) showBuyCoinSheet = false },
+            sheetState = sheetState,
+        ) {
+            CoinTopUpSheetContent(
+                packages = coinPackages,
+                selectedId = selectedCoinPkgId,
+                loading = coinLoading,
+                error = coinError,
+                paying = coinPayBusy,
+                onSelect = { selectedCoinPkgId = it },
+                onRetry = { loadCoinPackages() },
+                onCancel = { if (!coinPayBusy) showBuyCoinSheet = false },
+                onPay = { pkg ->
+                    if (coinPayBusy) return@CoinTopUpSheetContent
+                    coinPayBusy = true
+                    scope.launch {
+                        runSuspendCatching { UserApi.createCoinPaymentLink(pkg.id) }
+                            .onSuccess { paymentLink ->
+                                if (paymentLink.isNotBlank()) {
+                                    showBuyCoinSheet = false
+                                    runCatching { uriHandler.openUri(paymentLink) }
+                                        .onFailure {
+                                            snackbar.show(this, AppStrings.get(R.string.str_shop_coin_pay_failed))
+                                        }
+                                } else {
+                                    snackbar.show(this, AppStrings.get(R.string.str_shop_coin_pay_failed))
+                                }
+                            }.onFailure { err ->
+                                snackbar.show(
+                                    this,
+                                    err.message ?: AppStrings.get(R.string.str_shop_coin_pay_failed),
+                                )
+                            }
+                        coinPayBusy = false
+                    }
+                },
+            )
+        }
+    }
 }
 
 @Composable
 private fun PokemonShopWalletCard(
     shop: PokemonShopData,
+    onOpenBuyCoin: () -> Unit,
+    onOpenExchangeGem: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -510,17 +652,63 @@ private fun PokemonShopWalletCard(
                     modifier = Modifier.weight(1f),
                 )
             }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilledTonalButton(
+                    onClick = hapticClick(onOpenBuyCoin),
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f).height(42.dp),
+                ) {
+                    Icon(
+                        imageVector = SolarIcons.LineDuotone.AddCircle.imageVector,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = AppStrings.get(R.string.str_shop_buy_coin),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                FilledTonalButton(
+                    onClick = hapticClick(onOpenExchangeGem),
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f).height(42.dp),
+                ) {
+                    Icon(
+                        imageVector = SolarIcons.LineDuotone.TransferHorizontal.imageVector,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = AppStrings.get(R.string.str_shop_exchange_gem),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
 private fun ShopCurrencyTile(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     label: String,
     value: String,
-    containerColor: androidx.compose.ui.graphics.Color,
-    contentColor: androidx.compose.ui.graphics.Color,
+    containerColor: Color,
+    contentColor: Color,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -897,6 +1085,389 @@ private fun PokemonShopBuySheetContent(
 }
 
 @Composable
+private fun ExchangeGemSheetContent(
+    moneyCoin: Int,
+    moneyCoinText: String,
+    moneyGemText: String,
+    busy: Boolean,
+    onCancel: () -> Unit,
+    onExchange: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val canExchange = moneyCoin >= COIN_TO_GEM_RATE
+
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        ShapedIconBadge(
+            shape = MaterialShapes.Cookie9Sided.toShape(),
+            style = BadgeStyle.TERTIARY,
+            size = 56.dp,
+        ) {
+            Icon(
+                imageVector = SolarIcons.LineDuotone.TransferHorizontal.imageVector,
+                contentDescription = null,
+                modifier = Modifier.size(26.dp),
+            )
+        }
+
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = AppStrings.get(R.string.str_shop_exchange_gem),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = AppStrings.get(R.string.str_shop_exchange_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                color = cs.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ShopCurrencyTile(
+                icon = SolarIcons.LineDuotone.Star.imageVector,
+                label = AppStrings.get(R.string.str_shop_coin_label),
+                value = "${COIN_TO_GEM_RATE}C",
+                containerColor =
+                    if (canExchange) {
+                        cs.primaryContainer.copy(alpha = 0.55f)
+                    } else {
+                        cs.errorContainer.copy(alpha = 0.65f)
+                    },
+                contentColor = if (canExchange) cs.onPrimaryContainer else cs.onErrorContainer,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                imageVector = SolarIcons.LineDuotone.ArrowRight.imageVector,
+                contentDescription = null,
+                tint = cs.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+            ShopCurrencyTile(
+                icon = SolarIcons.LineDuotone.Stars.imageVector,
+                label = AppStrings.get(R.string.str_shop_gem_label),
+                value = "1G",
+                containerColor = cs.tertiaryContainer.copy(alpha = 0.55f),
+                contentColor = cs.onTertiaryContainer,
+                modifier = Modifier.weight(1f),
+            )
+        }
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            color = cs.surfaceContainerHighest.copy(alpha = 0.45f),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = AppStrings.get(R.string.str_shop_your_balance),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                )
+                Text(
+                    text = "${moneyCoinText}C • ${moneyGemText}G",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = cs.onSurface,
+                )
+            }
+        }
+
+        if (!canExchange) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                color = cs.errorContainer.copy(alpha = 0.6f),
+                contentColor = cs.onErrorContainer,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        imageVector = SolarIcons.LineDuotone.DangerCircle.imageVector,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = AppStrings.get(R.string.str_shop_exchange_insufficient),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            FilledTonalButton(
+                onClick = hapticClick(onCancel),
+                enabled = !busy,
+                shape = CircleShape,
+                modifier = Modifier.weight(1f).height(48.dp),
+            ) {
+                Text(AppStrings.get(R.string.str_cancel), fontWeight = FontWeight.SemiBold)
+            }
+            Button(
+                onClick = hapticClick(onExchange),
+                enabled = !busy && canExchange,
+                shape = CircleShape,
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = cs.primary,
+                        contentColor = cs.onPrimary,
+                    ),
+                modifier = Modifier.weight(1.3f).height(48.dp),
+            ) {
+                if (busy) {
+                    AppLoadingIndicator(modifier = Modifier.size(20.dp))
+                } else {
+                    Text(AppStrings.get(R.string.str_shop_exchange_now), fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CoinTopUpSheetContent(
+    packages: List<CoinPackage>,
+    selectedId: String?,
+    loading: Boolean,
+    error: String?,
+    paying: Boolean,
+    onSelect: (String) -> Unit,
+    onRetry: () -> Unit,
+    onCancel: () -> Unit,
+    onPay: (CoinPackage) -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val platformContext = LocalPlatformContext.current
+    val selectedPkg = remember(packages, selectedId) { packages.firstOrNull { it.id == selectedId } ?: packages.firstOrNull() }
+
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ShapedIconBadge(
+                shape = MaterialShapes.Cookie9Sided.toShape(),
+                style = BadgeStyle.PRIMARY,
+                size = 44.dp,
+            ) {
+                Icon(
+                    imageVector = SolarIcons.LineDuotone.Star.imageVector,
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = AppStrings.get(R.string.str_shop_buy_coin),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = AppStrings.get(R.string.str_shop_buy_coin_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                )
+            }
+        }
+
+        when {
+            loading && packages.isEmpty() -> {
+                Box(
+                    modifier = Modifier.fillMaxWidth().height(160.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AppLoadingIndicator(modifier = Modifier.size(32.dp))
+                }
+            }
+            error != null && packages.isEmpty() -> {
+                ErrorState(
+                    message = error,
+                    onRetry = onRetry,
+                )
+            }
+            packages.isEmpty() -> {
+                AnimatedEmptyState(
+                    icon = SolarIcons.LineDuotone.Star.imageVector,
+                    title = AppStrings.get(R.string.str_shop_coin_empty),
+                )
+            }
+            else -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    itemsIndexed(packages, key = { _, item -> item.id }) { index, pkg ->
+                        val isSelected = pkg.id == selectedPkg?.id
+                        val shape = groupedItemShape(index = index, count = packages.size)
+                        Surface(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(shape)
+                                    .clickable(enabled = !paying, onClick = hapticClick { onSelect(pkg.id) }),
+                            shape = shape,
+                            color =
+                                if (isSelected) {
+                                    cs.primaryContainer.copy(alpha = 0.65f)
+                                } else {
+                                    cs.surfaceContainerHighest.copy(alpha = 0.5f)
+                                },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Box(
+                                    modifier =
+                                        Modifier
+                                            .size(48.dp)
+                                            .clip(RoundedCornerShape(14.dp))
+                                            .background(cs.surfaceContainerHighest.copy(alpha = 0.65f)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    if (pkg.image.isNotBlank()) {
+                                        AsyncImage(
+                                            model = ImageRequest.Builder(platformContext).data(pkg.image).build(),
+                                            contentDescription = pkg.name,
+                                            contentScale = ContentScale.Crop,
+                                            modifier = Modifier.fillMaxSize(),
+                                        )
+                                    } else {
+                                        Icon(
+                                            imageVector = SolarIcons.LineDuotone.Star.imageVector,
+                                            contentDescription = null,
+                                            tint = cs.primary,
+                                            modifier = Modifier.size(22.dp),
+                                        )
+                                    }
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = pkg.name,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        color = if (isSelected) cs.onPrimaryContainer else cs.onSurface,
+                                    )
+                                    if (pkg.description.isNotBlank()) {
+                                        Text(
+                                            text = pkg.description,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color =
+                                                if (isSelected) {
+                                                    cs.onPrimaryContainer.copy(alpha = 0.8f)
+                                                } else {
+                                                    cs.onSurfaceVariant
+                                                },
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                                Column(horizontalAlignment = Alignment.End) {
+                                    if (pkg.strikePrice.isNotBlank()) {
+                                        Text(
+                                            text = pkg.strikePrice,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            textDecoration = TextDecoration.LineThrough,
+                                            color = cs.onSurfaceVariant,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                    if (pkg.price.isNotBlank()) {
+                                        Text(
+                                            text = pkg.price,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = if (isSelected) cs.onPrimaryContainer else cs.primary,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                        contentDescription = null,
+                                        tint = cs.primary,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            FilledTonalButton(
+                onClick = hapticClick(onCancel),
+                enabled = !paying,
+                shape = CircleShape,
+                modifier = Modifier.weight(1f).height(48.dp),
+            ) {
+                Text(AppStrings.get(R.string.str_cancel), fontWeight = FontWeight.SemiBold)
+            }
+            Button(
+                onClick = hapticClick { selectedPkg?.let(onPay) },
+                enabled = !paying && selectedPkg != null,
+                shape = CircleShape,
+                colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = cs.primary,
+                        contentColor = cs.onPrimary,
+                    ),
+                modifier = Modifier.weight(1.3f).height(48.dp),
+            ) {
+                if (paying) {
+                    AppLoadingIndicator(modifier = Modifier.size(20.dp))
+                } else {
+                    Text(AppStrings.get(R.string.str_shop_continue_pay), fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun PokemonShopPlaceholder() {
     val placeholder = defaultPlaceholder()
     LazyVerticalGrid(
@@ -917,7 +1488,7 @@ private fun PokemonShopPlaceholder() {
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .height(132.dp)
+                    .height(182.dp)
                     .padding(bottom = 8.dp)
                     .clip(RoundedCornerShape(24.dp))
                     .background(placeholder),

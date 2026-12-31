@@ -3,6 +3,7 @@ package com.uwu.animex.data.user
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.uwu.animex.ui.common.PokemonAvatar
+import java.util.Locale
 
 data class PokemonShopItem(
     val id: String,
@@ -41,9 +42,23 @@ data class PokemonShopData(
     val items: List<PokemonShopItem> = emptyList(),
 )
 
+data class CoinPackage(
+    val id: String,
+    val playstoreId: String = "",
+    val name: String,
+    val description: String = "",
+    val price: String = "",
+    val strikePrice: String = "",
+    val coins: String = "0",
+    val image: String = "",
+)
+
 internal object UserApiShop {
     private const val PATH_SHOP_POKEMON = "3/2/user/shop/pokemon"
     private const val PATH_SHOP_BUY = "3/2/user/shop/buy"
+    private const val PATH_EXCHANGE_GEM = "3/2/user/profile/money"
+    private const val PATH_COIN_LIST = "data/coin/list"
+    private const val PATH_TRANSACTION_CREATE = "transaction_external/create"
 
     private fun JsonObject.str(name: String): String? = with(UserApiCore) { str(name) }
 
@@ -119,5 +134,67 @@ internal object UserApiShop {
         UserDiskCache.clearBattleCaches()
         AnimeinProfileCache.clear()
         return UserApiCore.messageOf(root)
+    }
+
+    suspend fun exchangeCoinToGem(): String? {
+        val root =
+            UserApiCore.request(
+                method = "POST",
+                path = PATH_EXCHANGE_GEM,
+                form = emptyMap(),
+                authed = true,
+            )
+        UserDiskCache.clearBattleCaches()
+        AnimeinProfileCache.clear()
+        return UserApiCore.messageOf(root)
+    }
+
+    suspend fun coinPackages(countryCode: String = Locale.getDefault().country.ifBlank { "ID" }): List<CoinPackage> {
+        val root =
+            UserApiCore.request(
+                method = "GET",
+                path = PATH_COIN_LIST,
+                query = mapOf("country_code" to countryCode),
+                authed = true,
+            )
+        val data = UserApiCore.dataOf(root) ?: root
+        val arr: JsonArray? = data.get("coin")?.takeIf { it.isJsonArray }?.asJsonArray
+        return buildList {
+            if (arr != null) {
+                for (el in arr) {
+                    val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                    val id = obj.str("id").orEmpty().trim()
+                    val name = obj.str("name").orEmpty().trim()
+                    if (id.isBlank() && name.isBlank()) continue
+                    add(
+                        CoinPackage(
+                            id = id,
+                            playstoreId = obj.str("id_playstore").orEmpty().trim(),
+                            name = name.ifBlank { "Coin #$id" },
+                            description = obj.str("description").orEmpty().trim(),
+                            price =
+                                obj.str("price_country")?.trim()?.takeIf { it.isNotEmpty() }
+                                    ?: obj.str("price").orEmpty().trim(),
+                            strikePrice = obj.str("price_coret").orEmpty().trim().takeIf { it != "0" && it != "-" }.orEmpty(),
+                            coins = obj.str("coins").orEmpty().trim().ifBlank { "0" },
+                            image = obj.str("image").orEmpty().trim().takeIf { !it.equals("null", ignoreCase = true) }.orEmpty(),
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    suspend fun createCoinPaymentLink(coinId: String): String {
+        val root =
+            UserApiCore.request(
+                method = "GET",
+                path = PATH_TRANSACTION_CREATE,
+                query = mapOf("type" to "coin", "coin" to coinId),
+                authed = true,
+            )
+        val data = UserApiCore.dataOf(root) ?: root
+        val tx = data.get("transaction")?.takeIf { it.isJsonObject }?.asJsonObject ?: data
+        return tx.str("payment_link").orEmpty().trim()
     }
 }

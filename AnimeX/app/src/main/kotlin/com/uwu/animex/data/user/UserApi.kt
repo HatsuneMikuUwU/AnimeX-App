@@ -937,6 +937,12 @@ object UserApi {
 
     suspend fun buyPokemon(pokemonId: String): String? = UserApiShop.buyPokemon(pokemonId)
 
+    suspend fun exchangeCoinToGem(): String? = UserApiShop.exchangeCoinToGem()
+
+    suspend fun coinPackages(): List<CoinPackage> = UserApiShop.coinPackages()
+
+    suspend fun createCoinPaymentLink(coinId: String): String = UserApiShop.createCoinPaymentLink(coinId)
+
     suspend fun battleInfo(forceRefresh: Boolean = false): BattleInfo = UserApiBattle.battleInfo(forceRefresh)
 
     suspend fun battlePokemonList(forceRefresh: Boolean = false): List<BattlePokemon> =

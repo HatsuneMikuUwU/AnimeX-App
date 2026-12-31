@@ -1715,4 +1715,16 @@
     <string name="str_shop_insufficient_coin">Not enough Coins to buy this Pokemon</string>
     <string name="str_shop_insufficient_gem">Not enough Gems to buy this Pokemon</string>
     <string name="str_shop_insufficient_both">Not enough Coins and Gems to buy this Pokemon</string>
+    <string name="str_shop_buy_coin">Buy Coins</string>
+    <string name="str_shop_buy_coin_subtitle">Choose a coin package to top up</string>
+    <string name="str_shop_coin_load_failed">Failed to load coin packages</string>
+    <string name="str_shop_coin_empty">No coin packages available right now</string>
+    <string name="str_shop_continue_pay">Continue to Pay</string>
+    <string name="str_shop_coin_pay_failed">Unable to open payment link</string>
+    <string name="str_shop_exchange_gem">Exchange Gem</string>
+    <string name="str_shop_exchange_desc">Exchange 500 Coins for 1 Gem.</string>
+    <string name="str_shop_exchange_insufficient">You need at least 500 Coins to exchange for 1 Gem</string>
+    <string name="str_shop_exchange_now">Exchange Now</string>
+    <string name="str_shop_exchange_success">Successfully exchanged 500 Coins for 1 Gem</string>
+    <string name="str_shop_exchange_failed">Failed to exchange Coins for Gem</string>
 </resources>
