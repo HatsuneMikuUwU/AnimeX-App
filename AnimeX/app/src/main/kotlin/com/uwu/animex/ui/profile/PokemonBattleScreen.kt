@@ -1199,13 +1199,12 @@ private fun BattleRankRow(
                 AsyncImage(
                     model = ImageRequest.Builder(ctx).data(url).build(),
                     contentDescription = null,
-                    contentScale = ContentScale.Fit,
+                    contentScale = ContentScale.Crop,
                     modifier =
                         Modifier
                             .size(28.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(cs.surfaceContainerHigh)
-                            .padding(2.dp),
+                            .clip(CircleShape)
+                            .background(cs.surfaceContainerHigh),
                 )
             }
         }
@@ -1271,13 +1270,12 @@ private fun BattleHistoryRow(
                 AsyncImage(
                     model = ImageRequest.Builder(ctx).data(url).build(),
                     contentDescription = null,
-                    contentScale = ContentScale.Fit,
+                    contentScale = ContentScale.Crop,
                     modifier =
                         Modifier
                             .size(26.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(cs.surfaceContainerHigh)
-                            .padding(2.dp),
+                            .clip(CircleShape)
+                            .background(cs.surfaceContainerHigh),
                 )
             }
         }
