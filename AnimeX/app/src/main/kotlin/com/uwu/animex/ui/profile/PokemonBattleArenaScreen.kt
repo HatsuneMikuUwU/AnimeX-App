@@ -5,6 +5,7 @@ package com.uwu.animex.ui.profile
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,8 +48,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -85,6 +90,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Gamepad
 import io.github.wolfeleo2.solaricons.lineduotone.Restart
 import io.github.wolfeleo2.solaricons.lineduotone.SmileCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Star
+import java.util.Calendar
 import kotlinx.coroutines.delay
 
 private val BATTLE_QUICK_EMOJIS = listOf("GG", "!", "?", "OK")
@@ -550,11 +556,20 @@ private fun BattleMiniPokemonCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                ArenaSprite(
-                    url = pokemon.spriteUrl,
-                    contentDescription = pokemon.displayName,
-                    modifier = Modifier.size(26.dp),
-                )
+                Box(
+                    modifier =
+                        Modifier
+                            .size(32.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(cs.surfaceContainerLow.copy(alpha = 0.85f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    ArenaSprite(
+                        url = pokemon.spriteUrl,
+                        contentDescription = pokemon.displayName,
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = pokemon.displayName,
@@ -597,153 +612,375 @@ private fun BattleTenTileFieldBand(
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
-    val fieldGrad =
-        Brush.verticalGradient(
-            colors =
-                listOf(
-                    cs.surfaceContainerLow,
-                    cs.primaryContainer.copy(alpha = 0.24f),
-                    cs.surfaceContainer,
-                ),
-        )
+    val isDaytime =
+        remember {
+            val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+            hour in 6..17
+        }
 
     Surface(
         shape = RoundedCornerShape(26.dp),
         color = cs.surfaceContainer,
         modifier = modifier,
     ) {
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(fieldGrad)
-                    .padding(12.dp),
-        ) {
-            // Active trainer skill banner
-            AnimatedVisibility(
-                visible = !activeSkillBanner.isNullOrBlank(),
-                enter = fadeIn(),
-                exit = fadeOut(),
-                modifier = Modifier.align(Alignment.TopCenter),
+        Box(modifier = Modifier.fillMaxSize()) {
+            // Layered Day / Night Pokemon Battleground Backdrop (mirrors ANIMEIN day/night arena stage)
+            BattleArenaStageBackdrop(
+                isDaytime = isDaytime,
+                modifier = Modifier.fillMaxSize(),
+            )
+
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 10.dp, vertical = 10.dp),
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = cs.tertiaryContainer,
-                    contentColor = cs.onTertiaryContainer,
+                // Active trainer skill banner
+                AnimatedVisibility(
+                    visible = !activeSkillBanner.isNullOrBlank(),
+                    enter = fadeIn(),
+                    exit = fadeOut(),
+                    modifier = Modifier.align(Alignment.TopCenter),
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    Surface(
+                        shape = CircleShape,
+                        color = cs.tertiaryContainer,
+                        contentColor = cs.onTertiaryContainer,
                     ) {
-                        Icon(
-                            imageVector = SolarIcons.LineDuotone.Bolt.imageVector,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Icon(
+                                imageVector = SolarIcons.LineDuotone.Bolt.imageVector,
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp),
+                            )
+                            Text(
+                                text = activeSkillBanner.orEmpty(),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
+
+                // Floating combat damage / CRIT / GRAZE / MISS indicator
+                if (popup != null) {
+                    Surface(
+                        shape = CircleShape,
+                        color =
+                            when {
+                                popup.isCrit -> cs.error
+                                popup.isMiss -> cs.surfaceContainerHighest
+                                popup.isGraze -> cs.tertiaryContainer
+                                else -> cs.primaryContainer
+                            },
+                        contentColor =
+                            when {
+                                popup.isCrit -> cs.onError
+                                popup.isMiss -> cs.onSurfaceVariant
+                                popup.isGraze -> cs.onTertiaryContainer
+                                else -> cs.onPrimaryContainer
+                            },
+                        modifier = Modifier.align(Alignment.TopEnd),
+                    ) {
                         Text(
-                            text = activeSkillBanner.orEmpty(),
+                            text = popup.text,
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.ExtraBold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         )
                     }
                 }
-            }
 
-            // Floating combat damage / CRIT / GRAZE / MISS indicator
-            if (popup != null) {
-                Surface(
-                    shape = CircleShape,
-                    color =
-                        when {
-                            popup.isCrit -> cs.error
-                            popup.isMiss -> cs.surfaceContainerHighest
-                            popup.isGraze -> cs.tertiaryContainer
-                            else -> cs.primaryContainer
-                        },
-                    contentColor =
-                        when {
-                            popup.isCrit -> cs.onError
-                            popup.isMiss -> cs.onSurfaceVariant
-                            popup.isGraze -> cs.onTertiaryContainer
-                            else -> cs.onPrimaryContainer
-                        },
-                    modifier = Modifier.align(Alignment.TopEnd),
+                // 10-Tile Horizontal Battle Track (0..9) grounded on the arena lane
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.Bottom,
                 ) {
-                    Text(
-                        text = popup.text,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    )
-                }
-            }
+                    for (tile in 0 until 10) {
+                        val myOnTile = myPokemons.filter { it.isPlay && !it.isLose && it.position == tile }
+                        val enemyOnTile = enemyPokemons.filter { it.isPlay && !it.isLose && it.position == tile }
+                        val myActive = myOnTile.firstOrNull()
+                        val enemyActive = enemyOnTile.firstOrNull()
 
-            // 10-Tile Horizontal Track (0..9)
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.Center),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                for (tile in 0 until 10) {
-                    val myOnTile = myPokemons.filter { it.isPlay && !it.isLose && it.position == tile }
-                    val enemyOnTile = enemyPokemons.filter { it.isPlay && !it.isLose && it.position == tile }
-                    val occupied = myOnTile.isNotEmpty() || enemyOnTile.isNotEmpty()
-
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Bottom,
-                    ) {
-                        Box(
-                            modifier = Modifier.height(74.dp),
-                            contentAlignment = Alignment.BottomCenter,
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Bottom,
                         ) {
-                            myOnTile.firstOrNull()?.let { pk ->
-                                ArenaSprite(
-                                    url = if (pk.id == attackingPokemonId) pk.attackSpriteUrl else pk.fieldSpriteUrl,
-                                    contentDescription = pk.displayName,
-                                    modifier = Modifier.size(44.dp),
-                                )
+                            Box(
+                                modifier = Modifier.height(82.dp),
+                                contentAlignment = Alignment.BottomCenter,
+                            ) {
+                                // Ground shadow when occupied
+                                if (myActive != null || enemyActive != null) {
+                                    Box(
+                                        modifier =
+                                            Modifier
+                                                .width(28.dp)
+                                                .height(7.dp)
+                                                .clip(CircleShape)
+                                                .background(Color.Black.copy(alpha = 0.28f)),
+                                    )
+                                }
+
+                                myActive?.let { pk ->
+                                    val isAtk = pk.id == attackingPokemonId
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
+                                        LinearProgressIndicator(
+                                            progress = { pk.hpFraction },
+                                            color = Color(0xFF4ADE80),
+                                            trackColor = Color.Black.copy(alpha = 0.45f),
+                                            modifier = Modifier.width(28.dp).height(3.dp).clip(CircleShape),
+                                        )
+                                        ArenaSprite(
+                                            url = if (isAtk) pk.attackSpriteUrl else pk.fieldSpriteUrl,
+                                            contentDescription = pk.displayName,
+                                            modifier =
+                                                Modifier
+                                                    .size(56.dp)
+                                                    .graphicsLayer {
+                                                        val s = if (isAtk) 1.15f else 1f
+                                                        scaleX = s
+                                                        scaleY = s
+                                                    },
+                                        )
+                                    }
+                                }
+
+                                enemyActive?.let { pk ->
+                                    val isAtk = pk.id == attackingPokemonId
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
+                                        LinearProgressIndicator(
+                                            progress = { pk.hpFraction },
+                                            color = Color(0xFFF87171),
+                                            trackColor = Color.Black.copy(alpha = 0.45f),
+                                            modifier = Modifier.width(28.dp).height(3.dp).clip(CircleShape),
+                                        )
+                                        ArenaSprite(
+                                            url = if (isAtk) pk.attackSpriteUrl else pk.fieldSpriteUrl,
+                                            contentDescription = pk.displayName,
+                                            modifier =
+                                                Modifier
+                                                    .size(56.dp)
+                                                    .graphicsLayer {
+                                                        val s = if (isAtk) 1.15f else 1f
+                                                        scaleX = -s
+                                                        scaleY = s
+                                                    },
+                                        )
+                                    }
+                                }
                             }
-                            enemyOnTile.firstOrNull()?.let { pk ->
-                                ArenaSprite(
-                                    url = if (pk.id == attackingPokemonId) pk.attackSpriteUrl else pk.fieldSpriteUrl,
-                                    contentDescription = pk.displayName,
-                                    modifier =
-                                        Modifier
-                                            .size(44.dp)
-                                            .graphicsLayer { scaleX = -1f },
-                                )
-                            }
+
+                            Spacer(Modifier.height(4.dp))
+
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .height(9.dp)
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .background(
+                                            when {
+                                                myActive != null && enemyActive != null -> cs.tertiary
+                                                myActive != null -> cs.primary
+                                                enemyActive != null -> cs.error
+                                                isDaytime -> Color.White.copy(alpha = if (tile % 2 == 0) 0.42f else 0.24f)
+                                                else -> Color.White.copy(alpha = if (tile % 2 == 0) 0.24f else 0.12f)
+                                            },
+                                        ),
+                            )
+
+                            Text(
+                                text = "${tile + 1}",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = if (myActive != null || enemyActive != null) FontWeight.Bold else FontWeight.Normal,
+                                color = Color.White.copy(alpha = if (myActive != null || enemyActive != null) 0.95f else 0.72f),
+                            )
                         }
-                        Spacer(Modifier.height(4.dp))
-                        Box(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .height(10.dp)
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(
-                                        when {
-                                            myOnTile.isNotEmpty() -> cs.primary
-                                            enemyOnTile.isNotEmpty() -> cs.error
-                                            else -> cs.outlineVariant.copy(alpha = if (tile % 2 == 0) 0.45f else 0.25f)
-                                        },
-                                    ),
-                        )
-                        Text(
-                            text = "${tile + 1}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = cs.onSurfaceVariant.copy(alpha = 0.65f),
-                        )
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun BattleArenaStageBackdrop(
+    isDaytime: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val horizonY = h * 0.56f
+        val laneTopY = h * 0.72f
+
+        // 1. Sky gradient
+        val skyColors =
+            if (isDaytime) {
+                listOf(Color(0xFF4CA8F5), Color(0xFF8CD0FF), Color(0xFFD6F2FF))
+            } else {
+                listOf(Color(0xFF0C152B), Color(0xFF192B52), Color(0xFF284274))
+            }
+        drawRect(
+            brush = Brush.verticalGradient(colors = skyColors, startY = 0f, endY = horizonY),
+            size = Size(w, horizonY + 8f),
+        )
+
+        // 2. Celestial & atmospheric accents (Sun + clouds for Day; Moon + stars for Night)
+        if (isDaytime) {
+            drawCircle(
+                brush =
+                    Brush.radialGradient(
+                        colors = listOf(Color(0xFFFFF5B8).copy(alpha = 0.85f), Color.Transparent),
+                        center = Offset(w * 0.82f, h * 0.18f),
+                        radius = w * 0.16f,
+                    ),
+                radius = w * 0.16f,
+                center = Offset(w * 0.82f, h * 0.18f),
+            )
+            drawCircle(
+                color = Color(0xFFFFFBE0),
+                radius = w * 0.042f,
+                center = Offset(w * 0.82f, h * 0.18f),
+            )
+            // Soft stylized clouds
+            val cloudColor = Color.White.copy(alpha = 0.62f)
+            drawRoundRect(
+                color = cloudColor,
+                topLeft = Offset(w * 0.10f, h * 0.14f),
+                size = Size(w * 0.22f, h * 0.075f),
+                cornerRadius = CornerRadius(h * 0.04f, h * 0.04f),
+            )
+            drawRoundRect(
+                color = cloudColor.copy(alpha = 0.48f),
+                topLeft = Offset(w * 0.46f, h * 0.20f),
+                size = Size(w * 0.18f, h * 0.06f),
+                cornerRadius = CornerRadius(h * 0.03f, h * 0.03f),
+            )
+        } else {
+            // Crescent moon glow
+            val moonCenter = Offset(w * 0.82f, h * 0.19f)
+            drawCircle(
+                brush =
+                    Brush.radialGradient(
+                        colors = listOf(Color(0xFFBFD9FF).copy(alpha = 0.45f), Color.Transparent),
+                        center = moonCenter,
+                        radius = w * 0.14f,
+                    ),
+                radius = w * 0.14f,
+                center = moonCenter,
+            )
+            drawCircle(
+                color = Color(0xFFE6F0FF),
+                radius = w * 0.036f,
+                center = moonCenter,
+            )
+            drawCircle(
+                color = Color(0xFF152547),
+                radius = w * 0.031f,
+                center = Offset(moonCenter.x + w * 0.015f, moonCenter.y - h * 0.012f),
+            )
+            // Twinkling starfield
+            val stars =
+                listOf(
+                    Triple(0.10f, 0.14f, 2.6f),
+                    Triple(0.22f, 0.24f, 2.0f),
+                    Triple(0.35f, 0.11f, 3.0f),
+                    Triple(0.49f, 0.22f, 2.2f),
+                    Triple(0.61f, 0.13f, 2.8f),
+                    Triple(0.70f, 0.27f, 1.8f),
+                    Triple(0.92f, 0.12f, 2.4f),
+                    Triple(0.16f, 0.34f, 1.8f),
+                )
+            stars.forEach { (sx, sy, r) ->
+                drawCircle(
+                    color = Color.White.copy(alpha = 0.78f),
+                    radius = r,
+                    center = Offset(w * sx, h * sy),
+                )
+            }
+        }
+
+        // 3. Distant rolling hills (back layer)
+        val backHillPath =
+            Path().apply {
+                moveTo(0f, horizonY)
+                quadraticTo(w * 0.22f, horizonY - h * 0.18f, w * 0.48f, horizonY - h * 0.05f)
+                quadraticTo(w * 0.76f, horizonY - h * 0.20f, w, horizonY - h * 0.04f)
+                lineTo(w, horizonY + 12f)
+                lineTo(0f, horizonY + 12f)
+                close()
+            }
+        drawPath(
+            path = backHillPath,
+            color = if (isDaytime) Color(0xFF4AA868) else Color(0xFF1A344D),
+        )
+
+        // 4. Midground hills (front layer)
+        val frontHillPath =
+            Path().apply {
+                moveTo(0f, horizonY + h * 0.02f)
+                quadraticTo(w * 0.30f, horizonY - h * 0.09f, w * 0.62f, horizonY + h * 0.01f)
+                quadraticTo(w * 0.85f, horizonY - h * 0.10f, w, horizonY + h * 0.02f)
+                lineTo(w, laneTopY)
+                lineTo(0f, laneTopY)
+                close()
+            }
+        drawPath(
+            path = frontHillPath,
+            color = if (isDaytime) Color(0xFF3C9456) else Color(0xFF142A3D),
+        )
+
+        // 5. Lush grass meadow
+        val grassColors =
+            if (isDaytime) {
+                listOf(Color(0xFF56BD63), Color(0xFF3B954B))
+            } else {
+                listOf(Color(0xFF1E4C46), Color(0xFF133333))
+            }
+        drawRect(
+            brush = Brush.verticalGradient(colors = grassColors, startY = horizonY, endY = h),
+            topLeft = Offset(0f, horizonY),
+            size = Size(w, h - horizonY),
+        )
+
+        // 6. Grounded battle arena lane across the lower third
+        val laneColors =
+            if (isDaytime) {
+                listOf(Color(0xFF70563F).copy(alpha = 0.88f), Color(0xFF4E3B2C).copy(alpha = 0.95f))
+            } else {
+                listOf(Color(0xFF1E2D3D).copy(alpha = 0.90f), Color(0xFF121C29).copy(alpha = 0.96f))
+            }
+        drawRect(
+            brush = Brush.verticalGradient(colors = laneColors, startY = laneTopY, endY = h),
+            topLeft = Offset(0f, laneTopY),
+            size = Size(w, h - laneTopY),
+        )
+
+        // Subtle horizon highlight line on the arena lane edge
+        drawRect(
+            color = Color.White.copy(alpha = if (isDaytime) 0.18f else 0.10f),
+            topLeft = Offset(0f, laneTopY),
+            size = Size(w, 2.5f),
+        )
     }
 }
 
@@ -876,11 +1113,26 @@ private fun BattlePlayerBand(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            ArenaSprite(
-                                url = pk.spriteUrl,
-                                contentDescription = pk.displayName,
-                                modifier = Modifier.size(38.dp),
-                            )
+                            Box(
+                                modifier =
+                                    Modifier
+                                        .size(46.dp)
+                                        .clip(RoundedCornerShape(14.dp))
+                                        .background(
+                                            if (pk.isPlay) {
+                                                cs.surfaceContainerLowest.copy(alpha = 0.55f)
+                                            } else {
+                                                cs.surfaceContainerLow.copy(alpha = 0.85f)
+                                            },
+                                        ),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                ArenaSprite(
+                                    url = pk.spriteUrl,
+                                    contentDescription = pk.displayName,
+                                    modifier = Modifier.size(40.dp),
+                                )
+                            }
                             Text(
                                 text = pk.displayName,
                                 style = MaterialTheme.typography.labelMedium,

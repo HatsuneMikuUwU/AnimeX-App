@@ -143,6 +143,7 @@ class BattleRealtimeClient(
     @Volatile private var webSocket: WebSocket? = null
     @Volatile private var closedByUser = false
     @Volatile private var pingSentAtMs: Long = 0L
+    @Volatile private var assetsRequested = false
     private var metaByPokemonId: Map<String, RealtimePokemonMeta> = emptyMap()
     private var popupSeq: Long = 0L
     private var attackSeqCounter: Long = 0L
@@ -371,7 +372,13 @@ class BattleRealtimeClient(
             "loading_assets" -> {
                 val playersArr = dataObj.optJSONArray("players") ?: obj.optJSONArray("players")
                 if (playersArr != null) {
-                    applyLoadingAssets(playersArr)
+                    applyLoadingAssetsArray(playersArr)
+                } else {
+                    val playersMap =
+                        dataObj.optJSONObject("players")
+                            ?: obj.optJSONObject("players")
+                            ?: dataObj
+                    applyLoadingAssetsMap(playersMap)
                 }
                 sendEvent(
                     "do_loading",
@@ -392,6 +399,15 @@ class BattleRealtimeClient(
             }
 
             "battle_tick" -> {
+                if (metaByPokemonId.isEmpty() && !assetsRequested) {
+                    assetsRequested = true
+                    sendEvent(
+                        "get_loading_assets",
+                        JSONObject().apply {
+                            put("roomId", roomId)
+                        },
+                    )
+                }
                 val playersArr = dataObj.optJSONArray("players") ?: obj.optJSONArray("players")
                 val timer =
                     when {
@@ -517,6 +533,7 @@ class BattleRealtimeClient(
     }
 
     private fun startLoadingPhase() {
+        assetsRequested = true
         _state.update { it.copy(phase = BattlePhase.LOADING) }
         sendEvent(
             "get_loading_assets",
@@ -524,16 +541,129 @@ class BattleRealtimeClient(
                 put("roomId", roomId)
             },
         )
-        sendEvent(
-            "do_loading",
-            JSONObject().apply {
-                put("roomId", roomId)
-                put("loadingProgress", 100)
-            },
-        )
     }
 
-    private fun applyLoadingAssets(playersArr: JSONArray) {
+    private fun resolveAnimUrl(
+        folder: String,
+        raw: String?,
+    ): String? {
+        val clean = raw?.trim()?.takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) } ?: return null
+        if (clean.startsWith("http://") || clean.startsWith("https://")) return clean
+        val normalized = clean.trimStart('/')
+        return if (normalized.startsWith("battle/")) {
+            UserApiBattle.battleAssetUrl(normalized)
+        } else {
+            UserApiBattle.battleAssetUrl("battle/$folder/$normalized")
+        }
+    }
+
+    private fun parsePlayerAssetObject(
+        uid: String,
+        pObj: JSONObject,
+        existingMe: RealtimePlayerState,
+        existingEnemy: RealtimePlayerState,
+        newMeta: MutableMap<String, RealtimePokemonMeta>,
+    ): Pair<Boolean, RealtimePlayerState> {
+        val resolvedUid = uid.ifBlank { pObj.optString("userId", "") }
+        val isBot = pObj.optBoolean("is_bot", false) || pObj.optInt("is_bot", 0) == 1
+        val isMe =
+            if (myUserId.isNotBlank()) {
+                resolvedUid == myUserId
+            } else {
+                !isBot && existingMe.userId.isBlank()
+            }
+        val existing = if (isMe) existingMe else existingEnemy
+        val rawName = pObj.optString("name", "").trim()
+        val displayName =
+            when {
+                rawName.isBlank() -> existing.name.ifBlank { if (isMe) "You" else "Opponent" }
+                isBot && !rawName.startsWith("[BOT]") -> "[BOT] $rawName"
+                else -> rawName
+            }
+        val rank = pObj.optString("rank", "").ifBlank { existing.rank }
+        val isPro = pObj.optString("pro", "") == "1" || pObj.optBoolean("pro", false)
+        val pkArr = pObj.optJSONArray("pokemon") ?: pObj.optJSONArray("pokemons")
+        val existingById = existing.pokemons.associateBy { it.id }
+        val pkStates = mutableListOf<RealtimePokemonState>()
+
+        if (pkArr != null) {
+            for (j in 0 until pkArr.length()) {
+                val pk = pkArr.optJSONObject(j) ?: continue
+                val pkId = pk.optString("id", "$resolvedUid-$j")
+                val anim = pk.optJSONObject("anim")
+                val meta =
+                    RealtimePokemonMeta(
+                        id = pkId,
+                        no = pk.optString("no", ""),
+                        name = pk.optString("name", ""),
+                        lv = pk.optInt("lv", 1),
+                        exp = pk.optInt("exp", 0),
+                        expMax = pk.optInt("exp_max", 100),
+                        avaUrl = resolveAnimUrl("ava", anim?.optString("ava")),
+                        fntUrl = resolveAnimUrl("fnt", anim?.optString("fnt")),
+                        bckUrl = resolveAnimUrl("bck", anim?.optString("bck")),
+                        wlkUrl = resolveAnimUrl("wlk", anim?.optString("wlk")),
+                        atkUrl = resolveAnimUrl("atk", anim?.optString("atk")),
+                    )
+                newMeta[pkId] = meta
+                val unsignedId = pkId.removePrefix("-")
+                if (unsignedId.isNotBlank() && !newMeta.containsKey(unsignedId)) {
+                    newMeta[unsignedId] = meta
+                }
+                val prev = existingById[pkId] ?: existingById["-$unsignedId"] ?: existingById[unsignedId]
+                pkStates +=
+                    prev?.copy(meta = meta)
+                        ?: RealtimePokemonState(
+                            id = pkId,
+                            position = if (isMe) 0 else 9,
+                            meta = meta,
+                        )
+            }
+        }
+
+        val parsed =
+            existing.copy(
+                userId = resolvedUid.ifBlank { existing.userId },
+                name = displayName,
+                rank = rank,
+                isPro = isPro,
+                isBot = isBot,
+                isEnemy = !isMe,
+                pokemons = if (pkStates.isNotEmpty()) pkStates else existing.pokemons,
+            )
+        return isMe to parsed
+    }
+
+    private fun applyLoadingAssetsMap(playersObj: JSONObject) {
+        val newMeta = metaByPokemonId.toMutableMap()
+        var myPlayer = _state.value.me
+        var enemyPlayer = _state.value.enemy
+
+        val keys = playersObj.keys()
+        while (keys.hasNext()) {
+            val uidKey = keys.next()
+            val pObj = playersObj.optJSONObject(uidKey) ?: continue
+            if (!pObj.has("pokemon") && !pObj.has("pokemons") && !pObj.has("name")) continue
+            val (isMe, parsed) =
+                parsePlayerAssetObject(
+                    uid = uidKey,
+                    pObj = pObj,
+                    existingMe = myPlayer,
+                    existingEnemy = enemyPlayer,
+                    newMeta = newMeta,
+                )
+            if (isMe) {
+                myPlayer = parsed
+            } else {
+                enemyPlayer = parsed
+            }
+        }
+
+        metaByPokemonId = newMeta
+        _state.update { it.copy(me = myPlayer, enemy = enemyPlayer) }
+    }
+
+    private fun applyLoadingAssetsArray(playersArr: JSONArray) {
         val newMeta = metaByPokemonId.toMutableMap()
         var myPlayer = _state.value.me
         var enemyPlayer = _state.value.enemy
@@ -541,47 +671,13 @@ class BattleRealtimeClient(
         for (i in 0 until playersArr.length()) {
             val pObj = playersArr.optJSONObject(i) ?: continue
             val uid = pObj.optString("userId", "")
-            val isMe = uid.isNotBlank() && uid == myUserId
-            val name = pObj.optString("name", if (isMe) "You" else "Opponent")
-            val rank = pObj.optString("rank", "")
-            val isPro = pObj.optString("pro", "") == "1" || pObj.optBoolean("pro", false)
-            val isBot = pObj.optBoolean("is_bot", false) || pObj.optInt("is_bot", 0) == 1
-            val pkArr = pObj.optJSONArray("pokemon") ?: pObj.optJSONArray("pokemons")
-            val pkStates = mutableListOf<RealtimePokemonState>()
-
-            if (pkArr != null) {
-                for (j in 0 until pkArr.length()) {
-                    val pk = pkArr.optJSONObject(j) ?: continue
-                    val pkId = pk.optString("id", "$uid-$j")
-                    val anim = pk.optJSONObject("anim")
-                    val meta =
-                        RealtimePokemonMeta(
-                            id = pkId,
-                            no = pk.optString("no", ""),
-                            name = pk.optString("name", ""),
-                            lv = pk.optInt("lv", 1),
-                            exp = pk.optInt("exp", 0),
-                            expMax = pk.optInt("exp_max", 100),
-                            avaUrl = anim?.optString("ava")?.takeIf { it.isNotBlank() }?.let { UserApiBattle.battleAssetUrl("battle/ava/$it") },
-                            fntUrl = anim?.optString("fnt")?.takeIf { it.isNotBlank() }?.let { UserApiBattle.battleAssetUrl("battle/fnt/$it") },
-                            bckUrl = anim?.optString("bck")?.takeIf { it.isNotBlank() }?.let { UserApiBattle.battleAssetUrl("battle/bck/$it") },
-                            wlkUrl = anim?.optString("wlk")?.takeIf { it.isNotBlank() }?.let { UserApiBattle.battleAssetUrl("battle/wlk/$it") },
-                            atkUrl = anim?.optString("atk")?.takeIf { it.isNotBlank() }?.let { UserApiBattle.battleAssetUrl("battle/atk/$it") },
-                        )
-                    newMeta[pkId] = meta
-                    pkStates += RealtimePokemonState(id = pkId, meta = meta)
-                }
-            }
-
-            val parsed =
-                RealtimePlayerState(
-                    userId = uid,
-                    name = if (isBot && !name.startsWith("[BOT]")) "[BOT] $name" else name,
-                    rank = rank,
-                    isPro = isPro,
-                    isBot = isBot,
-                    isEnemy = !isMe,
-                    pokemons = pkStates,
+            val (isMe, parsed) =
+                parsePlayerAssetObject(
+                    uid = uid,
+                    pObj = pObj,
+                    existingMe = myPlayer,
+                    existingEnemy = enemyPlayer,
+                    newMeta = newMeta,
                 )
             if (isMe) {
                 myPlayer = parsed
@@ -610,9 +706,9 @@ class BattleRealtimeClient(
                 } else {
                     uid.isNotBlank() && uid != myUserId
                 }
-            val cp = pObj.optInt("cp", 0)
+            val cp = if (pObj.has("cp")) pObj.optInt("cp", 0) else pObj.optInt("sp", 0)
             val isLose = pObj.optBoolean("isLose", false)
-            val pkArr = pObj.optJSONArray("pokemons")
+            val pkArr = pObj.optJSONArray("pokemons") ?: pObj.optJSONArray("pokemon")
             val existing = if (isEnemyFlag) enemyPlayer else myPlayer
             val pkStates = mutableListOf<RealtimePokemonState>()
 
@@ -620,7 +716,11 @@ class BattleRealtimeClient(
                 for (j in 0 until pkArr.length()) {
                     val pk = pkArr.optJSONObject(j) ?: continue
                     val pkId = pk.optString("id", "$uid-$j")
-                    val meta = metaByPokemonId[pkId] ?: existing.pokemons.firstOrNull { it.id == pkId }?.meta
+                    val unsignedId = pkId.removePrefix("-")
+                    val meta =
+                        metaByPokemonId[pkId]
+                            ?: metaByPokemonId[unsignedId]
+                            ?: existing.pokemons.firstOrNull { it.id == pkId || it.id.removePrefix("-") == unsignedId }?.meta
                     pkStates +=
                         RealtimePokemonState(
                             id = pkId,
