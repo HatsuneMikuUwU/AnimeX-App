@@ -27,8 +27,6 @@ object ManraApi {
         UserSession.userId()?.takeIf { it.isNotBlank() }?.let { "u:$it" }
             ?: if (UserSession.isLoggedIn()) "auth" else "anon"
 
-    fun trimMemory() = ManraCache.trimMemory()
-
     fun clearCache() = ManraCache.clear()
 
     fun peekList(

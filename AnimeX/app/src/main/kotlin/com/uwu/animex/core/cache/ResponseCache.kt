@@ -102,10 +102,6 @@ class ResponseCache(
         ioExecutor.execute { fileFor(key)?.delete() }
     }
 
-    fun evictMemory() {
-        memory.evictAll()
-    }
-
     fun clear() {
         memory.evictAll()
         // Tunggu agar ukuran cache yang dibaca setelah clear() sudah akurat.

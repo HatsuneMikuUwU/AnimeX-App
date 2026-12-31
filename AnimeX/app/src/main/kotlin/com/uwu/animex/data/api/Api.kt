@@ -164,8 +164,6 @@ object Api {
             mapOf("id_movie" to movieId),
         )?.trailer
 
-    fun trimMemory() = ApiTransport.trimMemory()
-
     fun trimCache() = ApiTransport.trimCache()
 
     suspend fun ensureReady() = ApiTransport.ensureReady()

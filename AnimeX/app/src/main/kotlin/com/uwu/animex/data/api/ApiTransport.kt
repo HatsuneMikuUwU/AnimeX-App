@@ -456,10 +456,6 @@ internal object ApiTransport {
     private fun kindOf(path: String): CacheKind =
         kindRules.firstOrNull { path.startsWith(it.first) }?.second ?: CacheKind.LIST
 
-    fun trimMemory() {
-        cache.evictMemory()
-    }
-
     fun trimCache() {
         cache.trim()
         val dir = oldestDir ?: return

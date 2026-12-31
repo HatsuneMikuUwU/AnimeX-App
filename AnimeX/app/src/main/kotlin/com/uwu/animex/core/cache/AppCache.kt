@@ -1,6 +1,5 @@
 package com.uwu.animex.core.cache
 
-import android.content.ComponentCallbacks2
 import android.content.Context
 import coil3.imageLoader
 import com.uwu.animex.core.network.DohDns
@@ -61,23 +60,6 @@ object AppCache {
         AnimeThemesApi.init(app)
         AnimeNewsApi.init(app)
         TmdbLogoApi.init(app)
-    }
-
-    fun trimMemory(
-        context: Context,
-        level: Int,
-    ) {
-        if (level < ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) return
-        val _ = runCatching {
-            context.applicationContext.imageLoader.memoryCache
-                ?.clear()
-        }
-        Api.trimMemory()
-        MalClient.trimMemory()
-        UserDiskCache.trimMemory()
-        ArtworkGalleryCache.trimMemory()
-        AnimeinProfileCache.trimMemory()
-        ManraApi.trimMemory()
     }
 
     data class StorageBreakdown(

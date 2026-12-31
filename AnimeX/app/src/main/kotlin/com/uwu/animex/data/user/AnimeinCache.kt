@@ -76,8 +76,6 @@ private class DiskStore<T : Any>(
         disk.clear()
     }
 
-    fun clearMemory() = mem.clear()
-
     fun trim(maxAgeMs: Long) = disk.trim(maxAgeMs)
 }
 
@@ -121,8 +119,6 @@ private class ListDiskStore<T : Any>(
         mem.clear()
         disk.clear()
     }
-
-    fun clearMemory() = mem.clear()
 
     fun trim(maxAgeMs: Long) = disk.trim(maxAgeMs)
 }
@@ -432,11 +428,6 @@ object UserDiskCache {
         clearNotifications()
     }
 
-    fun trimMemory() {
-        allDiskStores.forEach { it.clearMemory() }
-        allListStores.forEach { it.clearMemory() }
-    }
-
     fun trim() {
         allDiskStores.forEach { it.trim(MAX_DISK_AGE_MS) }
         allListStores.forEach { it.trim(MAX_DISK_AGE_MS) }
@@ -578,11 +569,6 @@ object AnimeinProfileCache {
         if (f.isFile && System.currentTimeMillis() - f.lastModified() > MAX_DISK_AGE_MS) {
             clear()
         }
-    }
-
-    @Synchronized
-    fun trimMemory() {
-        snapshot = AnimeinProfileSnapshot()
     }
 
     @Synchronized
@@ -742,10 +728,6 @@ object ArtworkGalleryCache {
         }
     }
 
-    fun trimMemory() {
-        synchronized(mem) { mem.clear() }
-    }
-
     fun clearCache() {
         synchronized(mem) { mem.clear() }
         val d = dir ?: return
@@ -856,14 +838,6 @@ object ManraCache {
     ) = castGallery.put(key, value)
 
     fun clearCastGallery() = castGallery.clear()
-
-    fun trimMemory() {
-        list.clearMemory()
-        detail.clearMemory()
-        play.clearMemory()
-        castPanel.clearMemory()
-        castGallery.clearMemory()
-    }
 
     fun trim(maxAgeMs: Long = MAX_DISK_AGE_MS) {
         list.trim(maxAgeMs)
