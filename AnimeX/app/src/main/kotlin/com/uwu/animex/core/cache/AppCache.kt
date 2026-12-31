@@ -20,6 +20,7 @@ import com.uwu.animex.data.manra.ManraApi
 import com.uwu.animex.data.update.AppUpdate
 import com.uwu.animex.data.user.AnimeinProfileCache
 import com.uwu.animex.data.user.ArtworkGalleryCache
+import com.uwu.animex.data.user.ManraCache
 import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.sync.anilist.AniListApolloClient
@@ -55,6 +56,7 @@ object AppCache {
         ArtworkGalleryCache.init(app)
         AnimeinProfileCache.init(app)
         UserDiskCache.init(app)
+        ManraCache.init(app)
         Translator.init(app)
         AnimeThemesApi.init(app)
         AnimeNewsApi.init(app)
@@ -125,6 +127,7 @@ object AppCache {
             val _ = runCatching { ArtworkGalleryCache.trim() }
             val _ = runCatching { UserDiskCache.trim() }
             val _ = runCatching { AnimeinProfileCache.trim() }
+            val _ = runCatching { ManraCache.trim() }
             val _ = runCatching { FreshnessStore.trim() }
             val _ = runCatching { MalIdLookup.trim() }
             val _ = runCatching { Translator.trim() }
