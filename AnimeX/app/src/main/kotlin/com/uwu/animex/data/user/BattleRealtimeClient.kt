@@ -139,8 +139,8 @@ data class BattleRealtimeState(
     val activeSkillBanner: String? = null,
     val activeSkillIsEnemy: Boolean = false,
     val skillSeq: Long = 0L,
-    val mySkillUsed: Boolean = false,
-    val enemySkillUsed: Boolean = false,
+    val myUsedSkills: Set<BattleTrainerSkill> = emptySet(),
+    val enemyUsedSkills: Set<BattleTrainerSkill> = emptySet(),
     val enemyEmojiIndex: Int? = null,
     val enemyEmojiSeq: Long = 0L,
     val myEmojiIndex: Int? = null,
@@ -152,6 +152,10 @@ data class BattleRealtimeState(
 ) {
     val isVictory: Boolean
         get() = !isDraw && !winnerId.isNullOrBlank() && winnerId == me.userId
+    val allMySkillsUsed: Boolean
+        get() = myUsedSkills.size >= BattleTrainerSkill.entries.size
+    val allEnemySkillsUsed: Boolean
+        get() = enemyUsedSkills.size >= BattleTrainerSkill.entries.size
 }
 
 /**
@@ -177,6 +181,7 @@ class BattleRealtimeClient(
     private var popupSeq: Long = 0L
     private var attackSeqCounter: Long = 0L
     private var skillSeqCounter: Long = 0L
+    private var lastAttemptedSkill: BattleTrainerSkill? = null
     private var myEmojiSeqCounter: Long = 0L
     private var enemyEmojiSeqCounter: Long = 0L
 
@@ -269,6 +274,7 @@ class BattleRealtimeClient(
     }
 
     fun useSkill(skill: BattleTrainerSkill) {
+        lastAttemptedSkill = skill
         sendEvent(
             "do_battle_skill",
             JSONObject().apply {
@@ -593,7 +599,8 @@ class BattleRealtimeClient(
             "battle_skill" -> {
                 val uid = dataObj.optString("userId", "").ifBlank { obj.optString("userId", "") }
                 val skillCode = dataObj.optString("skill", "").ifBlank { obj.optString("skill", "") }
-                val skillTitle = BattleTrainerSkill.fromCode(skillCode)?.title ?: skillCode
+                val usedSkill = BattleTrainerSkill.fromCode(skillCode)
+                val skillTitle = usedSkill?.title ?: skillCode
                 if (skillTitle.isNotBlank()) {
                     _state.update { cur ->
                         val isEnemySkill =
@@ -610,8 +617,10 @@ class BattleRealtimeClient(
                             activeSkillBanner = skillTitle,
                             activeSkillIsEnemy = isEnemySkill,
                             skillSeq = ++skillSeqCounter,
-                            mySkillUsed = cur.mySkillUsed || !isEnemySkill,
-                            enemySkillUsed = cur.enemySkillUsed || isEnemySkill,
+                            myUsedSkills =
+                                if (!isEnemySkill && usedSkill != null) cur.myUsedSkills + usedSkill else cur.myUsedSkills,
+                            enemyUsedSkills =
+                                if (isEnemySkill && usedSkill != null) cur.enemyUsedSkills + usedSkill else cur.enemyUsedSkills,
                         )
                     }
                 }
@@ -620,7 +629,13 @@ class BattleRealtimeClient(
             "battle_skill_failed" -> {
                 val msg = dataObj.optString("message").ifBlank { "Skill belum bisa digunakan." }
                 val alreadyUsed = msg.contains("1x", ignoreCase = true)
-                _state.update { it.copy(noticeMessage = msg, mySkillUsed = it.mySkillUsed || alreadyUsed) }
+                val failedSkill = if (alreadyUsed) lastAttemptedSkill else null
+                _state.update {
+                    it.copy(
+                        noticeMessage = msg,
+                        myUsedSkills = if (failedSkill != null) it.myUsedSkills + failedSkill else it.myUsedSkills,
+                    )
+                }
             }
 
             "battle_emoji" -> {

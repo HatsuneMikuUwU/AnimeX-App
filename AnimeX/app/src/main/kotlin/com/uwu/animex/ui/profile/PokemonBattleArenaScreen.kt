@@ -600,7 +600,7 @@ private fun BattleLiveArenaContent(
         // Band 2: Enemy 3-Slot Roster (left) + Enemy Trainer Card (right)
         BattleEnemyRosterBand(
             enemy = state.enemy,
-            skillUsed = state.enemySkillUsed,
+            allSkillsUsed = state.allEnemySkillsUsed,
             emojiIndex = visibleEnemyEmoji,
         )
 
@@ -623,7 +623,7 @@ private fun BattleLiveArenaContent(
         // Band 4: Player Trainer Card (left, taps for Skill Sheet) + 3 Interactive Summon Cards (right)
         BattlePlayerRosterBand(
             me = state.me,
-            skillUsed = state.mySkillUsed,
+            allSkillsUsed = state.allMySkillsUsed,
             isSpectator = isSpectator,
             myEmojiIndex = visibleMyEmoji,
             onOpenSkills = { if (!isSpectator) showSkillSheet = true },
@@ -635,7 +635,7 @@ private fun BattleLiveArenaContent(
         BattleTrainerSkillSheet(
             cp = state.me.cp,
             maxCp = state.me.maxCp,
-            skillUsed = state.mySkillUsed,
+            usedSkills = state.myUsedSkills,
             onDismiss = { showSkillSheet = false },
             onSelectSkill = { skill ->
                 showSkillSheet = false
@@ -891,11 +891,11 @@ private fun BattleDuelStageBackdrop(
 @Composable
 private fun BattleEnemyRosterBand(
     enemy: RealtimePlayerState,
-    skillUsed: Boolean,
+    allSkillsUsed: Boolean,
     emojiIndex: Int?,
 ) {
     val cs = MaterialTheme.colorScheme
-    val enemySkillReady = !skillUsed && enemy.maxCp > 0 && enemy.cp >= enemy.maxCp
+    val enemySkillReady = !allSkillsUsed && enemy.maxCp > 0 && enemy.cp >= enemy.maxCp
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = cs.surfaceContainer,
@@ -966,7 +966,7 @@ private fun BattleEnemyRosterBand(
                 Text(
                     text =
                         when {
-                            skillUsed -> AppStrings.get(R.string.str_battle_skill_used)
+                            allSkillsUsed -> AppStrings.get(R.string.str_battle_skill_used)
                             enemySkillReady -> "SKILL READY"
                             else -> "SP ${enemy.cp}/${enemy.maxCp}"
                         },
@@ -1350,14 +1350,14 @@ private fun BattleTopDownCourtBackdrop(
 @Composable
 private fun BattlePlayerRosterBand(
     me: RealtimePlayerState,
-    skillUsed: Boolean,
+    allSkillsUsed: Boolean,
     isSpectator: Boolean,
     myEmojiIndex: Int?,
     onOpenSkills: () -> Unit,
     onSummon: (String) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    val skillReady = !skillUsed && me.maxCp > 0 && me.cp >= me.maxCp
+    val skillReady = !allSkillsUsed && me.maxCp > 0 && me.cp >= me.maxCp
 
     Surface(
         shape = RoundedCornerShape(24.dp),
@@ -1430,7 +1430,7 @@ private fun BattlePlayerRosterBand(
                 Text(
                     text =
                         when {
-                            skillUsed -> AppStrings.get(R.string.str_battle_skill_used)
+                            allSkillsUsed -> AppStrings.get(R.string.str_battle_skill_used)
                             skillReady -> "SKILL READY"
                             else -> "SP ${me.cp}/${me.maxCp}"
                         },
@@ -1706,12 +1706,14 @@ private fun BattleRosterSlotCard(
 private fun BattleTrainerSkillSheet(
     cp: Int,
     maxCp: Int,
-    skillUsed: Boolean,
+    usedSkills: Set<BattleTrainerSkill>,
     onDismiss: () -> Unit,
     onSelectSkill: (BattleTrainerSkill) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    val canUseSkill = !skillUsed && maxCp > 0 && cp >= maxCp
+    val spReady = maxCp > 0 && cp >= maxCp
+    val allUsed = usedSkills.size >= BattleTrainerSkill.entries.size
+    val canUseAnySkill = spReady && !allUsed
     val skills =
         listOf(
             Triple(BattleTrainerSkill.HEAL_ALL, R.string.str_battle_skill_heal_desc, SolarIcons.LineDuotone.CheckCircle.imageVector),
@@ -1748,14 +1750,14 @@ private fun BattleTrainerSkillSheet(
                 )
                 Surface(
                     shape = CircleShape,
-                    color = if (canUseSkill) cs.primaryContainer else cs.surfaceContainerHigh,
-                    contentColor = if (canUseSkill) cs.onPrimaryContainer else cs.onSurfaceVariant,
+                    color = if (canUseAnySkill) cs.primaryContainer else cs.surfaceContainerHigh,
+                    contentColor = if (canUseAnySkill) cs.onPrimaryContainer else cs.onSurfaceVariant,
                 ) {
                     Text(
                         text =
                             when {
-                                skillUsed -> AppStrings.get(R.string.str_battle_skill_used)
-                                canUseSkill -> "SKILL READY"
+                                allUsed -> AppStrings.get(R.string.str_battle_skill_used)
+                                spReady -> "SKILL READY"
                                 else -> "SP $cp/$maxCp"
                             },
                         style = MaterialTheme.typography.labelMedium,
@@ -1767,6 +1769,8 @@ private fun BattleTrainerSkillSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 skills.forEachIndexed { idx, (skill, descRes, icon) ->
+                    val isUsed = skill in usedSkills
+                    val canUseThisSkill = spReady && !isUsed
                     val shape =
                         when {
                             idx == 0 -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
@@ -1775,18 +1779,18 @@ private fun BattleTrainerSkillSheet(
                         }
                     Surface(
                         shape = shape,
-                        color = if (canUseSkill) cs.surfaceContainerHigh else cs.surfaceContainerHigh.copy(alpha = 0.5f),
+                        color = if (canUseThisSkill) cs.surfaceContainerHigh else cs.surfaceContainerHigh.copy(alpha = 0.5f),
                         modifier =
                             Modifier
                                 .fillMaxWidth()
                                 .clip(shape)
-                                .hapticClick(enabled = canUseSkill) { onSelectSkill(skill) },
+                                .hapticClick(enabled = canUseThisSkill) { onSelectSkill(skill) },
                     ) {
                         Row(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .alpha(if (canUseSkill) 1f else 0.42f)
+                                    .alpha(if (canUseThisSkill) 1f else 0.42f)
                                     .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -1809,6 +1813,20 @@ private fun BattleTrainerSkillSheet(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = cs.onSurfaceVariant,
                                 )
+                            }
+                            if (isUsed) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = cs.surfaceContainerHighest,
+                                    contentColor = cs.onSurfaceVariant,
+                                ) {
+                                    Text(
+                                        text = AppStrings.get(R.string.str_battle_skill_used),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    )
+                                }
                             }
                         }
                     }

@@ -1659,7 +1659,7 @@
     <string name="str_battle_active_tag">ACTIVE</string>
     <string name="str_battle_skill_btn">Skill</string>
     <string name="str_battle_skill_sheet_title">Trainer Skills</string>
-    <string name="str_battle_skill_used">Skill Used</string>
+    <string name="str_battle_skill_used">Used</string>
     <string name="str_battle_skill_heal_desc">Restore HP for all active team Pokemon</string>
     <string name="str_battle_skill_mana_desc">Reset MP for all enemy Pokemon</string>
     <string name="str_battle_skill_instinct_desc">Boost critical hit rate for your team</string>
