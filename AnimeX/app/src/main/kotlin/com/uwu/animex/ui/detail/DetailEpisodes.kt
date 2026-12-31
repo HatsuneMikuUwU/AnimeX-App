@@ -915,7 +915,10 @@ private fun EpisodeSearchBody(
             .union(WindowInsets.ime)
             .asPaddingValues()
             .calculateBottomPadding()
-    val topInset = if (isLandscape()) 72.dp else LocalTopInset.current + 16.dp
+    val barBottom = if (isLandscape()) 64.dp else LocalTopInset.current
+    val topInset = barBottom + 16.dp
+    // EpisodeRow already has 4.dp vertical padding, so 12.dp + 4.dp = 16.dp visual gap
+    val listTopInset = barBottom + 12.dp
 
     when {
         searchingRemote && results.isEmpty() -> {
@@ -936,7 +939,7 @@ private fun EpisodeSearchBody(
         else -> {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().appScrollEndHaptic(),
-                contentPadding = PaddingValues(top = topInset, bottom = bottomInset + 16.dp),
+                contentPadding = PaddingValues(top = listTopInset, bottom = bottomInset + 12.dp),
             ) {
                 items(
                     results,

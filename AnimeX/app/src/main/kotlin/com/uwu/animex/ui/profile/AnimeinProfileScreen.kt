@@ -53,6 +53,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +65,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -1274,18 +1276,63 @@ fun ProfileLoveScreen(
     var filterMenuOpen by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
     var refreshing by remember { mutableStateOf(false) }
+    var loadingMore by remember { mutableStateOf(false) }
+    var hasMore by remember { mutableStateOf(false) }
+    var page by remember { mutableIntStateOf(0) }
+    var requestToken by remember { mutableIntStateOf(0) }
     var error by remember { mutableStateOf<String?>(null) }
     var users by remember { mutableStateOf<List<AnimeinLoveUser>>(emptyList()) }
 
     fun load(targetTab: Int, isPullRefresh: Boolean) {
+        val token = ++requestToken
         if (isPullRefresh) refreshing = true else loading = true
+        loadingMore = false
         error = null
         scope.launch {
             runSuspendCatching { UserApi.loveUsers(loping = targetTab == 1, page = 0) }
-                .onSuccess { users = it }
-                .onFailure { error = it.message }
-            loading = false
-            refreshing = false
+                .onSuccess { fetched ->
+                    if (token != requestToken) return@onSuccess
+                    users = fetched
+                    page = 0
+                    hasMore = fetched.isNotEmpty()
+                }
+                .onFailure {
+                    if (token != requestToken) return@onFailure
+                    error = it.message
+                }
+            if (token == requestToken) {
+                loading = false
+                refreshing = false
+            }
+        }
+    }
+
+    fun loadMore(targetTab: Int) {
+        if (loading || refreshing || loadingMore || !hasMore) return
+        val token = requestToken
+        val nextPage = page + 1
+        loadingMore = true
+        scope.launch {
+            runSuspendCatching { UserApi.loveUsers(loping = targetTab == 1, page = nextPage) }
+                .onSuccess { fetched ->
+                    if (token != requestToken) return@onSuccess
+                    val seen = users.mapTo(HashSet()) { it.userId.ifBlank { it.id } }
+                    val fresh = fetched.filter { u -> seen.add(u.userId.ifBlank { u.id }) }
+                    if (fresh.isEmpty()) {
+                        hasMore = false
+                    } else {
+                        users = users + fresh
+                        page = nextPage
+                        hasMore = true
+                    }
+                }
+                .onFailure {
+                    if (token != requestToken) return@onFailure
+                    hasMore = false
+                }
+            if (token == requestToken) {
+                loadingMore = false
+            }
         }
     }
 
@@ -1385,6 +1432,21 @@ fun ProfileLoveScreen(
                     }
                     else -> {
                         val listState = rememberLazyListState()
+                        val shouldLoadMore by remember {
+                            derivedStateOf {
+                                val info = listState.layoutInfo
+                                val total = info.totalItemsCount
+                                if (total == 0) return@derivedStateOf false
+                                val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+                                lastVisible >= total - 4
+                            }
+                        }
+                        LaunchedEffect(shouldLoadMore, hasMore, loadingMore, users.size, tab) {
+                            if (shouldLoadMore && hasMore && !loadingMore) {
+                                loadMore(tab)
+                            }
+                        }
+                        val totalItems = users.size + if (loadingMore) 2 else 0
                         Box(Modifier.fillMaxSize()) {
                             LazyColumn(
                                 state = listState,
@@ -1399,7 +1461,7 @@ fun ProfileLoveScreen(
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 itemsIndexed(users, key = { i, u -> "${u.userId}:$i" }) { index, user ->
-                                val shape = groupedItemShape(index, users.size)
+                                val shape = groupedItemShape(index, totalItems)
                                 Row(
                                     Modifier
                                         .fillMaxWidth()
@@ -1444,6 +1506,13 @@ fun ProfileLoveScreen(
                                             )
                                         }
                                     }
+                                }
+                            }
+                            if (loadingMore) {
+                                items(2, key = { "love-load-more-$it" }) { idx ->
+                                    AnimeinLoveListPlaceholderRow(
+                                        shape = groupedItemShape(users.size + idx, totalItems),
+                                    )
                                 }
                             }
                         }
@@ -1547,32 +1616,36 @@ private fun AnimeinLoveListPlaceholder(count: Int = 6) {
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         items(count) { index ->
-            val shape = groupedItemShape(index, count)
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(shape)
-                    .cardBackground()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Box(Modifier.size(40.dp).clip(CircleShape).defaultPlaceholder())
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        "Placeholder user",
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.fillMaxWidth(0.48f).defaultPlaceholder(),
-                        maxLines = 1,
-                    )
-                    Text(
-                        "Rank #1 • 100 love",
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.fillMaxWidth(0.64f).defaultPlaceholder(),
-                        maxLines = 1,
-                    )
-                }
-            }
+            AnimeinLoveListPlaceholderRow(shape = groupedItemShape(index, count))
+        }
+    }
+}
+
+@Composable
+private fun AnimeinLoveListPlaceholderRow(shape: Shape) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .cardBackground()
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(Modifier.size(40.dp).clip(CircleShape).defaultPlaceholder())
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                "Placeholder user",
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.fillMaxWidth(0.48f).defaultPlaceholder(),
+                maxLines = 1,
+            )
+            Text(
+                "Rank #1 • 100 love",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.fillMaxWidth(0.64f).defaultPlaceholder(),
+                maxLines = 1,
+            )
         }
     }
 }
