@@ -60,7 +60,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import com.uwu.animex.R
-import com.uwu.animex.core.util.runSuspendCatching
+import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.PokemonBagData
 import com.uwu.animex.data.user.PokemonBagItem
@@ -780,7 +780,7 @@ private fun PokemonDetailSheetContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Button(
-                    onClick = hapticClick(onEquip),
+                    onClick = hapticClick { onEquip() },
                     enabled = !active && !busy,
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.fillMaxWidth().height(50.dp),
@@ -800,7 +800,7 @@ private fun PokemonDetailSheetContent(
 
                 if (item.canEvolve) {
                     FilledTonalButton(
-                        onClick = hapticClick(onEvolve),
+                        onClick = hapticClick { onEvolve() },
                         enabled = !busy,
                         shapes = ButtonDefaults.shapes(),
                         modifier = Modifier.fillMaxWidth().height(48.dp),
