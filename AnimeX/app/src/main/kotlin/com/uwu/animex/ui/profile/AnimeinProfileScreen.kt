@@ -41,6 +41,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
@@ -49,6 +50,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -285,6 +287,9 @@ fun AnimeinProfileScreen(
                         picture = u?.image,
                         email = u?.email,
                         joined = u?.dateJoin?.let(::formatAnimeinJoinDate),
+                        badges =
+                            u?.rankBattle?.takeIf { it > 0 }?.let { listOf("Rank #$it") }
+                                ?: emptyList(),
                     ),
                 tab = 0,
                 scrollState = scrollState,
@@ -1190,7 +1195,7 @@ fun ProfileMedalsScreen(
                                     Box(
                                         Modifier
                                             .size(44.dp)
-                                            .clip(CircleShape)
+                                            .clip(MaterialShapes.Cookie9Sided.toShape())
                                             .background(
                                                 if (medal.active) {
                                                     cs.primaryContainer
@@ -1507,7 +1512,7 @@ private fun AnimeinMedalsPlaceholder(count: Int = 6) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Box(Modifier.size(44.dp).clip(CircleShape).defaultPlaceholder())
+                Box(Modifier.size(44.dp).clip(MaterialShapes.Cookie9Sided.toShape()).defaultPlaceholder())
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         "Placeholder medal",

@@ -229,6 +229,7 @@ object UserApi {
             likes = user.str("likes")?.toLongOrNull(),
             contribs = user.str("contribs")?.toLongOrNull(),
             dateJoin = user.str("date_join"),
+            rankBattle = user.str("data_rank_battle")?.toIntOrNull() ?: 0,
             shareFavorites = user.str("flag_movie").equals("Y", ignoreCase = true),
         )
     }

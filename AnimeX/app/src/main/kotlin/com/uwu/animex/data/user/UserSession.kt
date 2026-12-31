@@ -27,6 +27,7 @@ data class UserProfile(
     @SerializedName("likes") val likes: Long? = null,
     @SerializedName("contribs") val contribs: Long? = null,
     @SerializedName("date_join") val dateJoin: String? = null,
+    @SerializedName("data_rank_battle") val rankBattle: Int = 0,
     @SerializedName("flag_movie") val shareFavorites: Boolean = false,
     @SerializedName("default_account") val isDefaultAccount: Boolean = false,
 ) {

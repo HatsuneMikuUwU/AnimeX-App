@@ -200,6 +200,9 @@ fun AnimeinUserProfileScreen(
                         name = resolvedTitle,
                         picture = resolvedAvatar,
                         joined = current?.dateJoin?.let(::formatAnimeinJoinDate),
+                        badges =
+                            current?.rankBattle?.takeIf { it > 0 }?.let { listOf("Rank #$it") }
+                                ?: emptyList(),
                     ),
                 tab = 0,
                 scrollState = scrollState,
