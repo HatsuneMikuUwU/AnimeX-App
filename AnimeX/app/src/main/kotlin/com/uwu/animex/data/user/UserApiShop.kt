@@ -3,6 +3,7 @@ package com.uwu.animex.data.user
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.uwu.animex.ui.common.PokemonAvatar
+import java.text.NumberFormat
 import java.util.Locale
 
 data class PokemonShopItem(
@@ -47,11 +48,58 @@ data class CoinPackage(
     val playstoreId: String = "",
     val name: String,
     val description: String = "",
+    val currency: String = "",
     val price: String = "",
     val strikePrice: String = "",
     val coins: String = "0",
     val image: String = "",
-)
+) {
+    val formattedPrice: String
+        get() = formatCoinAmount(price, currency)
+
+    val formattedStrikePrice: String
+        get() = formatCoinAmount(strikePrice, currency)
+
+    companion object {
+        private fun formatCoinAmount(
+            raw: String,
+            currency: String,
+        ): String {
+            val trimmed = raw.trim()
+            if (trimmed.isEmpty()) return ""
+            // If server already includes a currency prefix/symbol, return as-is.
+            if (trimmed.any { it.isLetter() || it == '$' || it == '€' || it == '£' || it == '¥' }) {
+                return trimmed
+            }
+            val normalized = trimmed.replace(",", "")
+            val amount = normalized.toDoubleOrNull() ?: return trimmed
+            val code = currency.trim().uppercase(Locale.ROOT)
+            return when (code) {
+                "IDR", "RP" -> {
+                    val nf = NumberFormat.getIntegerInstance(Locale.forLanguageTag("id-ID"))
+                    "Rp${nf.format(amount.toLong())}"
+                }
+                "USD" -> String.format(Locale.US, "$%.2f", amount)
+                "MYR" -> String.format(Locale.US, "RM %.2f", amount)
+                "SGD" -> String.format(Locale.US, "S$%.2f", amount)
+                "" -> {
+                    if (amount % 1.0 == 0.0) {
+                        NumberFormat.getIntegerInstance(Locale.forLanguageTag("id-ID")).format(amount.toLong())
+                    } else {
+                        String.format(Locale.US, "%.2f", amount)
+                    }
+                }
+                else -> {
+                    if (amount % 1.0 == 0.0) {
+                        "$code ${NumberFormat.getIntegerInstance(Locale.US).format(amount.toLong())}"
+                    } else {
+                        String.format(Locale.US, "%s %.2f", code, amount)
+                    }
+                }
+            }
+        }
+    }
+}
 
 internal object UserApiShop {
     private const val PATH_SHOP_POKEMON = "3/2/user/shop/pokemon"
@@ -172,6 +220,9 @@ internal object UserApiShop {
                             playstoreId = obj.str("id_playstore").orEmpty().trim(),
                             name = name.ifBlank { "Coin #$id" },
                             description = obj.str("description").orEmpty().trim(),
+                            currency =
+                                obj.str("currency")?.trim()?.takeIf { it.isNotEmpty() }
+                                    ?: if (countryCode.equals("ID", ignoreCase = true)) "IDR" else "",
                             price =
                                 obj.str("price_country")?.trim()?.takeIf { it.isNotEmpty() }
                                     ?: obj.str("price").orEmpty().trim(),

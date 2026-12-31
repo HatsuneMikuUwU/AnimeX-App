@@ -168,6 +168,7 @@ fun PokemonBattleArenaScreen(
                 BattlePhase.DONE ->
                     when {
                         state.isDraw -> R.raw.sd_battle_draw
+                        mode.equals("STREAM", ignoreCase = true) -> R.raw.sd_battle_win
                         state.isVictory -> R.raw.sd_battle_win
                         else -> R.raw.sd_battle_lose
                     }
@@ -1800,9 +1801,22 @@ private fun BattleDoneView(
     onFinish: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
+    val isSpectator = mode.equals("STREAM", ignoreCase = true)
+    val winnerName =
+        when {
+            !state.winnerId.isNullOrBlank() && state.winnerId == state.me.userId -> state.me.name.ifBlank { "Player 1" }
+            !state.winnerId.isNullOrBlank() && state.winnerId == state.enemy.userId -> state.enemy.name.ifBlank { "Player 2" }
+            else -> ""
+        }
     val (headline, accent, badgeStyle) =
         when {
             state.isDraw -> Triple("D.R.A.W", cs.tertiary, BadgeStyle.Tertiary)
+            isSpectator ->
+                Triple(
+                    if (winnerName.isNotBlank()) "$winnerName WIN" else "MATCH ENDED",
+                    cs.primary,
+                    BadgeStyle.Default,
+                )
             state.isVictory -> Triple("W.I.N", cs.primary, BadgeStyle.Default)
             else -> Triple("L.O.S.E", cs.error, BadgeStyle.Error)
         }
@@ -1833,9 +1847,10 @@ private fun BattleDoneView(
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = accent,
+                    textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = "${state.me.name.ifBlank { "You" }}  vs  ${state.enemy.name.ifBlank { "Opponent" }}",
+                    text = "${state.me.name.ifBlank { if (isSpectator) "Player 1" else "You" }}  vs  ${state.enemy.name.ifBlank { if (isSpectator) "Player 2" else "Opponent" }}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = cs.onSurfaceVariant,
                     textAlign = TextAlign.Center,

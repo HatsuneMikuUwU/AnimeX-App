@@ -1631,6 +1631,10 @@
     <string name="str_battle_apply_stats">Simpan Status</string>
     <string name="str_battle_upgrade">Upgrade Level</string>
     <string name="str_battle_reset">Reset (1 Gem)</string>
+    <string name="fmt_battle_upgrade_confirm">Upgrade Pokemon agar bisa lanjut naik level? Biaya: %1$d Gem.</string>
+    <string name="str_battle_upgrade_confirm_free">Upgrade Pokemon agar bisa lanjut naik level?</string>
+    <string name="str_battle_reset_confirm">Yakin ingin mereset kemampuan Pokemon ini? Biaya: 1 Gem.</string>
+    <string name="str_battle_confirm_action">Lanjutkan</string>
     <string name="str_battle_slot_saved">Tim battle berhasil disimpan</string>
     <string name="str_battle_status_updated">Status Pokemon berhasil diperbarui</string>
     <string name="str_battle_upgraded">Level Pokemon berhasil di-upgrade</string>

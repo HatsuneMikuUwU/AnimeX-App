@@ -1632,6 +1632,10 @@
     <string name="str_battle_apply_stats">Apply Stats</string>
     <string name="str_battle_upgrade">Upgrade Level</string>
     <string name="str_battle_reset">Reset (1 Gem)</string>
+    <string name="fmt_battle_upgrade_confirm">Upgrade this Pokemon to unlock further levels? Cost: %1$d Gem.</string>
+    <string name="str_battle_upgrade_confirm_free">Upgrade this Pokemon to unlock further levels?</string>
+    <string name="str_battle_reset_confirm">Reset this Pokemon\'s stat points? Cost: 1 Gem.</string>
+    <string name="str_battle_confirm_action">Confirm</string>
     <string name="str_battle_slot_saved">Battle team saved</string>
     <string name="str_battle_status_updated">Pokemon stats updated</string>
     <string name="str_battle_upgraded">Pokemon level upgraded</string>

@@ -162,6 +162,7 @@ class BattleRealtimeClient(
     private val mode: String,
 ) {
     private val myUserId: String = UserSession.userId().orEmpty()
+    private val isSpectator: Boolean = mode.equals("STREAM", ignoreCase = true)
     private val _state = MutableStateFlow(BattleRealtimeState(roomId = roomId, mode = mode))
     val state: StateFlow<BattleRealtimeState> = _state.asStateFlow()
 
@@ -288,12 +289,7 @@ class BattleRealtimeClient(
 
     fun sendPing() {
         pingSentAtMs = System.currentTimeMillis()
-        sendEvent(
-            "do_battle_ping",
-            JSONObject().apply {
-                put("roomId", activeRoomId)
-            },
-        )
+        sendEvent("do_battle_ping", JSONObject())
     }
 
     fun cancelMatch() {
@@ -599,10 +595,14 @@ class BattleRealtimeClient(
                 if (skillTitle.isNotBlank()) {
                     _state.update { cur ->
                         val isEnemySkill =
-                            when {
-                                uid.isNotBlank() && cur.me.userId.isNotBlank() -> uid != cur.me.userId
-                                uid.isNotBlank() && myUserId.isNotBlank() -> uid != myUserId
-                                else -> false
+                            if (isSpectator) {
+                                uid.isNotBlank() && cur.me.userId.isNotBlank() && uid != cur.me.userId
+                            } else {
+                                when {
+                                    uid.isNotBlank() && cur.me.userId.isNotBlank() -> uid != cur.me.userId
+                                    uid.isNotBlank() && myUserId.isNotBlank() -> uid != myUserId
+                                    else -> false
+                                }
                             }
                         cur.copy(
                             activeSkillBanner = skillTitle,
@@ -629,8 +629,12 @@ class BattleRealtimeClient(
                 if (emojiIdx >= 0) {
                     _state.update { cur ->
                         val isMe =
-                            uid.isNotBlank() &&
-                                (uid == cur.me.userId || (myUserId.isNotBlank() && uid == myUserId))
+                            if (isSpectator) {
+                                uid.isNotBlank() && cur.me.userId.isNotBlank() && uid == cur.me.userId
+                            } else {
+                                uid.isNotBlank() &&
+                                    (uid == cur.me.userId || (myUserId.isNotBlank() && uid == myUserId))
+                            }
                         if (isMe) {
                             cur.copy(myEmojiIndex = emojiIdx, myEmojiSeq = ++myEmojiSeqCounter)
                         } else {
@@ -709,7 +713,13 @@ class BattleRealtimeClient(
         val resolvedUid = uid.ifBlank { pObj.optString("userId", "") }
         val isBot = pObj.optBoolean("is_bot", false) || pObj.optInt("is_bot", 0) == 1
         val isMe =
-            if (myUserId.isNotBlank()) {
+            if (isSpectator) {
+                when {
+                    existingMe.userId.isNotBlank() && resolvedUid.isNotBlank() -> resolvedUid == existingMe.userId
+                    existingEnemy.userId.isNotBlank() && resolvedUid.isNotBlank() -> resolvedUid != existingEnemy.userId
+                    else -> existingMe.userId.isBlank()
+                }
+            } else if (myUserId.isNotBlank()) {
                 resolvedUid == myUserId
             } else {
                 !isBot && existingMe.userId.isBlank()
@@ -877,10 +887,18 @@ class BattleRealtimeClient(
             val uid = pObj.optString("userId", "")
             val serverIsEnemy = pObj.optBoolean("isEnemy", false)
             val isLocalEnemy =
-                when {
-                    uid.isNotBlank() && myUserId.isNotBlank() -> uid != myUserId
-                    uid.isNotBlank() && myPlayer.userId.isNotBlank() -> uid != myPlayer.userId
-                    else -> serverIsEnemy
+                if (isSpectator) {
+                    when {
+                        uid.isNotBlank() && myPlayer.userId.isNotBlank() -> uid != myPlayer.userId
+                        uid.isNotBlank() && enemyPlayer.userId.isNotBlank() -> uid == enemyPlayer.userId
+                        else -> serverIsEnemy
+                    }
+                } else {
+                    when {
+                        uid.isNotBlank() && myUserId.isNotBlank() -> uid != myUserId
+                        uid.isNotBlank() && myPlayer.userId.isNotBlank() -> uid != myPlayer.userId
+                        else -> serverIsEnemy
+                    }
                 }
             // Mirrors o.smali: player SP/energy arrives as "mp" / "maxMp" (fallback to "cp"/"sp")
             val cp =

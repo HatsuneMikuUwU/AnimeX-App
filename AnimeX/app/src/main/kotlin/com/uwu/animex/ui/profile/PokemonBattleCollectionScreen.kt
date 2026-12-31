@@ -31,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
@@ -580,6 +579,7 @@ private fun BattlePokemonStatsSheet(
     var addAtk by remember(pokemon.id) { mutableIntStateOf(0) }
     var addDef by remember(pokemon.id) { mutableIntStateOf(0) }
     var addSpd by remember(pokemon.id) { mutableIntStateOf(0) }
+    var pendingConfirm by remember(pokemon.id) { mutableStateOf<String?>(null) }
     val spent = addHp + addAtk + addDef + addSpd
     val remaining = (pokemon.battlePoint - spent).coerceAtLeast(0)
 
@@ -657,38 +657,110 @@ private fun BattlePokemonStatsSheet(
             )
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            FilledTonalButton(
-                onClick = hapticClick { onUpgrade() },
-                enabled = !busy,
-                shapes = ButtonDefaults.shapes(),
-                modifier = Modifier.weight(1f).height(46.dp),
+        if (pendingConfirm != null) {
+            val isResetConfirm = pendingConfirm == "reset"
+            val confirmText =
+                if (isResetConfirm) {
+                    AppStrings.get(R.string.str_battle_reset_confirm)
+                } else if (pokemon.battleUpgrade > 0) {
+                    AppStrings.get(R.string.fmt_battle_upgrade_confirm, pokemon.battleUpgrade)
+                } else {
+                    AppStrings.get(R.string.str_battle_upgrade_confirm_free)
+                }
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = if (isResetConfirm) cs.errorContainer.copy(alpha = 0.65f) else cs.tertiaryContainer.copy(alpha = 0.65f),
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                Icon(SolarIcons.LineDuotone.Bolt.imageVector, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text =
-                        if (pokemon.battleUpgrade > 0) {
-                            "${AppStrings.get(R.string.str_battle_upgrade)} (${pokemon.battleUpgrade} Gem)"
-                        } else {
-                            AppStrings.get(R.string.str_battle_upgrade)
-                        },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        text = confirmText,
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Medium,
+                        color = if (isResetConfirm) cs.onErrorContainer else cs.onTertiaryContainer,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        FilledTonalButton(
+                            onClick = hapticClick { pendingConfirm = null },
+                            enabled = !busy,
+                            shapes = ButtonDefaults.shapes(),
+                            modifier = Modifier.weight(1f).height(42.dp),
+                        ) {
+                            Text(AppStrings.get(R.string.str_cancel), fontWeight = FontWeight.SemiBold)
+                        }
+                        Button(
+                            onClick =
+                                hapticClick {
+                                    val action = pendingConfirm
+                                    pendingConfirm = null
+                                    if (action == "reset") onReset() else onUpgrade()
+                                },
+                            enabled = !busy,
+                            shapes = ButtonDefaults.shapes(),
+                            colors =
+                                if (isResetConfirm) {
+                                    ButtonDefaults.buttonColors(
+                                        containerColor = cs.error,
+                                        contentColor = cs.onError,
+                                    )
+                                } else {
+                                    ButtonDefaults.buttonColors(
+                                        containerColor = cs.primary,
+                                        contentColor = cs.onPrimary,
+                                    )
+                                },
+                            modifier = Modifier.weight(1f).height(42.dp),
+                        ) {
+                            Text(AppStrings.get(R.string.str_battle_confirm_action), fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
             }
-            OutlinedButton(
-                onClick = hapticClick { onReset() },
-                enabled = !busy,
-                shapes = ButtonDefaults.shapes(),
-                modifier = Modifier.height(46.dp),
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(SolarIcons.LineDuotone.Restart.imageVector, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(AppStrings.get(R.string.str_battle_reset))
+                FilledTonalButton(
+                    onClick = hapticClick { pendingConfirm = "upgrade" },
+                    enabled = !busy,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.weight(1f).height(46.dp),
+                ) {
+                    Icon(SolarIcons.LineDuotone.Bolt.imageVector, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text =
+                            if (pokemon.battleUpgrade > 0) {
+                                "${AppStrings.get(R.string.str_battle_upgrade)} (${pokemon.battleUpgrade} Gem)"
+                            } else {
+                                AppStrings.get(R.string.str_battle_upgrade)
+                            },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                FilledTonalButton(
+                    onClick = hapticClick { pendingConfirm = "reset" },
+                    enabled = !busy,
+                    shapes = ButtonDefaults.shapes(),
+                    colors =
+                        ButtonDefaults.filledTonalButtonColors(
+                            containerColor = cs.errorContainer,
+                            contentColor = cs.onErrorContainer,
+                        ),
+                    modifier = Modifier.height(46.dp),
+                ) {
+                    Icon(SolarIcons.LineDuotone.Restart.imageVector, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(AppStrings.get(R.string.str_battle_reset))
+                }
             }
         }
         Spacer(Modifier.height(4.dp))

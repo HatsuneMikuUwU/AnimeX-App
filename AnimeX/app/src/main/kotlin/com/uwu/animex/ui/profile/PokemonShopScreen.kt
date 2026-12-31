@@ -1341,18 +1341,18 @@ private fun CoinTopUpSheetContent(
                                     }
                                 }
                                 Column(horizontalAlignment = Alignment.End) {
-                                    if (pkg.strikePrice.isNotBlank()) {
+                                    if (pkg.formattedStrikePrice.isNotBlank()) {
                                         Text(
-                                            text = pkg.strikePrice,
+                                            text = pkg.formattedStrikePrice,
                                             style = MaterialTheme.typography.labelSmall,
                                             textDecoration = TextDecoration.LineThrough,
                                             color = cs.onSurfaceVariant,
                                             maxLines = 1,
                                         )
                                     }
-                                    if (pkg.price.isNotBlank()) {
+                                    if (pkg.formattedPrice.isNotBlank()) {
                                         Text(
-                                            text = pkg.price,
+                                            text = pkg.formattedPrice,
                                             style = MaterialTheme.typography.labelLarge,
                                             fontWeight = FontWeight.ExtraBold,
                                             color = if (isSelected) cs.onPrimaryContainer else cs.primary,
