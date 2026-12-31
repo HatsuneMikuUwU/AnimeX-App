@@ -1635,7 +1635,7 @@
     <string name="str_battle_mode_training">Latihan</string>
     <string name="str_battle_mode_vs">VS</string>
     <string name="str_battle_confirm_rank_title">Mulai Pertandingan Rank?</string>
-    <string name="str_battle_confirm_rank_message">Yakin ingin melakukan battle rank? Butuh (%1$s) coin untuk melakukan battle.</string>
+    <string name="str_battle_confirm_rank_message">Yakin ingin melakukan battle rank? Butuh (0) coin untuk melakukan battle.</string>
     <string name="str_battle_confirm_training_title">Mulai Pertandingan Training?</string>
     <string name="str_battle_confirm_training_message">Melawan diri sendiri itu bagus. Coba di sini lawan diri sendiri, dapatkan EXP apa pun hasilnya!</string>
     <string name="str_battle_confirm_start">Mulai</string>

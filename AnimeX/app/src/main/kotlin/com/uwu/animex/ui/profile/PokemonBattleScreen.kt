@@ -338,11 +338,13 @@ fun PokemonBattleScreen(
             text = {
                 Text(
                     text =
-                        if (isRank) {
-                            AppStrings.get(R.string.str_battle_confirm_rank_message, info?.coin ?: "0")
-                        } else {
-                            AppStrings.get(R.string.str_battle_confirm_training_message)
-                        },
+                        AppStrings.get(
+                            if (isRank) {
+                                R.string.str_battle_confirm_rank_message
+                            } else {
+                                R.string.str_battle_confirm_training_message
+                            },
+                        ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = cs.onSurfaceVariant,
                 )
