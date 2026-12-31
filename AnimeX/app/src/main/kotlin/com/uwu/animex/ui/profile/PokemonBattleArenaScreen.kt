@@ -3,10 +3,8 @@
 package com.uwu.animex.ui.profile
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -755,7 +753,13 @@ private fun BattlePlayerBand(
     onSendEmoji: (Int) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    var skillsExpanded by remember { mutableStateOf(false) }
+    val skills =
+        listOf(
+            Triple(BattleTrainerSkill.HEAL_ALL, R.string.str_battle_skill_heal_desc, SolarIcons.LineDuotone.CheckCircle.imageVector),
+            Triple(BattleTrainerSkill.RESET_ENEMY_MP, R.string.str_battle_skill_mana_desc, SolarIcons.LineDuotone.ForbiddenCircle.imageVector),
+            Triple(BattleTrainerSkill.BOOST_ENEMY_GRAZE, R.string.str_battle_skill_instinct_desc, SolarIcons.LineDuotone.Star.imageVector),
+            Triple(BattleTrainerSkill.BOOST_CRIT, R.string.str_battle_skill_weakpoint_desc, SolarIcons.LineDuotone.Bolt.imageVector),
+        )
 
     Surface(
         shape = RoundedCornerShape(24.dp),
@@ -765,146 +769,74 @@ private fun BattlePlayerBand(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // Player header + Trainer SP bar + Inline Skill toggle
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = me.name.ifBlank { AppStrings.get(R.string.str_battle_you) },
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = cs.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = "SP ${me.cp}/100",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = cs.primary,
-                        )
-                    }
-                    LinearProgressIndicator(
-                        progress = { (me.cp / 100f).coerceIn(0f, 1f) },
+            // Player header + Trainer SP bar
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = me.name.ifBlank { AppStrings.get(R.string.str_battle_you) },
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = cs.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = "SP ${me.cp}/100",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
                         color = cs.primary,
-                        trackColor = cs.surfaceContainerHighest,
-                        modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
                     )
                 }
-
-                if (skillsExpanded) {
-                    FilledTonalButton(
-                        onClick = hapticClick { skillsExpanded = false },
-                        shapes = ButtonDefaults.shapes(),
-                        modifier = Modifier.height(40.dp),
-                    ) {
-                        Icon(
-                            imageVector = SolarIcons.LineDuotone.Bolt.imageVector,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = AppStrings.get(R.string.str_battle_skill_btn),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                } else {
-                    Button(
-                        onClick = hapticClick { skillsExpanded = true },
-                        shapes = ButtonDefaults.shapes(),
-                        modifier = Modifier.height(40.dp),
-                    ) {
-                        Icon(
-                            imageVector = SolarIcons.LineDuotone.Bolt.imageVector,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = AppStrings.get(R.string.str_battle_skill_btn),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                }
+                LinearProgressIndicator(
+                    progress = { (me.cp / 100f).coerceIn(0f, 1f) },
+                    color = cs.primary,
+                    trackColor = cs.surfaceContainerHighest,
+                    modifier = Modifier.fillMaxWidth().height(7.dp).clip(CircleShape),
+                )
             }
 
-            // Inline expandable Trainer Skill 2x2 bar (keeps 10-tile arena 100% visible)
-            AnimatedVisibility(
-                visible = skillsExpanded,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
+            // Always-visible 4-column Trainer Skill bar (1-tap, arena stays 100% visible)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                val skills =
-                    listOf(
-                        Triple(BattleTrainerSkill.HEAL_ALL, R.string.str_battle_skill_heal_desc, SolarIcons.LineDuotone.CheckCircle.imageVector),
-                        Triple(BattleTrainerSkill.RESET_ENEMY_MP, R.string.str_battle_skill_mana_desc, SolarIcons.LineDuotone.ForbiddenCircle.imageVector),
-                        Triple(BattleTrainerSkill.BOOST_ENEMY_GRAZE, R.string.str_battle_skill_instinct_desc, SolarIcons.LineDuotone.Star.imageVector),
-                        Triple(BattleTrainerSkill.BOOST_CRIT, R.string.str_battle_skill_weakpoint_desc, SolarIcons.LineDuotone.Bolt.imageVector),
-                    )
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    skills.chunked(2).forEachIndexed { rowIdx, rowSkills ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                skills.forEachIndexed { idx, (skill, _, icon) ->
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = cs.surfaceContainerHigh,
+                        border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.35f)),
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(14.dp))
+                                .hapticClick { onUseSkill(skill) },
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 7.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            rowSkills.forEachIndexed { colIdx, (skill, descRes, icon) ->
-                                Surface(
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = cs.surfaceContainerHigh,
-                                    border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.35f)),
-                                    modifier =
-                                        Modifier
-                                            .weight(1f)
-                                            .clip(RoundedCornerShape(16.dp))
-                                            .hapticClick {
-                                                onUseSkill(skill)
-                                                skillsExpanded = false
-                                            },
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    ) {
-                                        ShapedIconBadge(
-                                            icon = icon,
-                                            style = if ((rowIdx + colIdx) % 2 == 0) BadgeStyle.Default else BadgeStyle.Tertiary,
-                                            size = 30.dp,
-                                            iconSize = 15.dp,
-                                        )
-                                        Column(Modifier.weight(1f)) {
-                                            Text(
-                                                text = skill.title,
-                                                style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = FontWeight.Bold,
-                                                color = cs.onSurface,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                            Text(
-                                                text = AppStrings.get(descRes),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = cs.onSurfaceVariant,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
+                            ShapedIconBadge(
+                                icon = icon,
+                                style = if (idx % 2 == 0) BadgeStyle.Default else BadgeStyle.Tertiary,
+                                size = 28.dp,
+                                iconSize = 14.dp,
+                            )
+                            Text(
+                                text = skill.title,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = cs.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                            )
                         }
                     }
                 }
@@ -953,7 +885,7 @@ private fun BattlePlayerBand(
                             ArenaSprite(
                                 url = pk.spriteUrl,
                                 contentDescription = pk.displayName,
-                                modifier = Modifier.size(40.dp),
+                                modifier = Modifier.size(38.dp),
                             )
                             Text(
                                 text = pk.displayName,
@@ -999,7 +931,7 @@ private fun BattlePlayerBand(
                         modifier =
                             Modifier
                                 .weight(1f)
-                                .height(108.dp)
+                                .height(104.dp)
                                 .clip(RoundedCornerShape(18.dp))
                                 .background(cs.surfaceContainerHighest.copy(alpha = 0.4f)),
                     )
