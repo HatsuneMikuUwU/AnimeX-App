@@ -242,7 +242,7 @@ fun ProfileOtherPokemonScreen(
                                                 .padding(vertical = 16.dp),
                                             contentAlignment = Alignment.Center,
                                         ) {
-                                            AppLoadingIndicator(size = 28.dp)
+                                            AppLoadingIndicator(modifier = Modifier.size(28.dp))
                                         }
                                     }
                                 }

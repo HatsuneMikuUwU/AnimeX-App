@@ -259,7 +259,7 @@ object UserApi {
                 ?: throw ApiException.Remote(AppStrings.get(R.string.str_profile_not_found))
         val likedFlag = data.get("like")?.takeIf { it.isJsonPrimitive }?.asBoolean == true
         val reportedFlag =
-            data.get("report")?.takeIf { it.isJsonPrimitive }?.let { prim ->
+            data.get("report")?.takeIf { it.isJsonPrimitive }?.asJsonPrimitive?.let { prim ->
                 (prim.isBoolean && prim.asBoolean) ||
                     prim.asString.equals("true", ignoreCase = true) ||
                     prim.asString == "1"
