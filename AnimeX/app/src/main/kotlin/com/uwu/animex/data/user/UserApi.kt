@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 object UserApi {
     const val APK_VER = "5.3.1"
+    private const val PATH_USER_REPORT_UN = "data/user/report/un"
 
     private val gson: Gson get() = UserApiCore.gson
 
@@ -258,6 +259,12 @@ object UserApi {
             data.get("user")?.takeIf { it.isJsonObject }?.asJsonObject
                 ?: throw ApiException.Remote(AppStrings.get(R.string.str_profile_not_found))
         val likedFlag = data.get("like")?.takeIf { it.isJsonPrimitive }?.asBoolean == true
+        val reportedFlag =
+            data.get("report")?.takeIf { it.isJsonPrimitive }?.let { prim ->
+                (prim.isBoolean && prim.asBoolean) ||
+                    prim.asString.equals("true", ignoreCase = true) ||
+                    prim.asString == "1"
+            } == true
         val favCount = data.str("count_movie")?.toIntOrNull() ?: 0
         val rankBattle = user.str("data_rank_battle")?.toIntOrNull() ?: 0
         val profile =
@@ -271,6 +278,7 @@ object UserApi {
                 dateJoin = user.str("date_join"),
                 rankBattle = rankBattle,
                 likedByMe = likedFlag,
+                reportedByMe = reportedFlag,
                 favoriteCount = favCount,
             )
         UserDiskCache.putOtherProfile(cacheKey, profile)
@@ -353,6 +361,19 @@ object UserApi {
                 ),
             authed = true,
         )
+        UserDiskCache.removeOtherProfile("${UserSession.userId() ?: "0"}:$targetId")
+    }
+
+    suspend fun unreportOtherProfile(userId: String) {
+        val targetId = userId.trim()
+        if (targetId.isEmpty()) return
+        request(
+            "POST",
+            PATH_USER_REPORT_UN,
+            form = mapOf("id_user_report" to targetId),
+            authed = true,
+        )
+        UserDiskCache.removeOtherProfile("${UserSession.userId() ?: "0"}:$targetId")
     }
 
     suspend fun reportEpisode(
@@ -635,6 +656,7 @@ object UserApi {
             authed = true,
         )
         UserSession.update { it.copy(username = clean) }
+        AnimeinProfileCache.clear()
     }
 
     suspend fun updateEmail(email: String) {
@@ -646,6 +668,7 @@ object UserApi {
             authed = true,
         )
         UserSession.update { it.copy(email = clean) }
+        AnimeinProfileCache.clear()
     }
 
     suspend fun updatePassword(
@@ -660,6 +683,7 @@ object UserApi {
         )
         UserSession.clear()
         clearFavoriteCache()
+        clearProfileCaches()
     }
 
     suspend fun setFavoriteShare(shared: Boolean) {
@@ -670,6 +694,7 @@ object UserApi {
             authed = true,
         )
         UserSession.update { it.copy(shareFavorites = shared) }
+        AnimeinProfileCache.clear()
     }
 
     suspend fun discussionList(
@@ -917,6 +942,15 @@ object UserApi {
         targetUserId: String,
         forceRefresh: Boolean = false,
     ): List<AnimeinMedal> = UserApiSocial.otherProfileMedals(targetUserId, forceRefresh)
+
+    suspend fun calculateMedals(): String? = UserApiSocial.calculateMedals()
+
+    suspend fun otherProfilePokemon(
+        targetUserId: String,
+        page: Int = 1,
+        forceRefresh: Boolean = false,
+    ): List<BattlePokemon> = UserApiSocial.otherProfilePokemon(targetUserId, page, forceRefresh)
+
 
     suspend fun loveUsers(
         loping: Boolean,

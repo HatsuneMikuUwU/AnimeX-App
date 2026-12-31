@@ -94,6 +94,13 @@ sealed interface Route : NavKey {
         override val uid: String = newUid(),
     ) : Route
 
+    @Serializable data class ProfileOtherPokemon(
+        val userId: String,
+        val username: String = "",
+        override val uid: String = newUid(),
+    ) : Route
+
+
     @Serializable data class ProfileLove(
         override val uid: String = newUid(),
     ) : Route

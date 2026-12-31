@@ -1738,4 +1738,13 @@
     <string name="str_shop_exchange_success">Successfully exchanged 500 Coins for 1 Gem</string>
     <string name="str_shop_exchange_failed">Failed to exchange Coins for Gem</string>
     <string name="str_battle_team_ready">Team Ready</string>
+    <string name="str_profile_medals_recalculate">Recalculate medals</string>
+    <string name="str_profile_medals_recalculated">Medals recalculated</string>
+    <string name="str_profile_pokemon">Pokemon</string>
+    <string name="fmt_profile_user_pokemon_subtitle">View %1$s's Pokemon collection</string>
+    <string name="str_profile_pokemon_empty">No Pokemon collected yet</string>
+    <string name="str_unreport">Unblock</string>
+    <string name="str_unreport_profile_title">Unblock user?</string>
+    <string name="str_unreport_profile_message">Content created by this user will appear again.</string>
+    <string name="str_unreport_sent">User unblocked</string>
 </resources>

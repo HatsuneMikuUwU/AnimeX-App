@@ -138,8 +138,28 @@ class AnimeinUserProfileViewModel(
         viewModelScope.launch {
             try {
                 UserApi.reportOtherProfile(userId, reason)
+                _ui.update { state -> state.copy(profile = state.profile?.copy(reportedByMe = true)) }
                 onReported()
                 _messages.tryEmit(AppStrings.get(R.string.str_report_sent))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _messages.tryEmit(e.toUserMessage())
+            } finally {
+                _ui.update { it.copy(reportBusy = false) }
+            }
+        }
+    }
+
+    fun unreportProfile(onUnreported: () -> Unit) {
+        if (_ui.value.reportBusy) return
+        _ui.update { it.copy(reportBusy = true) }
+        viewModelScope.launch {
+            try {
+                UserApi.unreportOtherProfile(userId)
+                _ui.update { state -> state.copy(profile = state.profile?.copy(reportedByMe = false)) }
+                onUnreported()
+                _messages.tryEmit(AppStrings.get(R.string.str_unreport_sent))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

@@ -23,6 +23,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal object UserApiSocial {
+    private const val PATH_USER_MEDAL_CALCULATE = "3/2/user/medal/calculate"
+    private const val PATH_PROFILE_POKEMON = "data/profile/pokemon"
+
     private val gson: Gson get() = UserApiCore.gson
 
     private fun JsonObject.str(name: String): String? = with(UserApiCore) { str(name) }
@@ -870,6 +873,10 @@ internal object UserApiSocial {
                 authed = true,
             )
         UserDiskCache.clearNotifications()
+        UserDiskCache.clearPokemonBag()
+        UserDiskCache.clearPokemonShop()
+        UserDiskCache.clearMedals()
+        AnimeinProfileCache.clear()
         return UserApiCore.messageOf(root) ?: ""
     }
 
@@ -882,6 +889,10 @@ internal object UserApiSocial {
                 authed = true,
             )
         UserDiskCache.clearNotifications()
+        UserDiskCache.clearPokemonBag()
+        UserDiskCache.clearPokemonShop()
+        UserDiskCache.clearMedals()
+        AnimeinProfileCache.clear()
         return UserApiCore.messageOf(root) ?: ""
     }
 
@@ -1074,6 +1085,57 @@ internal object UserApiSocial {
                 authed = UserSession.isLoggedIn(),
             )
         return parseMedals(root).also { UserDiskCache.putMedals(cacheKey, it) }
+    }
+
+    suspend fun calculateMedals(): String? {
+        val root =
+            request(
+                method = "POST",
+                path = PATH_USER_MEDAL_CALCULATE,
+                form = emptyMap(),
+                authed = true,
+            )
+        UserDiskCache.clearMedals()
+        AnimeinProfileCache.clear()
+        return UserApiCore.messageOf(root)
+    }
+
+    suspend fun otherProfilePokemon(
+        targetUserId: String,
+        page: Int = 1,
+        forceRefresh: Boolean = false,
+    ): List<BattlePokemon> {
+        val target = targetUserId.trim()
+        if (target.isEmpty()) return emptyList()
+        val myId = UserSession.userId().orEmpty().ifBlank { "0" }
+        val cacheKey = "other:$myId:$target:$page"
+        if (!forceRefresh) {
+            UserDiskCache.getOtherPokemon(cacheKey)?.let { return it }
+        }
+        val root =
+            request(
+                method = "GET",
+                path = PATH_PROFILE_POKEMON,
+                query =
+                    mapOf(
+                        "id_other" to target,
+                        "page" to page.toString(),
+                    ),
+                authed = UserSession.isLoggedIn(),
+            )
+        val data = dataOf(root) ?: root
+        val arr = data.get("pokemon")?.takeIf { it.isJsonArray }?.asJsonArray
+        val items =
+            buildList {
+                if (arr != null) {
+                    for (el in arr) {
+                        val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                        UserApiBattle.parsePokemon(obj)?.let(::add)
+                    }
+                }
+            }
+        UserDiskCache.putOtherPokemon(cacheKey, items)
+        return items
     }
 
     private fun parseMedals(root: JsonObject): List<AnimeinMedal> {

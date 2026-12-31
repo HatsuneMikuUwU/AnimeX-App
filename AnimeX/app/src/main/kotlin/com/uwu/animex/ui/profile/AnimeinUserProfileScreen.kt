@@ -53,6 +53,7 @@ import com.uwu.animex.data.user.OtherUserProfile
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.DetailActionButton
 import com.uwu.animex.ui.common.DialogCancelButton
+import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.DialogOptionRow
 import com.uwu.animex.ui.common.LocalBottomInset
@@ -69,6 +70,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.CupStar
 import io.github.wolfeleo2.solaricons.lineduotone.Eye
 import io.github.wolfeleo2.solaricons.lineduotone.Flag
 import io.github.wolfeleo2.solaricons.lineduotone.Gallery
+import io.github.wolfeleo2.solaricons.lineduotone.Gamepad
 import io.github.wolfeleo2.solaricons.lineduotone.Heart
 import io.github.wolfeleo2.solaricons.lineduotone.SmileCircle
 import io.github.wolfeleo2.solaricons.lineduotone.StarsMinimalistic
@@ -87,6 +89,7 @@ fun AnimeinUserProfileScreen(
     onOpenWaifu: (userId: String, username: String) -> Unit = { _, _ -> },
     onOpenGallery: (userId: String, username: String) -> Unit = { _, _ -> },
     onOpenMedals: (userId: String, username: String) -> Unit = { _, _ -> },
+    onOpenPokemon: (userId: String, username: String) -> Unit = { _, _ -> },
     onNeedLogin: () -> Unit,
     viewModel: AnimeinUserProfileViewModel =
         viewModel(
@@ -109,6 +112,7 @@ fun AnimeinUserProfileScreen(
     }
 
     var reportDialog by remember(userId) { mutableStateOf(false) }
+    var unreportDialog by remember(userId) { mutableStateOf(false) }
     var reportReasonIndex by remember(userId) { mutableIntStateOf(0) }
     var reportCustomReason by remember(userId) { mutableStateOf("") }
 
@@ -158,6 +162,7 @@ fun AnimeinUserProfileScreen(
                             tint = if (liked) cs.primary else cs.onSurface,
                         )
                     }
+                    val reported = ui.profile?.reportedByMe == true
                     DetailActionButton(
                         enabled = !ui.reportBusy,
                         onClick =
@@ -166,15 +171,24 @@ fun AnimeinUserProfileScreen(
                                     onNeedLogin()
                                     return@hapticClick
                                 }
-                                reportReasonIndex = 0
-                                reportCustomReason = ""
-                                reportDialog = true
+                                if (reported) {
+                                    unreportDialog = true
+                                } else {
+                                    reportReasonIndex = 0
+                                    reportCustomReason = ""
+                                    reportDialog = true
+                                }
                             },
                     ) {
                         Icon(
                             SolarIcons.LineDuotone.Flag.imageVector,
-                            contentDescription = AppStrings.get(R.string.str_report),
-                            tint = cs.onSurface,
+                            contentDescription =
+                                if (reported) {
+                                    AppStrings.get(R.string.str_unreport)
+                                } else {
+                                    AppStrings.get(R.string.str_report)
+                                },
+                            tint = if (reported) cs.error else cs.onSurface,
                         )
                     }
                 }
@@ -221,7 +235,7 @@ fun AnimeinUserProfileScreen(
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 AccountActionRow(
                                     index = 0,
-                                    count = 4,
+                                    count = 5,
                                     icon = SolarIcons.LineDuotone.Heart.imageVector,
                                     title = AppStrings.get(R.string.str_favorites),
                                     subtitle =
@@ -233,15 +247,23 @@ fun AnimeinUserProfileScreen(
                                 )
                                 AccountActionRow(
                                     index = 1,
-                                    count = 4,
+                                    count = 5,
+                                    icon = SolarIcons.LineDuotone.Gamepad.imageVector,
+                                    title = AppStrings.get(R.string.str_profile_pokemon),
+                                    subtitle = AppStrings.get(R.string.fmt_profile_user_pokemon_subtitle, resolvedTitle),
+                                    onClick = { onOpenPokemon(userId, resolvedTitle) },
+                                )
+                                AccountActionRow(
+                                    index = 2,
+                                    count = 5,
                                     icon = SolarIcons.LineDuotone.SmileCircle.imageVector,
                                     title = AppStrings.get(R.string.str_waifu_collection),
                                     subtitle = AppStrings.get(R.string.fmt_profile_user_waifu_subtitle, resolvedTitle),
                                     onClick = { onOpenWaifu(userId, resolvedTitle) },
                                 )
                                 AccountActionRow(
-                                    index = 2,
-                                    count = 4,
+                                    index = 3,
+                                    count = 5,
                                     icon = SolarIcons.LineDuotone.Gallery.imageVector,
                                     title = AppStrings.get(R.string.str_profile_gallery),
                                     subtitle = AppStrings.get(
@@ -251,8 +273,8 @@ fun AnimeinUserProfileScreen(
                                     onClick = { onOpenGallery(userId, resolvedTitle) },
                                 )
                                 AccountActionRow(
-                                    index = 3,
-                                    count = 4,
+                                    index = 4,
+                                    count = 5,
                                     icon = SolarIcons.BoldDuotone.MedalRibbonStar.imageVector,
                                     title = AppStrings.get(R.string.str_profile_medals),
                                     subtitle = AppStrings.get(R.string.str_profile_medals_subtitle),
@@ -314,6 +336,30 @@ fun AnimeinUserProfileScreen(
                 }
             },
             dismissButton = { DialogCancelButton { if (!ui.reportBusy) reportDialog = false } },
+        )
+    }
+
+    if (unreportDialog) {
+        AppDialog(
+            icon = SolarIcons.LineDuotone.Flag.imageVector,
+            title = AppStrings.get(R.string.str_unreport_profile_title),
+            onDismiss = { if (!ui.reportBusy) unreportDialog = false },
+            text = {
+                Text(
+                    AppStrings.get(R.string.str_unreport_profile_message),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = cs.onSurfaceVariant,
+                )
+            },
+            confirmButton = {
+                DialogConfirmButton(AppStrings.get(R.string.str_unreport)) {
+                    if (ui.reportBusy) return@DialogConfirmButton
+                    viewModel.unreportProfile {
+                        unreportDialog = false
+                    }
+                }
+            },
+            dismissButton = { DialogCancelButton { if (!ui.reportBusy) unreportDialog = false } },
         )
     }
 }

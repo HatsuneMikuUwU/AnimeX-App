@@ -188,7 +188,7 @@ internal object UserApiBattle {
         return emptyList()
     }
 
-    private fun parsePokemon(obj: JsonObject): BattlePokemon? {
+    internal fun parsePokemon(obj: JsonObject): BattlePokemon? {
         val id = obj.str("id").orEmpty().trim()
         val no = obj.str("no").orEmpty().trim()
         if (id.isBlank() && no.isBlank()) return null

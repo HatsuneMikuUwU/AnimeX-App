@@ -95,6 +95,8 @@ import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.DialogDestructiveButton
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
+import com.uwu.animex.ui.common.DetailActionButton
+import com.uwu.animex.ui.common.FloatingBulletinHost
 import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
@@ -127,6 +129,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.Heart
 import io.github.wolfeleo2.solaricons.lineduotone.Letter
 import io.github.wolfeleo2.solaricons.lineduotone.Lock
 import io.github.wolfeleo2.solaricons.lineduotone.Logout2
+import io.github.wolfeleo2.solaricons.lineduotone.Restart
 import io.github.wolfeleo2.solaricons.lineduotone.SmileCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Star
 import io.github.wolfeleo2.solaricons.lineduotone.StarShine
@@ -1177,12 +1180,17 @@ fun ProfileMedalsScreen(
             "other:${myId.ifBlank { "0" }}:${userId.trim()}"
         }
     val initialMedals = remember(cacheKey) { UserDiskCache.peekMedals(cacheKey) }
+    val snackbar = remember { SnackbarHostState() }
     var loading by remember(userId) { mutableStateOf(initialMedals == null) }
     var refreshing by remember(userId) { mutableStateOf(false) }
+    var calculating by remember(userId) { mutableStateOf(false) }
     var error by remember(userId) { mutableStateOf<String?>(null) }
     var medals by remember(userId) { mutableStateOf(initialMedals ?: emptyList()) }
 
-    fun load(isPullRefresh: Boolean) {
+    fun load(
+        isPullRefresh: Boolean,
+        forceRefresh: Boolean = isPullRefresh,
+    ) {
         if (isPullRefresh) {
             refreshing = true
         } else if (medals.isEmpty()) {
@@ -1190,7 +1198,7 @@ fun ProfileMedalsScreen(
         }
         error = null
         scope.launch {
-            if (!isPullRefresh && medals.isEmpty()) {
+            if (!forceRefresh && medals.isEmpty()) {
                 UserDiskCache.readStaleMedals(cacheKey)?.takeIf { it.isNotEmpty() }?.let { stale ->
                     medals = stale
                     loading = false
@@ -1198,9 +1206,9 @@ fun ProfileMedalsScreen(
             }
             runSuspendCatching {
                 if (isSelf) {
-                    UserApi.myMedals(forceRefresh = isPullRefresh)
+                    UserApi.myMedals(forceRefresh = forceRefresh)
                 } else {
-                    UserApi.otherProfileMedals(userId, forceRefresh = isPullRefresh)
+                    UserApi.otherProfileMedals(userId, forceRefresh = forceRefresh)
                 }
             }.onSuccess { medals = it }
                 .onFailure { error = it.message }
@@ -1224,8 +1232,44 @@ fun ProfileMedalsScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                 },
+                actions = {
+                    if (isSelf && UserSession.isLoggedIn()) {
+                        DetailActionButton(
+                            enabled = !calculating,
+                            onClick =
+                                hapticClick {
+                                    if (calculating) return@hapticClick
+                                    calculating = true
+                                    scope.launch {
+                                        runSuspendCatching { UserApi.calculateMedals() }
+                                            .onSuccess { msg ->
+                                                snackbar.show(
+                                                    scope,
+                                                    msg?.takeIf { it.isNotBlank() }
+                                                        ?: AppStrings.get(R.string.str_profile_medals_recalculated),
+                                                )
+                                                load(isPullRefresh = false, forceRefresh = true)
+                                            }.onFailure { err ->
+                                                snackbar.show(
+                                                    scope,
+                                                    err.message ?: AppStrings.get(R.string.str_server_returned_error),
+                                                )
+                                            }
+                                        calculating = false
+                                    }
+                                },
+                        ) {
+                            Icon(
+                                SolarIcons.LineDuotone.Restart.imageVector,
+                                contentDescription = AppStrings.get(R.string.str_profile_medals_recalculate),
+                                tint = cs.onSurface,
+                            )
+                        }
+                    }
+                },
             )
         },
+        snackbarHost = { FloatingBulletinHost(snackbar) },
         containerColor = screenContainerColor(),
     ) { pad ->
         BlurContentBox(pad, backdrop) {

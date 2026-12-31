@@ -735,6 +735,7 @@ data class OtherUserProfile(
     val dateJoin: String? = null,
     val rankBattle: Int = 0,
     val likedByMe: Boolean = false,
+    val reportedByMe: Boolean = false,
     val favoriteCount: Int = 0,
 )
 

@@ -64,6 +64,11 @@ internal data class CoinPackageListDiskEnvelope(
     val items: List<CoinPackage> = emptyList(),
 )
 
+internal data class OtherPokemonDiskEnvelope(
+    val items: List<BattlePokemon> = emptyList(),
+)
+
+
 object UserDiskCache {
     private val DISCUSSION_TTL_MS = TimeUnit.MINUTES.toMillis(3)
     private val NOTIFICATION_TTL_MS = TimeUnit.MINUTES.toMillis(5)
@@ -78,6 +83,7 @@ object UserDiskCache {
     private val otherFavoritesMem = TtlCache<String, List<Movie>>(maxEntries = 64, ttlMs = ::stableTtlMs)
     private val userWaifuMem = TtlCache<String, WaifuCollection>(maxEntries = 8, ttlMs = ::stableTtlMs)
     private val otherWaifuMem = TtlCache<String, List<WaifuItem>>(maxEntries = 64, ttlMs = ::stableTtlMs)
+    private val otherPokemonMem = TtlCache<String, List<BattlePokemon>>(maxEntries = 64, ttlMs = ::stableTtlMs)
     private val pokemonBagMem = TtlCache<String, PokemonBagData>(maxEntries = 8, ttlMs = ::stableTtlMs)
     private val pokemonShopMem = TtlCache<String, PokemonShopData>(maxEntries = 8, ttlMs = ::stableTtlMs)
     private val coinPackagesMem = TtlCache<String, List<CoinPackage>>(maxEntries = 8, ttlMs = ::stableTtlMs)
@@ -99,6 +105,7 @@ object UserDiskCache {
     private val otherFavoritesDisk = JsonDiskCache("user_other_favorites_cache", maxFiles = 512)
     private val userWaifuDisk = JsonDiskCache("user_waifu_cache", maxFiles = 32)
     private val otherWaifuDisk = JsonDiskCache("user_other_waifu_cache", maxFiles = 512)
+    private val otherPokemonDisk = JsonDiskCache("user_other_pokemon_cache", maxFiles = 512)
     private val pokemonBagDisk = JsonDiskCache("user_pokemon_bag_cache", maxFiles = 16)
     private val pokemonShopDisk = JsonDiskCache("user_pokemon_shop_cache", maxFiles = 16)
     private val coinPackagesDisk = JsonDiskCache("user_coin_packages_cache", maxFiles = 16)
@@ -119,6 +126,7 @@ object UserDiskCache {
         otherFavoritesDisk.init(context)
         userWaifuDisk.init(context)
         otherWaifuDisk.init(context)
+        otherPokemonDisk.init(context)
         pokemonBagDisk.init(context)
         pokemonShopDisk.init(context)
         coinPackagesDisk.init(context)
@@ -436,6 +444,45 @@ object UserDiskCache {
         medalsMem.put(key, items)
         medalsDisk.write(key, MedalsDiskEnvelope(items))
     }
+
+    fun clearMedals() {
+        medalsMem.clear()
+        medalsDisk.clear()
+    }
+
+    fun peekOtherPokemon(key: String): List<BattlePokemon>? = otherPokemonMem.get(key)
+
+    suspend fun readStaleOtherPokemon(key: String): List<BattlePokemon>? {
+        otherPokemonMem.get(key)?.let { return it }
+        return otherPokemonDisk
+            .read<OtherPokemonDiskEnvelope>(
+                key = key,
+                type = OtherPokemonDiskEnvelope::class.java,
+                ttlMs = stableStalePeekMs(),
+            )?.items
+    }
+
+    suspend fun getOtherPokemon(key: String): List<BattlePokemon>? {
+        otherPokemonMem.get(key)?.let { return it }
+        val fromDisk =
+            otherPokemonDisk
+                .read<OtherPokemonDiskEnvelope>(
+                    key = key,
+                    type = OtherPokemonDiskEnvelope::class.java,
+                    ttlMs = stableTtlMs(),
+                )?.items ?: return null
+        otherPokemonMem.put(key, fromDisk)
+        return fromDisk
+    }
+
+    suspend fun putOtherPokemon(
+        key: String,
+        items: List<BattlePokemon>,
+    ) {
+        otherPokemonMem.put(key, items)
+        otherPokemonDisk.write(key, OtherPokemonDiskEnvelope(items))
+    }
+
 
     fun peekLoveUsers(key: String): List<AnimeinLoveUser>? = loveUsersMem.get(key)
 
@@ -779,6 +826,7 @@ object UserDiskCache {
         otherFavoritesMem.clear()
         userWaifuMem.clear()
         otherWaifuMem.clear()
+        otherPokemonMem.clear()
         pokemonBagMem.clear()
         pokemonShopMem.clear()
         coinPackagesMem.clear()
@@ -789,6 +837,7 @@ object UserDiskCache {
         otherFavoritesDisk.clear()
         userWaifuDisk.clear()
         otherWaifuDisk.clear()
+        otherPokemonDisk.clear()
         pokemonBagDisk.clear()
         pokemonShopDisk.clear()
         coinPackagesDisk.clear()
@@ -810,6 +859,7 @@ object UserDiskCache {
         otherFavoritesMem.clear()
         userWaifuMem.clear()
         otherWaifuMem.clear()
+        otherPokemonMem.clear()
         pokemonBagMem.clear()
         pokemonShopMem.clear()
         coinPackagesMem.clear()
@@ -831,6 +881,7 @@ object UserDiskCache {
         otherFavoritesDisk.trim(MAX_DISK_AGE_MS)
         userWaifuDisk.trim(MAX_DISK_AGE_MS)
         otherWaifuDisk.trim(MAX_DISK_AGE_MS)
+        otherPokemonDisk.trim(MAX_DISK_AGE_MS)
         pokemonBagDisk.trim(MAX_DISK_AGE_MS)
         pokemonShopDisk.trim(MAX_DISK_AGE_MS)
         coinPackagesDisk.trim(MAX_DISK_AGE_MS)

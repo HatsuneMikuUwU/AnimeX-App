@@ -65,6 +65,7 @@ import com.uwu.animex.ui.profile.PokemonBattleRankScreen
 import com.uwu.animex.ui.profile.PokemonBattleCollectionScreen
 import com.uwu.animex.ui.profile.PokemonBattleScreen
 import com.uwu.animex.ui.profile.ProfileMedalsScreen
+import com.uwu.animex.ui.profile.ProfileOtherPokemonScreen
 import com.uwu.animex.ui.profile.WaifuScreen
 import com.uwu.animex.ui.search.CategoryScreen
 import com.uwu.animex.ui.search.CharacterScreen
@@ -344,6 +345,7 @@ internal fun AppNavHost(
                         onOpenWaifu = { uid, uname -> nav.push(Route.Waifu(uid, uname)) },
                         onOpenGallery = { uid, uname -> nav.push(Route.ProfileGallery(uid, uname)) },
                         onOpenMedals = { uid, uname -> nav.push(Route.ProfileMedals(uid, uname)) },
+                        onOpenPokemon = { uid, uname -> nav.push(Route.ProfileOtherPokemon(uid, uname)) },
                         onNeedLogin = state.openAnimeinLogin,
                     )
                 }
@@ -383,6 +385,15 @@ internal fun AppNavHost(
             entry<Route.ProfileMedals>(swipeDismiss = swipeBackDirection) { key ->
                 pages.Page(key) {
                     ProfileMedalsScreen(
+                        userId = key.userId,
+                        username = key.username,
+                        onBack = state::pop,
+                    )
+                }
+            }
+            entry<Route.ProfileOtherPokemon>(swipeDismiss = swipeBackDirection) { key ->
+                pages.Page(key) {
+                    ProfileOtherPokemonScreen(
                         userId = key.userId,
                         username = key.username,
                         onBack = state::pop,
