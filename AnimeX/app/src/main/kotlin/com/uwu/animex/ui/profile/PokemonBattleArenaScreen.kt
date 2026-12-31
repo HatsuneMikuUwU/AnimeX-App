@@ -60,6 +60,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import android.media.MediaPlayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
@@ -91,6 +96,8 @@ import io.github.wolfeleo2.solaricons.lineduotone.Gamepad
 import io.github.wolfeleo2.solaricons.lineduotone.Restart
 import io.github.wolfeleo2.solaricons.lineduotone.SmileCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Star
+import io.github.wolfeleo2.solaricons.lineduotone.VolumeCross
+import io.github.wolfeleo2.solaricons.lineduotone.VolumeLoud
 import java.util.Calendar
 import kotlinx.coroutines.delay
 
@@ -105,13 +112,89 @@ fun PokemonBattleArenaScreen(
     val cs = MaterialTheme.colorScheme
     val backdrop = rememberBlurBackdrop()
     val snackbar = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val client = remember(roomId, mode) { BattleRealtimeClient(roomId = roomId, mode = mode) }
     val state by client.state.collectAsStateWithLifecycle()
+    val isDaytime =
+        remember {
+            val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+            hour in 6..17
+        }
+    var isMuted by remember { mutableStateOf(false) }
+    var activePlayer by remember { mutableStateOf<MediaPlayer?>(null) }
+    var currentAudioRes by remember { mutableStateOf<Int?>(null) }
 
     DisposableEffect(client) {
         client.connect()
         onDispose {
             client.disconnect()
+        }
+    }
+
+    // Play looping Day/Night BGM during BATTLING, and one-shot Win/Lose/Draw jingle on DONE
+    LaunchedEffect(state.phase, state.isDraw, state.isVictory, isDaytime) {
+        val targetRes =
+            when (state.phase) {
+                BattlePhase.BATTLING -> if (isDaytime) R.raw.sd_battle_day else R.raw.sd_battle_night
+                BattlePhase.DONE ->
+                    when {
+                        state.isDraw -> R.raw.sd_battle_draw
+                        state.isVictory -> R.raw.sd_battle_win
+                        else -> R.raw.sd_battle_lose
+                    }
+                else -> null
+            }
+        if (targetRes == currentAudioRes) return@LaunchedEffect
+        runCatching {
+            activePlayer?.stop()
+            activePlayer?.release()
+        }
+        activePlayer = null
+        currentAudioRes = targetRes
+        if (targetRes != null) {
+            val mp = runCatching { MediaPlayer.create(context, targetRes) }.getOrNull()
+            if (mp != null) {
+                mp.isLooping = state.phase == BattlePhase.BATTLING
+                val vol = if (isMuted) 0f else 1f
+                mp.setVolume(vol, vol)
+                runCatching { mp.start() }
+                activePlayer = mp
+            }
+        }
+    }
+
+    LaunchedEffect(isMuted, activePlayer) {
+        val vol = if (isMuted) 0f else 1f
+        runCatching { activePlayer?.setVolume(vol, vol) }
+    }
+
+    DisposableEffect(lifecycleOwner, activePlayer) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                val mp = activePlayer ?: return@LifecycleEventObserver
+                when (event) {
+                    Lifecycle.Event.ON_PAUSE -> runCatching { if (mp.isPlaying) mp.pause() }
+                    Lifecycle.Event.ON_RESUME ->
+                        if (state.phase == BattlePhase.BATTLING) {
+                            runCatching { if (!mp.isPlaying) mp.start() }
+                        }
+                    else -> Unit
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            runCatching {
+                activePlayer?.stop()
+                activePlayer?.release()
+            }
+            activePlayer = null
         }
     }
 
@@ -158,6 +241,9 @@ fun PokemonBattleArenaScreen(
                 BattlePhase.BATTLING -> {
                     BattleLiveArenaContent(
                         state = state,
+                        isDaytime = isDaytime,
+                        isMuted = isMuted,
+                        onToggleMute = { isMuted = !isMuted },
                         onSummon = { pkId -> client.summonPokemon(pkId) },
                         onUseSkill = { skill -> client.useSkill(skill) },
                         onSendEmoji = { idx -> client.sendEmoji(idx) },
@@ -296,17 +382,15 @@ private fun BattleMatchmakingView(
 @Composable
 private fun BattleLiveArenaContent(
     state: BattleRealtimeState,
+    isDaytime: Boolean,
+    isMuted: Boolean,
+    onToggleMute: () -> Unit,
     onSummon: (String) -> Unit,
     onUseSkill: (BattleTrainerSkill) -> Unit,
     onSendEmoji: (Int) -> Unit,
     onExit: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    val isDaytime =
-        remember {
-            val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-            hour in 6..17
-        }
 
     var activeAttackId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(state.attackSeq, state.attackingPokemonId) {
@@ -379,6 +463,8 @@ private fun BattleLiveArenaContent(
         // Band 3: Top-Down 10-Tile Tactical Battle Court (weight 1f)
         BattleTopDownCourtBand(
             isDaytime = isDaytime,
+            isMuted = isMuted,
+            onToggleMute = onToggleMute,
             pingMs = state.pingMs,
             myPokemons = state.me.pokemons,
             enemyPokemons = state.enemy.pokemons,
@@ -815,6 +901,8 @@ private fun BattleEnemyRosterBand(
 @Composable
 private fun BattleTopDownCourtBand(
     isDaytime: Boolean,
+    isMuted: Boolean,
+    onToggleMute: () -> Unit,
     pingMs: Int?,
     myPokemons: List<RealtimePokemonState>,
     enemyPokemons: List<RealtimePokemonState>,
@@ -951,12 +1039,35 @@ private fun BattleTopDownCourtBand(
                 }
             }
 
-            // Bottom-left: Quick Emoji toggle + inline strip
+            // Bottom-left: Mute/Unmute BGM button + Quick Emoji toggle
             Row(
                 modifier = Modifier.align(Alignment.BottomStart).padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                Surface(
+                    shape = CircleShape,
+                    color = if (isMuted) cs.surfaceContainerHighest else cs.tertiaryContainer,
+                    contentColor = if (isMuted) cs.onSurfaceVariant else cs.onTertiaryContainer,
+                    modifier =
+                        Modifier
+                            .size(34.dp)
+                            .clip(CircleShape)
+                            .hapticClick { onToggleMute() },
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector =
+                                if (isMuted) {
+                                    SolarIcons.LineDuotone.VolumeCross.imageVector
+                                } else {
+                                    SolarIcons.LineDuotone.VolumeLoud.imageVector
+                                },
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
                 Surface(
                     shape = CircleShape,
                     color = cs.primaryContainer,
