@@ -2,7 +2,9 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.core.cache.UserDiskCache
+import com.uwu.animex.ui.viewmodel.ProfileOtherPokemonViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,11 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,12 +44,8 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import com.uwu.animex.R
-import com.uwu.animex.core.network.runSuspendCatching
-import com.uwu.animex.core.network.toUserMessage
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.BattlePokemon
-import com.uwu.animex.data.user.UserApi
-import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppLoadingIndicator
@@ -69,7 +63,6 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.Gamepad
-import kotlinx.coroutines.launch
 
 @Composable
 fun ProfileOtherPokemonScreen(
@@ -79,18 +72,19 @@ fun ProfileOtherPokemonScreen(
 ) {
     val cs = MaterialTheme.colorScheme
     val backdrop = rememberBlurBackdrop()
-    val scope = rememberCoroutineScope()
-    val myId = UserSession.userId().orEmpty().ifBlank { "0" }
-    val firstPageCacheKey = "other:$myId:${userId.trim()}:1"
-    val initialItems = remember(firstPageCacheKey) { UserDiskCache.peekOtherPokemon(firstPageCacheKey) }
+    val viewModel: ProfileOtherPokemonViewModel =
+        viewModel(
+            key = "other_pokemon:$userId",
+            factory = ProfileOtherPokemonViewModel.factory(userId = userId),
+        )
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
 
-    var items by remember(userId) { mutableStateOf(initialItems ?: emptyList()) }
-    var page by remember(userId) { mutableIntStateOf(1) }
-    var loading by remember(userId) { mutableStateOf(initialItems == null) }
-    var refreshing by remember(userId) { mutableStateOf(false) }
-    var loadingMore by remember(userId) { mutableStateOf(false) }
-    var hasMore by remember(userId) { mutableStateOf(true) }
-    var error by remember(userId) { mutableStateOf<String?>(null) }
+    val items = ui.items
+    val loading = ui.loading
+    val refreshing = ui.refreshing
+    val loadingMore = ui.loadingMore
+    val hasMore = ui.hasMore
+    val error = ui.error
 
     val screenTitle =
         if (username.isNotBlank()) {
@@ -102,61 +96,9 @@ fun ProfileOtherPokemonScreen(
     fun loadFirstPage(
         isPullRefresh: Boolean,
         forceRefresh: Boolean = isPullRefresh,
-    ) {
-        if (isPullRefresh) {
-            refreshing = true
-        } else if (items.isEmpty()) {
-            loading = true
-        }
-        error = null
-        scope.launch {
-            if (!forceRefresh && items.isEmpty()) {
-                UserDiskCache.readStaleOtherPokemon(firstPageCacheKey)?.takeIf { it.isNotEmpty() }?.let { stale ->
-                    items = stale
-                    loading = false
-                }
-            }
-            runSuspendCatching {
-                UserApi.otherProfilePokemon(targetUserId = userId, page = 1, forceRefresh = forceRefresh)
-            }.onSuccess { list ->
-                items = list
-                page = 1
-                hasMore = list.size >= 10
-            }.onFailure { err ->
-                if (items.isEmpty()) {
-                    error = err.toUserMessage()
-                }
-            }
-            loading = false
-            refreshing = false
-        }
-    }
+    ) = viewModel.loadFirstPage(isPullRefresh = isPullRefresh, forceRefresh = forceRefresh)
 
-    fun loadNextPage() {
-        if (loading || refreshing || loadingMore || !hasMore) return
-        val nextPage = page + 1
-        loadingMore = true
-        scope.launch {
-            runSuspendCatching {
-                UserApi.otherProfilePokemon(targetUserId = userId, page = nextPage, forceRefresh = false)
-            }.onSuccess { more ->
-                if (more.isEmpty()) {
-                    hasMore = false
-                } else {
-                    val existing = items.map { "${it.id}:${it.no}" }.toSet()
-                    val filtered = more.filter { "${it.id}:${it.no}" !in existing }
-                    items = items + filtered
-                    page = nextPage
-                    hasMore = more.size >= 10 && filtered.isNotEmpty()
-                }
-            }.onFailure {
-                hasMore = false
-            }
-            loadingMore = false
-        }
-    }
-
-    LaunchedEffect(userId) { loadFirstPage(isPullRefresh = false) }
+    fun loadNextPage() = viewModel.loadNextPage()
 
     Scaffold(
         topBar = {

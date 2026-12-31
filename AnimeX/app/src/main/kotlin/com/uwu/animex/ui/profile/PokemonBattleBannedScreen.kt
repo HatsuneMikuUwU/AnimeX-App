@@ -2,7 +2,9 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.core.cache.UserDiskCache
+import com.uwu.animex.ui.viewmodel.PokemonBattleBannedViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +40,6 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -78,7 +79,6 @@ import com.uwu.animex.ui.common.groupedItemShape
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
-import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 @Composable
@@ -92,101 +92,26 @@ fun PokemonBattleBannedScreen(
     val ctx = LocalPlatformContext.current
     val listState = rememberLazyListState()
 
-    val initialNow = remember { UserDiskCache.peekBattleBanned("now") }
-    val initialNext = remember { UserDiskCache.peekBattleBanned("next") }
-    val initialCandidates = remember { UserDiskCache.peekBattleBanned("list_p1") }
+    val viewModel: PokemonBattleBannedViewModel = viewModel()
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
 
-    var nowBanned by remember { mutableStateOf(initialNow ?: emptyList()) }
-    var nextBanned by remember { mutableStateOf(initialNext ?: emptyList()) }
-    var candidates by remember { mutableStateOf(initialCandidates ?: emptyList()) }
-    var loading by remember {
-        mutableStateOf(initialNow == null && initialNext == null && initialCandidates == null)
-    }
-    var refreshing by remember { mutableStateOf(false) }
-    var loadingMore by remember { mutableStateOf(false) }
-    var hasMore by remember { mutableStateOf(true) }
-    var currentPage by remember { mutableIntStateOf(1) }
-    var error by remember { mutableStateOf<String?>(null) }
+    val nowBanned = ui.nowBanned
+    val nextBanned = ui.nextBanned
+    val candidates = ui.candidates
+    val loading = ui.loading
+    val refreshing = ui.refreshing
+    val loadingMore = ui.loadingMore
+    val hasMore = ui.hasMore
+    val error = ui.error
     var votingId by remember { mutableStateOf<String?>(null) }
     var pendingVotePokemon by remember { mutableStateOf<BattleBannedPokemon?>(null) }
 
     fun load(
         isPullRefresh: Boolean = false,
         forceRefresh: Boolean = isPullRefresh,
-    ) {
-        scope.launch {
-            val hasData = nowBanned.isNotEmpty() || nextBanned.isNotEmpty() || candidates.isNotEmpty()
-            if (isPullRefresh) {
-                refreshing = true
-            } else if (!hasData) {
-                loading = true
-            }
-            error = null
-            if (!forceRefresh && !hasData) {
-                var restored = false
-                UserDiskCache.readStaleBattleBanned("now")?.let {
-                    nowBanned = it
-                    restored = true
-                }
-                UserDiskCache.readStaleBattleBanned("next")?.let {
-                    nextBanned = it
-                    restored = true
-                }
-                UserDiskCache.readStaleBattleBanned("list_p1")?.let {
-                    candidates = it
-                    restored = true
-                }
-                if (restored) loading = false
-            }
-            val nowDeferred = async { runSuspendCatching { UserApi.battleBannedNow(forceRefresh = forceRefresh) } }
-            val nextDeferred = async { runSuspendCatching { UserApi.battleBannedNext(forceRefresh = forceRefresh) } }
-            val listDeferred = async { runSuspendCatching { UserApi.battleBannedList(1, forceRefresh = forceRefresh) } }
+    ) = viewModel.load(isPullRefresh = isPullRefresh, forceRefresh = forceRefresh)
 
-            val nowRes = nowDeferred.await()
-            val nextRes = nextDeferred.await()
-            val listRes = listDeferred.await()
-
-            nowRes.onSuccess { nowBanned = it }
-            nextRes.onSuccess { nextBanned = it }
-            listRes.onSuccess { list ->
-                candidates = list
-                currentPage = 1
-                hasMore = list.isNotEmpty()
-            }
-
-            if (nowRes.isFailure && nextRes.isFailure && listRes.isFailure) {
-                error = listRes.exceptionOrNull()?.message ?: AppStrings.get(R.string.str_server_returned_error)
-            }
-            loading = false
-            refreshing = false
-        }
-    }
-
-    fun loadMore() {
-        if (loading || refreshing || loadingMore || !hasMore) return
-        val nextPage = currentPage + 1
-        loadingMore = true
-        scope.launch {
-            runSuspendCatching { UserApi.battleBannedList(nextPage) }
-                .onSuccess { nextItems ->
-                    val existingIds = candidates.map { it.id }.toHashSet()
-                    val uniqueNew = nextItems.filter { existingIds.add(it.id) }
-                    if (uniqueNew.isEmpty()) {
-                        hasMore = false
-                    } else {
-                        candidates = candidates + uniqueNew
-                        currentPage = nextPage
-                    }
-                }.onFailure {
-                    hasMore = false
-                }
-            loadingMore = false
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        load(isPullRefresh = false)
-    }
+    fun loadMore() = viewModel.loadMore()
 
     Scaffold(
         topBar = {

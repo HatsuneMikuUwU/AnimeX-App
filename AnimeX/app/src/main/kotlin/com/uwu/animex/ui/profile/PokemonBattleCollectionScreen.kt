@@ -2,7 +2,9 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.core.cache.UserDiskCache
+import com.uwu.animex.ui.viewmodel.PokemonBattleCollectionViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,7 +41,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -112,13 +113,14 @@ fun PokemonBattleCollectionScreen(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val myId = UserSession.userId()
+    val viewModel: PokemonBattleCollectionViewModel = viewModel(key = "pokemon_battle_collection:${myId.orEmpty()}")
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
-    val initialList = remember(myId) { UserDiskCache.peekBattlePokemonList(myId) }
-    var pokemonList by remember(myId) { mutableStateOf(initialList ?: emptyList()) }
-    var loading by remember(myId) { mutableStateOf(initialList == null) }
-    var refreshing by remember(myId) { mutableStateOf(false) }
-    var error by remember(myId) { mutableStateOf<String?>(null) }
+    val pokemonList = ui.pokemonList
+    val loading = ui.loading
+    val refreshing = ui.refreshing
+    val error = ui.error
 
     var sortName by rememberSaveable { mutableStateOf(BattleCollectionSort.CP.name) }
     val sort = remember(sortName) { runCatching { BattleCollectionSort.valueOf(sortName) }.getOrDefault(BattleCollectionSort.CP) }
@@ -130,29 +132,7 @@ fun PokemonBattleCollectionScreen(
     fun load(
         isPullRefresh: Boolean = false,
         forceRefresh: Boolean = isPullRefresh,
-    ) {
-        if (isPullRefresh) {
-            refreshing = true
-        } else if (pokemonList.isEmpty()) {
-            loading = true
-        }
-        error = null
-        scope.launch {
-            if (!forceRefresh && pokemonList.isEmpty()) {
-                UserDiskCache.readStaleBattlePokemonList(myId)?.takeIf { it.isNotEmpty() }?.let {
-                    pokemonList = it
-                    loading = false
-                }
-            }
-            runSuspendCatching { UserApi.battlePokemonList(forceRefresh = forceRefresh) }
-                .onSuccess { pokemonList = it }
-                .onFailure { if (pokemonList.isEmpty()) error = it.message }
-            loading = false
-            refreshing = false
-        }
-    }
-
-    LaunchedEffect(myId) { load(isPullRefresh = false) }
+    ) = viewModel.load(isPullRefresh = isPullRefresh, forceRefresh = forceRefresh)
 
     val sortedList =
         remember(pokemonList, sort) {

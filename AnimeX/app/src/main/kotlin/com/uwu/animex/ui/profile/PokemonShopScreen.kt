@@ -2,7 +2,9 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.core.cache.UserDiskCache
+import com.uwu.animex.ui.viewmodel.PokemonShopViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +43,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -107,7 +108,6 @@ import io.github.wolfeleo2.solaricons.lineduotone.Stars
 import io.github.wolfeleo2.solaricons.lineduotone.TagPrice
 import io.github.wolfeleo2.solaricons.lineduotone.TransferHorizontal
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 private const val COIN_TO_GEM_RATE = 500
 
@@ -125,14 +125,13 @@ fun PokemonShopScreen(onBack: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
     val uriHandler = LocalUriHandler.current
     val myId = UserSession.userId()
-    val countryCode = remember { Locale.getDefault().country.ifBlank { "ID" } }
-    val initialShop = remember(myId) { UserDiskCache.peekPokemonShop(myId) }
-    val initialCoins = remember(countryCode) { UserDiskCache.peekCoinPackages(countryCode).orEmpty() }
+    val viewModel: PokemonShopViewModel = viewModel(key = "pokemon_shop:${myId.orEmpty()}")
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
 
-    var loading by remember(myId) { mutableStateOf(initialShop == null) }
-    var refreshing by remember(myId) { mutableStateOf(false) }
-    var error by remember(myId) { mutableStateOf<String?>(null) }
-    var shop by remember(myId) { mutableStateOf(initialShop ?: PokemonShopData()) }
+    val loading = ui.loading
+    val refreshing = ui.refreshing
+    val error = ui.error
+    val shop = ui.shop
     var filterName by rememberSaveable { mutableStateOf(ShopFilter.ALL.name) }
     var filterMenuOpen by remember { mutableStateOf(false) }
     var selectedItem by remember { mutableStateOf<PokemonShopItem?>(null) }
@@ -142,10 +141,10 @@ fun PokemonShopScreen(onBack: () -> Unit) {
     var exchangeBusy by remember { mutableStateOf(false) }
 
     var showBuyCoinSheet by remember { mutableStateOf(false) }
-    var coinLoading by remember { mutableStateOf(false) }
-    var coinError by remember { mutableStateOf<String?>(null) }
-    var coinPackages by remember(countryCode) { mutableStateOf(initialCoins) }
-    var selectedCoinPkgId by remember(countryCode) { mutableStateOf(initialCoins.firstOrNull()?.id) }
+    val coinLoading = ui.coinLoading
+    val coinError = ui.coinError
+    val coinPackages = ui.coinPackages
+    val selectedCoinPkgId = ui.selectedCoinPkgId
     var coinPayBusy by remember { mutableStateOf(false) }
 
     val filter = remember(filterName) { runCatching { ShopFilter.valueOf(filterName) }.getOrDefault(ShopFilter.ALL) }
@@ -153,59 +152,9 @@ fun PokemonShopScreen(onBack: () -> Unit) {
     fun load(
         isPullRefresh: Boolean,
         forceRefresh: Boolean = isPullRefresh,
-    ) {
-        if (isPullRefresh) {
-            refreshing = true
-        } else if (shop.items.isEmpty()) {
-            loading = true
-        }
-        error = null
-        scope.launch {
-            if (!forceRefresh && shop.items.isEmpty()) {
-                UserDiskCache.readStalePokemonShop(myId)?.takeIf { it.items.isNotEmpty() }?.let { stale ->
-                    shop = stale
-                    loading = false
-                }
-            }
-            runSuspendCatching { UserApi.shopPokemon(forceRefresh = forceRefresh) }
-                .onSuccess { shop = it }
-                .onFailure { error = it.message }
-            loading = false
-            refreshing = false
-        }
-    }
+    ) = viewModel.load(isPullRefresh = isPullRefresh, forceRefresh = forceRefresh)
 
-    fun loadCoinPackages(forceRefresh: Boolean = false) {
-        if (coinPackages.isEmpty()) {
-            coinLoading = true
-        }
-        coinError = null
-        scope.launch {
-            if (!forceRefresh && coinPackages.isEmpty()) {
-                UserDiskCache.readStaleCoinPackages(countryCode)?.takeIf { it.isNotEmpty() }?.let { stale ->
-                    coinPackages = stale
-                    if (selectedCoinPkgId == null || stale.none { it.id == selectedCoinPkgId }) {
-                        selectedCoinPkgId = stale.firstOrNull()?.id
-                    }
-                    coinLoading = false
-                }
-            }
-            runSuspendCatching { UserApi.coinPackages(forceRefresh = forceRefresh) }
-                .onSuccess { list ->
-                    coinPackages = list
-                    if (selectedCoinPkgId == null || list.none { it.id == selectedCoinPkgId }) {
-                        selectedCoinPkgId = list.firstOrNull()?.id
-                    }
-                }.onFailure { err ->
-                    if (coinPackages.isEmpty()) {
-                        coinError = err.message ?: AppStrings.get(R.string.str_shop_coin_load_failed)
-                    }
-                }
-            coinLoading = false
-        }
-    }
-
-    LaunchedEffect(myId) { load(isPullRefresh = false) }
+    fun loadCoinPackages(forceRefresh: Boolean = false) = viewModel.loadCoinPackages(forceRefresh = forceRefresh)
 
     val filteredItems =
         remember(shop.items, shop.moneyCoin, shop.moneyGem, filter) {
@@ -552,7 +501,7 @@ fun PokemonShopScreen(onBack: () -> Unit) {
                 loading = coinLoading,
                 error = coinError,
                 paying = coinPayBusy,
-                onSelect = { selectedCoinPkgId = it },
+                onSelect = { viewModel.selectCoinPackage(it) },
                 onRetry = { loadCoinPackages(forceRefresh = true) },
                 onCancel = { if (!coinPayBusy) showBuyCoinSheet = false },
                 onPay = { pkg ->

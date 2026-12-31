@@ -2,7 +2,9 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.core.cache.UserDiskCache
+import com.uwu.animex.ui.viewmodel.PokemonBattleViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -116,7 +118,6 @@ import io.github.wolfeleo2.solaricons.lineduotone.InfoCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Play
 import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Star
-import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -134,20 +135,17 @@ fun PokemonBattleScreen(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val myId = UserSession.userId()
+    val viewModel: PokemonBattleViewModel = viewModel(key = "pokemon_battle:${myId.orEmpty()}")
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
 
     var menuOpen by remember { mutableStateOf(false) }
 
-    val initialInfo = remember(myId) { UserDiskCache.peekBattleInfo(myId) }
-    val initialPokemon = remember(myId) { UserDiskCache.peekBattlePokemonList(myId) }
-    val initialSliders = remember(myId) { UserDiskCache.peekBattleSliders() }
-
-    var info by remember(myId) { mutableStateOf(initialInfo) }
-    var pokemonList by remember(myId) { mutableStateOf(initialPokemon ?: emptyList()) }
-    var sliders by remember(myId) { mutableStateOf(initialSliders ?: emptyList()) }
-
-    var loading by remember(myId) { mutableStateOf(initialInfo == null) }
-    var refreshing by remember(myId) { mutableStateOf(false) }
-    var error by remember(myId) { mutableStateOf<String?>(null) }
+    val info = ui.info
+    val pokemonList = ui.pokemonList
+    val sliders = ui.sliders
+    val loading = ui.loading
+    val refreshing = ui.refreshing
+    val error = ui.error
 
     var editingSlotIndex by remember { mutableStateOf<Int?>(null) }
     var showVsSheet by remember { mutableStateOf(false) }
@@ -159,44 +157,7 @@ fun PokemonBattleScreen(
     fun loadLobby(
         isPullRefresh: Boolean,
         forceRefresh: Boolean = isPullRefresh,
-    ) {
-        if (isPullRefresh) {
-            refreshing = true
-        } else if (info == null) {
-            loading = true
-        }
-        error = null
-        scope.launch {
-            if (!forceRefresh && info == null) {
-                UserDiskCache.readStaleBattleInfo(myId)?.let {
-                    info = it
-                    loading = false
-                }
-                UserDiskCache.readStaleBattlePokemonList(myId)?.let {
-                    pokemonList = it
-                }
-                if (sliders.isEmpty()) {
-                    UserDiskCache.readStaleBattleSliders()?.let {
-                        sliders = it
-                    }
-                }
-            }
-            val infoDeferred = async { runSuspendCatching { UserApi.battleInfo(forceRefresh = forceRefresh) } }
-            val listDeferred = async { runSuspendCatching { UserApi.battlePokemonList(forceRefresh = forceRefresh) } }
-            val sliderDeferred = async { runSuspendCatching { UserApi.battleSliders(forceRefresh = forceRefresh) } }
-            infoDeferred.await()
-                .onSuccess { info = it }
-                .onFailure { if (info == null) error = it.message }
-            listDeferred.await()
-                .onSuccess { pokemonList = it }
-            sliderDeferred.await()
-                .onSuccess { sliders = it }
-            loading = false
-            refreshing = false
-        }
-    }
-
-    LaunchedEffect(myId) { loadLobby(isPullRefresh = false) }
+    ) = viewModel.load(isPullRefresh = isPullRefresh, forceRefresh = forceRefresh)
 
     Scaffold(
         topBar = {

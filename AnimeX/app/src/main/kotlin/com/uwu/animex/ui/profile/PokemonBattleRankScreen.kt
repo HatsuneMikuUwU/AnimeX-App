@@ -2,7 +2,9 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.core.cache.UserDiskCache
+import com.uwu.animex.ui.viewmodel.PokemonBattleRankViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,12 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,10 +39,8 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import com.uwu.animex.R
-import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.BattleRankEntry
-import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AnimatedEmptyState
@@ -64,7 +59,6 @@ import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.CupStar
-import kotlinx.coroutines.launch
 
 @Composable
 fun PokemonBattleRankScreen(
@@ -72,38 +66,16 @@ fun PokemonBattleRankScreen(
     onOpenUser: (userId: String, username: String?, avatar: String?) -> Unit,
 ) {
     val backdrop = rememberBlurBackdrop()
-    val scope = rememberCoroutineScope()
     val myId = UserSession.userId()
+    val viewModel: PokemonBattleRankViewModel = viewModel(key = "pokemon_battle_rank:${myId.orEmpty()}")
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
 
-    val initialRank = remember(myId) { UserDiskCache.peekBattleRankList(myId) }
-    var rankList by remember(myId) { mutableStateOf(initialRank ?: emptyList()) }
-    var loading by remember(myId) { mutableStateOf(initialRank == null) }
-    var refreshing by remember(myId) { mutableStateOf(false) }
-    var error by remember(myId) { mutableStateOf<String?>(null) }
+    val rankList = ui.rankList
+    val loading = ui.loading
+    val refreshing = ui.refreshing
+    val error = ui.error
 
-    fun loadRank(isPullRefresh: Boolean) {
-        if (isPullRefresh) {
-            refreshing = true
-        } else if (rankList.isEmpty()) {
-            loading = true
-        }
-        error = null
-        scope.launch {
-            if (!isPullRefresh && rankList.isEmpty()) {
-                UserDiskCache.readStaleBattleRankList(myId)?.takeIf { it.isNotEmpty() }?.let {
-                    rankList = it
-                    loading = false
-                }
-            }
-            runSuspendCatching { UserApi.battleRankList(forceRefresh = isPullRefresh) }
-                .onSuccess { rankList = it }
-                .onFailure { if (rankList.isEmpty()) error = it.message }
-            loading = false
-            refreshing = false
-        }
-    }
-
-    LaunchedEffect(myId) { loadRank(isPullRefresh = false) }
+    fun loadRank(isPullRefresh: Boolean) = viewModel.load(isPullRefresh = isPullRefresh)
 
     Scaffold(
         topBar = {

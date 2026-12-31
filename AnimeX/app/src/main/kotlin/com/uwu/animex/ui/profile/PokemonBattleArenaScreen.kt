@@ -2,6 +2,8 @@
 
 package com.uwu.animex.ui.profile
 
+import com.uwu.animex.ui.viewmodel.PokemonBattleArenaViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -86,13 +88,11 @@ import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.BattleCombatPopup
 import com.uwu.animex.data.user.BattlePhase
-import com.uwu.animex.data.user.BattleRealtimeClient
 import com.uwu.animex.data.user.BattleRealtimeState
 import com.uwu.animex.data.user.BattleTrainerSkill
 import com.uwu.animex.data.user.RealtimePlayerState
 import com.uwu.animex.data.user.RealtimePokemonState
 import com.uwu.animex.data.user.UserApiCore
-import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppModalBottomSheet
@@ -136,8 +136,13 @@ fun PokemonBattleArenaScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val client = remember(roomId, mode) { BattleRealtimeClient(roomId = roomId, mode = mode) }
-    val state by client.state.collectAsStateWithLifecycle()
+    val viewModel: PokemonBattleArenaViewModel =
+        viewModel(
+            key = "battle_arena:$roomId:$mode",
+            factory = PokemonBattleArenaViewModel.factory(roomId = roomId, mode = mode),
+        )
+    val client = viewModel.client
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val isDaytime =
         remember {
             val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
@@ -146,19 +151,6 @@ fun PokemonBattleArenaScreen(
     var isMuted by remember { mutableStateOf(false) }
     var activePlayer by remember { mutableStateOf<MediaPlayer?>(null) }
     var currentAudioRes by remember { mutableStateOf<Int?>(null) }
-
-    LaunchedEffect(client) {
-        if (UserSession.needsTokenRefresh()) {
-            val _ = runSuspendCatching { UserApiCore.refreshAccessToken() }
-        }
-        client.connect()
-    }
-
-    DisposableEffect(client) {
-        onDispose {
-            client.disconnect()
-        }
-    }
 
     // Play looping Day/Night BGM during BATTLING, and one-shot Win/Lose/Draw jingle on DONE
     LaunchedEffect(state.phase, state.isDraw, state.isVictory, isDaytime) {
@@ -239,15 +231,6 @@ fun PokemonBattleArenaScreen(
             } catch (_: Throwable) {
             }
             activePlayer = null
-        }
-    }
-
-    LaunchedEffect(state.phase) {
-        if (state.phase == BattlePhase.BATTLING) {
-            while (true) {
-                delay(5_000L)
-                client.sendPing()
-            }
         }
     }
 

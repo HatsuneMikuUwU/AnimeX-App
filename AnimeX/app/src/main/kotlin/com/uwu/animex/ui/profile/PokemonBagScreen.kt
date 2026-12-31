@@ -2,7 +2,9 @@
 
 package com.uwu.animex.ui.profile
 
-import com.uwu.animex.core.cache.UserDiskCache
+import com.uwu.animex.ui.viewmodel.PokemonBagViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,7 +42,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -114,11 +115,13 @@ fun PokemonBagScreen(onBack: () -> Unit) {
     val snackbar = remember { SnackbarHostState() }
 
     val myId = UserSession.userId()
-    val initialBag = remember(myId) { UserDiskCache.peekPokemonBag(myId) }
-    var loading by remember(myId) { mutableStateOf(initialBag == null) }
-    var refreshing by remember(myId) { mutableStateOf(false) }
-    var error by remember(myId) { mutableStateOf<String?>(null) }
-    var bag by remember(myId) { mutableStateOf(initialBag ?: PokemonBagData()) }
+    val viewModel: PokemonBagViewModel = viewModel(key = "pokemon_bag:${myId.orEmpty()}")
+    val ui by viewModel.ui.collectAsStateWithLifecycle()
+
+    val loading = ui.loading
+    val refreshing = ui.refreshing
+    val error = ui.error
+    val bag = ui.bag
     var filterName by rememberSaveable { mutableStateOf(BagFilter.ALL.name) }
     var filterMenuOpen by remember { mutableStateOf(false) }
     var selectedItem by remember { mutableStateOf<PokemonBagItem?>(null) }
@@ -129,29 +132,7 @@ fun PokemonBagScreen(onBack: () -> Unit) {
     fun load(
         isPullRefresh: Boolean,
         forceRefresh: Boolean = isPullRefresh,
-    ) {
-        if (isPullRefresh) {
-            refreshing = true
-        } else if (bag.items.isEmpty()) {
-            loading = true
-        }
-        error = null
-        scope.launch {
-            if (!forceRefresh && bag.items.isEmpty()) {
-                UserDiskCache.readStalePokemonBag(myId)?.takeIf { it.items.isNotEmpty() }?.let { stale ->
-                    bag = stale
-                    loading = false
-                }
-            }
-            runSuspendCatching { UserApi.bagPokemon(forceRefresh = forceRefresh) }
-                .onSuccess { bag = it }
-                .onFailure { error = it.message }
-            loading = false
-            refreshing = false
-        }
-    }
-
-    LaunchedEffect(myId) { load(isPullRefresh = false) }
+    ) = viewModel.load(isPullRefresh = isPullRefresh, forceRefresh = forceRefresh)
 
     val filteredItems =
         remember(bag.items, filter) {
@@ -429,7 +410,7 @@ fun PokemonBagScreen(onBack: () -> Unit) {
                     scope.launch {
                         runSuspendCatching { UserApi.usePokemon(sheetItem.id, sheetItem.no) }
                             .onSuccess { msg ->
-                                bag = bag.copy(activeNo = sheetItem.no)
+                                viewModel.setActiveNo(sheetItem.no)
                                 selectedItem = null
                                 snackbar.show(
                                     this,
