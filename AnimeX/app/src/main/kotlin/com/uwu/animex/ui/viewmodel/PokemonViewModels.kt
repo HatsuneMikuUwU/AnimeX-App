@@ -17,7 +17,7 @@ import com.uwu.animex.data.user.BattlePokemon
 import com.uwu.animex.data.user.BattleRankEntry
 import com.uwu.animex.data.user.BattleRealtimeClient
 import com.uwu.animex.data.user.BattleSliderItem
-import com.uwu.animex.data.user.BattleUiState
+import com.uwu.animex.data.user.BattleRealtimeState
 import com.uwu.animex.data.user.CoinPackage
 import com.uwu.animex.data.user.PokemonBagData
 import com.uwu.animex.data.user.PokemonShopData
@@ -41,7 +41,7 @@ class PokemonBattleArenaViewModel(
     mode: String,
 ) : ViewModel() {
     val client = BattleRealtimeClient(roomId = roomId, mode = mode)
-    val state: StateFlow<BattleUiState> = client.state
+    val state: StateFlow<BattleRealtimeState> = client.state
 
     init {
         viewModelScope.launch {
@@ -83,7 +83,7 @@ class PokemonBattleArenaViewModel(
 }
 
 @Immutable
-data class PokemonBattleUiState(
+data class PokemonBattleRealtimeState(
     val info: BattleInfo? = null,
     val pokemonList: List<BattlePokemon> = emptyList(),
     val sliders: List<BattleSliderItem> = emptyList(),
@@ -94,8 +94,8 @@ data class PokemonBattleUiState(
 
 class PokemonBattleViewModel : ViewModel() {
     private val myId = UserSession.userId()
-    private val _ui: MutableStateFlow<PokemonBattleUiState>
-    val ui: StateFlow<PokemonBattleUiState>
+    private val _ui: MutableStateFlow<PokemonBattleRealtimeState>
+    val ui: StateFlow<PokemonBattleRealtimeState>
 
     init {
         val initialInfo = UserDiskCache.peekBattleInfo(myId)
@@ -103,7 +103,7 @@ class PokemonBattleViewModel : ViewModel() {
         val initialSliders = UserDiskCache.peekBattleSliders()
         _ui =
             MutableStateFlow(
-                PokemonBattleUiState(
+                PokemonBattleRealtimeState(
                     info = initialInfo,
                     pokemonList = initialPokemon ?: emptyList(),
                     sliders = initialSliders ?: emptyList(),

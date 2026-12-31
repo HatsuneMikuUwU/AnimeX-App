@@ -102,6 +102,7 @@ fun PokemonBattleBannedScreen(
     val refreshing = ui.refreshing
     val loadingMore = ui.loadingMore
     val hasMore = ui.hasMore
+    val currentPage = ui.currentPage
     val error = ui.error
     var votingId by remember { mutableStateOf<String?>(null) }
     var pendingVotePokemon by remember { mutableStateOf<BattleBannedPokemon?>(null) }
