@@ -27,6 +27,8 @@
     <fields>;
     <init>(...);
 }
+-keep class com.uwu.animex.core.cache.ListEnvelope { *; }
+-keep class com.uwu.animex.core.cache.AnimeinProfileSnapshot { *; }
 -keep class com.uwu.animex.data.model.** { *; }
 -keep class com.uwu.animex.ui.viewmodel.AnimeScoreInfo { *; }
 -keep class com.uwu.animex.ui.viewmodel.Tracker* { *; }
