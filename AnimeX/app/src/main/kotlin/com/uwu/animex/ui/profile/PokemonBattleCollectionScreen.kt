@@ -128,7 +128,10 @@ fun PokemonBattleCollectionScreen(
     var selectedPokemon by remember { mutableStateOf<BattlePokemon?>(null) }
     var actionBusy by remember { mutableStateOf(false) }
 
-    fun load(isPullRefresh: Boolean = false) {
+    fun load(
+        isPullRefresh: Boolean = false,
+        forceRefresh: Boolean = isPullRefresh,
+    ) {
         if (isPullRefresh) {
             refreshing = true
         } else if (pokemonList.isEmpty()) {
@@ -136,13 +139,13 @@ fun PokemonBattleCollectionScreen(
         }
         error = null
         scope.launch {
-            if (!isPullRefresh && pokemonList.isEmpty()) {
+            if (!forceRefresh && pokemonList.isEmpty()) {
                 UserDiskCache.readStaleBattlePokemonList(myId)?.takeIf { it.isNotEmpty() }?.let {
                     pokemonList = it
                     loading = false
                 }
             }
-            runSuspendCatching { UserApi.battlePokemonList(forceRefresh = isPullRefresh) }
+            runSuspendCatching { UserApi.battlePokemonList(forceRefresh = forceRefresh) }
                 .onSuccess { pokemonList = it }
                 .onFailure { if (pokemonList.isEmpty()) error = it.message }
             loading = false
@@ -353,7 +356,7 @@ fun PokemonBattleCollectionScreen(
                                 this,
                                 msg?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_battle_status_updated),
                             )
-                            load(isPullRefresh = true)
+                            load(isPullRefresh = false, forceRefresh = true)
                         }.onFailure { err ->
                             snackbar.show(
                                 this,
@@ -373,7 +376,7 @@ fun PokemonBattleCollectionScreen(
                                     this,
                                     msg?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_battle_upgraded),
                                 )
-                                load(isPullRefresh = true)
+                                load(isPullRefresh = false, forceRefresh = true)
                             }.onFailure { err ->
                                 snackbar.show(
                                     this,
@@ -393,7 +396,7 @@ fun PokemonBattleCollectionScreen(
                                     this,
                                     msg?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_battle_reset_done),
                                 )
-                                load(isPullRefresh = true)
+                                load(isPullRefresh = false, forceRefresh = true)
                             }.onFailure { err ->
                                 snackbar.show(
                                     this,

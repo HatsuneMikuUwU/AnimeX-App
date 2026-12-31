@@ -79,11 +79,14 @@ import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
+import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.BadgeStyle
 import com.uwu.animex.ui.common.BlurContentBox
+import com.uwu.animex.ui.common.DialogCancelButton
+import com.uwu.animex.ui.common.DialogConfirmButton
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
 import com.uwu.animex.ui.common.FloatingBulletinHost
@@ -150,10 +153,14 @@ fun PokemonBattleScreen(
     var editingSlotIndex by remember { mutableStateOf<Int?>(null) }
     var showVsSheet by remember { mutableStateOf(false) }
     var showStreamSheet by remember { mutableStateOf(false) }
+    var pendingConfirmMode by remember { mutableStateOf<String?>(null) }
     var startingMode by remember { mutableStateOf<String?>(null) }
     var actionBusy by remember { mutableStateOf(false) }
 
-    fun loadLobby(isPullRefresh: Boolean) {
+    fun loadLobby(
+        isPullRefresh: Boolean,
+        forceRefresh: Boolean = isPullRefresh,
+    ) {
         if (isPullRefresh) {
             refreshing = true
         } else if (info == null) {
@@ -161,7 +168,7 @@ fun PokemonBattleScreen(
         }
         error = null
         scope.launch {
-            if (!isPullRefresh && info == null) {
+            if (!forceRefresh && info == null) {
                 UserDiskCache.readStaleBattleInfo(myId)?.let {
                     info = it
                     loading = false
@@ -175,9 +182,9 @@ fun PokemonBattleScreen(
                     }
                 }
             }
-            val infoDeferred = async { runSuspendCatching { UserApi.battleInfo(forceRefresh = isPullRefresh) } }
-            val listDeferred = async { runSuspendCatching { UserApi.battlePokemonList(forceRefresh = isPullRefresh) } }
-            val sliderDeferred = async { runSuspendCatching { UserApi.battleSliders(forceRefresh = isPullRefresh) } }
+            val infoDeferred = async { runSuspendCatching { UserApi.battleInfo(forceRefresh = forceRefresh) } }
+            val listDeferred = async { runSuspendCatching { UserApi.battlePokemonList(forceRefresh = forceRefresh) } }
+            val sliderDeferred = async { runSuspendCatching { UserApi.battleSliders(forceRefresh = forceRefresh) } }
             infoDeferred.await()
                 .onSuccess { info = it }
                 .onFailure { if (info == null) error = it.message }
@@ -327,36 +334,10 @@ fun PokemonBattleScreen(
                                         BattleArenaPlayBar(
                                             startingMode = startingMode,
                                             onPlayRank = {
-                                                if (startingMode != null) return@BattleArenaPlayBar
-                                                startingMode = "RANK"
-                                                scope.launch {
-                                                    runSuspendCatching { UserApi.startBattleRank() }
-                                                        .onSuccess { roomId -> onOpenArena(roomId, "RANK") }
-                                                        .onFailure { err ->
-                                                            snackbar.show(
-                                                                this,
-                                                                err.message
-                                                                    ?: AppStrings.get(R.string.str_server_returned_error),
-                                                            )
-                                                        }
-                                                    startingMode = null
-                                                }
+                                                if (startingMode == null) pendingConfirmMode = "RANK"
                                             },
                                             onPlayTraining = {
-                                                if (startingMode != null) return@BattleArenaPlayBar
-                                                startingMode = "TRAINING"
-                                                scope.launch {
-                                                    runSuspendCatching { UserApi.startBattleTraining() }
-                                                        .onSuccess { roomId -> onOpenArena(roomId, "TRAINING") }
-                                                        .onFailure { err ->
-                                                            snackbar.show(
-                                                                this,
-                                                                err.message
-                                                                    ?: AppStrings.get(R.string.str_server_returned_error),
-                                                            )
-                                                        }
-                                                    startingMode = null
-                                                }
+                                                if (startingMode == null) pendingConfirmMode = "TRAINING"
                                             },
                                             onOpenVs = {
                                                 if (startingMode == null) showVsSheet = true
@@ -382,6 +363,80 @@ fun PokemonBattleScreen(
                 }
             }
         }
+    }
+
+    // Confirmation dialog for Rank & Training battle
+    pendingConfirmMode?.let { mode ->
+        val isRank = mode == "RANK"
+        val currentCoin = info?.coin?.ifBlank { "0" } ?: "0"
+        AppDialog(
+            icon = if (isRank) SolarIcons.LineDuotone.CupStar.imageVector else SolarIcons.LineDuotone.Play.imageVector,
+            title =
+                AppStrings.get(
+                    if (isRank) R.string.str_battle_confirm_rank_title else R.string.str_battle_confirm_training_title,
+                ),
+            onDismiss = { pendingConfirmMode = null },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text =
+                            AppStrings.get(
+                                if (isRank) {
+                                    R.string.str_battle_confirm_rank_message
+                                } else {
+                                    R.string.str_battle_confirm_training_message
+                                },
+                            ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = cs.onSurfaceVariant,
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = cs.surfaceContainerHigh,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = AppStrings.get(R.string.str_battle_confirm_coin_label),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = cs.onSurfaceVariant,
+                            )
+                            Text(
+                                text = currentCoin,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = cs.primary,
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                DialogConfirmButton(AppStrings.get(R.string.str_battle_confirm_start)) {
+                    pendingConfirmMode = null
+                    if (startingMode != null) return@DialogConfirmButton
+                    startingMode = mode
+                    scope.launch {
+                        runSuspendCatching {
+                            if (isRank) UserApi.startBattleRank() else UserApi.startBattleTraining()
+                        }.onSuccess { roomId ->
+                            onOpenArena(roomId, mode)
+                        }.onFailure { err ->
+                            snackbar.show(
+                                this,
+                                err.message ?: AppStrings.get(R.string.str_server_returned_error),
+                            )
+                        }
+                        startingMode = null
+                    }
+                }
+            },
+            dismissButton = { DialogCancelButton { pendingConfirmMode = null } },
+        )
     }
 
     // Slot picker bottom sheet
@@ -416,7 +471,7 @@ fun PokemonBattleScreen(
                         this,
                         msg?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_battle_slot_saved),
                     )
-                    loadLobby(isPullRefresh = true)
+                    loadLobby(isPullRefresh = false, forceRefresh = true)
                 }.onFailure { err ->
                     snackbar.show(
                         this,

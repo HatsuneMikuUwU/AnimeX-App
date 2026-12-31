@@ -1646,6 +1646,12 @@
     <string name="str_battle_mode_rank">Ranked</string>
     <string name="str_battle_mode_training">Training</string>
     <string name="str_battle_mode_vs">VS</string>
+    <string name="str_battle_confirm_rank_title">Start Rank Battle?</string>
+    <string name="str_battle_confirm_rank_message">Battle another player to earn BP and climb the leaderboard. Make sure your team is ready.</string>
+    <string name="str_battle_confirm_training_title">Start Training Battle?</string>
+    <string name="str_battle_confirm_training_message">Practice your team strategy without affecting your leaderboard rank.</string>
+    <string name="str_battle_confirm_coin_label">Battle Coin</string>
+    <string name="str_battle_confirm_start">Start</string>
     <string name="str_battle_vs_title">Challenge Player (VS)</string>
     <string name="str_battle_vs_hint">Opponent username</string>
     <string name="str_battle_vs_start">Start VS Battle</string>

@@ -150,7 +150,10 @@ fun PokemonShopScreen(onBack: () -> Unit) {
 
     val filter = remember(filterName) { runCatching { ShopFilter.valueOf(filterName) }.getOrDefault(ShopFilter.ALL) }
 
-    fun load(isPullRefresh: Boolean) {
+    fun load(
+        isPullRefresh: Boolean,
+        forceRefresh: Boolean = isPullRefresh,
+    ) {
         if (isPullRefresh) {
             refreshing = true
         } else if (shop.items.isEmpty()) {
@@ -158,13 +161,13 @@ fun PokemonShopScreen(onBack: () -> Unit) {
         }
         error = null
         scope.launch {
-            if (!isPullRefresh && shop.items.isEmpty()) {
+            if (!forceRefresh && shop.items.isEmpty()) {
                 UserDiskCache.readStalePokemonShop(myId)?.takeIf { it.items.isNotEmpty() }?.let { stale ->
                     shop = stale
                     loading = false
                 }
             }
-            runSuspendCatching { UserApi.shopPokemon(forceRefresh = isPullRefresh) }
+            runSuspendCatching { UserApi.shopPokemon(forceRefresh = forceRefresh) }
                 .onSuccess { shop = it }
                 .onFailure { error = it.message }
             loading = false
@@ -475,7 +478,7 @@ fun PokemonShopScreen(onBack: () -> Unit) {
                                     msg?.takeIf { it.isNotBlank() }
                                         ?: AppStrings.get(R.string.fmt_shop_buy_success, sheetItem.name),
                                 )
-                                load(isPullRefresh = true)
+                                load(isPullRefresh = false, forceRefresh = true)
                             }.onFailure { err ->
                                 snackbar.show(
                                     this,
@@ -518,7 +521,7 @@ fun PokemonShopScreen(onBack: () -> Unit) {
                                     msg?.takeIf { it.isNotBlank() }
                                         ?: AppStrings.get(R.string.str_shop_exchange_success),
                                 )
-                                load(isPullRefresh = true)
+                                load(isPullRefresh = false, forceRefresh = true)
                             }.onFailure { err ->
                                 snackbar.show(
                                     this,

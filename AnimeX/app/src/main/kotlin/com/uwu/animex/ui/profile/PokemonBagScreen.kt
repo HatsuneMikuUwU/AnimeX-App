@@ -127,7 +127,10 @@ fun PokemonBagScreen(onBack: () -> Unit) {
 
     val filter = remember(filterName) { runCatching { BagFilter.valueOf(filterName) }.getOrDefault(BagFilter.ALL) }
 
-    fun load(isPullRefresh: Boolean) {
+    fun load(
+        isPullRefresh: Boolean,
+        forceRefresh: Boolean = isPullRefresh,
+    ) {
         if (isPullRefresh) {
             refreshing = true
         } else if (bag.items.isEmpty()) {
@@ -135,13 +138,13 @@ fun PokemonBagScreen(onBack: () -> Unit) {
         }
         error = null
         scope.launch {
-            if (!isPullRefresh && bag.items.isEmpty()) {
+            if (!forceRefresh && bag.items.isEmpty()) {
                 UserDiskCache.readStalePokemonBag(myId)?.takeIf { it.items.isNotEmpty() }?.let { stale ->
                     bag = stale
                     loading = false
                 }
             }
-            runSuspendCatching { UserApi.bagPokemon(forceRefresh = isPullRefresh) }
+            runSuspendCatching { UserApi.bagPokemon(forceRefresh = forceRefresh) }
                 .onSuccess { bag = it }
                 .onFailure { error = it.message }
             loading = false
@@ -455,7 +458,7 @@ fun PokemonBagScreen(onBack: () -> Unit) {
                                     msg?.takeIf { it.isNotBlank() }
                                         ?: AppStrings.get(R.string.str_bag_evolve_success),
                                 )
-                                load(isPullRefresh = true)
+                                load(isPullRefresh = false, forceRefresh = true)
                             }.onFailure { err ->
                                 snackbar.show(
                                     this,

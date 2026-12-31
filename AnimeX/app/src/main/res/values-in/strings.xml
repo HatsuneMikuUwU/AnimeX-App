@@ -1645,6 +1645,12 @@
     <string name="str_battle_mode_rank">Ranked</string>
     <string name="str_battle_mode_training">Latihan</string>
     <string name="str_battle_mode_vs">VS</string>
+    <string name="str_battle_confirm_rank_title">Mulai Pertandingan Rank?</string>
+    <string name="str_battle_confirm_rank_message">Bertarung melawan pemain lain untuk mendapatkan BP dan naik peringkat. Pastikan timmu sudah siap.</string>
+    <string name="str_battle_confirm_training_title">Mulai Pertandingan Training?</string>
+    <string name="str_battle_confirm_training_message">Latih strategi timmu tanpa memengaruhi poin peringkat.</string>
+    <string name="str_battle_confirm_coin_label">Koin Battle</string>
+    <string name="str_battle_confirm_start">Mulai</string>
     <string name="str_battle_vs_title">Tantang Pemain (VS)</string>
     <string name="str_battle_vs_hint">Username lawan</string>
     <string name="str_battle_vs_start">Mulai Battle VS</string>

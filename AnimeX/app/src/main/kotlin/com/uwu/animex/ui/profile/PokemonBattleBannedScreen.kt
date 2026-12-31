@@ -110,7 +110,10 @@ fun PokemonBattleBannedScreen(
     var votingId by remember { mutableStateOf<String?>(null) }
     var pendingVotePokemon by remember { mutableStateOf<BattleBannedPokemon?>(null) }
 
-    fun load(isPullRefresh: Boolean = false) {
+    fun load(
+        isPullRefresh: Boolean = false,
+        forceRefresh: Boolean = isPullRefresh,
+    ) {
         scope.launch {
             val hasData = nowBanned.isNotEmpty() || nextBanned.isNotEmpty() || candidates.isNotEmpty()
             if (isPullRefresh) {
@@ -119,7 +122,7 @@ fun PokemonBattleBannedScreen(
                 loading = true
             }
             error = null
-            if (!isPullRefresh && !hasData) {
+            if (!forceRefresh && !hasData) {
                 var restored = false
                 UserDiskCache.readStaleBattleBanned("now")?.let {
                     nowBanned = it
@@ -135,9 +138,9 @@ fun PokemonBattleBannedScreen(
                 }
                 if (restored) loading = false
             }
-            val nowDeferred = async { runSuspendCatching { UserApi.battleBannedNow(forceRefresh = isPullRefresh) } }
-            val nextDeferred = async { runSuspendCatching { UserApi.battleBannedNext(forceRefresh = isPullRefresh) } }
-            val listDeferred = async { runSuspendCatching { UserApi.battleBannedList(1, forceRefresh = isPullRefresh) } }
+            val nowDeferred = async { runSuspendCatching { UserApi.battleBannedNow(forceRefresh = forceRefresh) } }
+            val nextDeferred = async { runSuspendCatching { UserApi.battleBannedNext(forceRefresh = forceRefresh) } }
+            val listDeferred = async { runSuspendCatching { UserApi.battleBannedList(1, forceRefresh = forceRefresh) } }
 
             val nowRes = nowDeferred.await()
             val nextRes = nextDeferred.await()
@@ -408,7 +411,7 @@ fun PokemonBattleBannedScreen(
                                     msg?.takeIf { it.isNotBlank() }
                                         ?: AppStrings.get(R.string.str_battle_vote_success),
                                 )
-                                load(isPullRefresh = true)
+                                load(isPullRefresh = false, forceRefresh = true)
                             }.onFailure { err ->
                                 snackbar.show(
                                     this,
