@@ -79,8 +79,20 @@ data class RealtimePokemonState(
                 ?: meta?.fntUrl
                 ?: meta?.avaUrl
                 ?: meta?.no?.takeIf { it.isNotBlank() }?.let { PokemonAvatar.resolveUrl(it) }
+    val backSpriteUrl: String?
+        get() =
+            meta?.bckUrl
+                ?: meta?.fntUrl
+                ?: meta?.avaUrl
+                ?: meta?.no?.takeIf { it.isNotBlank() }?.let { PokemonAvatar.resolveUrl(it) }
+    val frontSpriteUrl: String?
+        get() =
+            meta?.fntUrl
+                ?: meta?.avaUrl
+                ?: meta?.wlkUrl
+                ?: meta?.no?.takeIf { it.isNotBlank() }?.let { PokemonAvatar.resolveUrl(it) }
     val attackSpriteUrl: String?
-        get() = meta?.atkUrl ?: fieldSpriteUrl
+        get() = meta?.atkUrl ?: frontSpriteUrl
 }
 
 data class RealtimePlayerState(
@@ -116,6 +128,8 @@ data class BattleRealtimeState(
     val attackingPokemonId: String? = null,
     val attackSeq: Long = 0L,
     val activeSkillBanner: String? = null,
+    val activeSkillIsEnemy: Boolean = false,
+    val skillSeq: Long = 0L,
     val enemyEmojiIndex: Int? = null,
     val myEmojiIndex: Int? = null,
     val winnerId: String? = null,
@@ -147,6 +161,7 @@ class BattleRealtimeClient(
     private var metaByPokemonId: Map<String, RealtimePokemonMeta> = emptyMap()
     private var popupSeq: Long = 0L
     private var attackSeqCounter: Long = 0L
+    private var skillSeqCounter: Long = 0L
 
     fun connect() {
         val token = UserSession.accessToken()
@@ -472,10 +487,23 @@ class BattleRealtimeClient(
             }
 
             "battle_skill" -> {
-                val skillCode = dataObj.optString("skill", "")
+                val uid = dataObj.optString("userId", "").ifBlank { obj.optString("userId", "") }
+                val skillCode = dataObj.optString("skill", "").ifBlank { obj.optString("skill", "") }
                 val skillTitle = BattleTrainerSkill.fromCode(skillCode)?.title ?: skillCode
                 if (skillTitle.isNotBlank()) {
-                    _state.update { it.copy(activeSkillBanner = skillTitle) }
+                    _state.update { cur ->
+                        val isEnemySkill =
+                            when {
+                                uid.isNotBlank() && cur.me.userId.isNotBlank() -> uid != cur.me.userId
+                                uid.isNotBlank() && myUserId.isNotBlank() -> uid != myUserId
+                                else -> false
+                            }
+                        cur.copy(
+                            activeSkillBanner = skillTitle,
+                            activeSkillIsEnemy = isEnemySkill,
+                            skillSeq = ++skillSeqCounter,
+                        )
+                    }
                 }
             }
 
