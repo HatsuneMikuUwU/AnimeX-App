@@ -549,7 +549,8 @@ class BattleRealtimeClient(
                         .ifBlank { dataObj.optString("targetId", "") }
                         .ifBlank { obj.optString("pokemonId", "") }
                         .ifBlank { obj.optString("targetId", "") }
-                val label = "-$dmg"
+                val cleanDmg = dmg.toString().trim().trimStart('-', '+')
+                val label = if (cleanDmg.isNotEmpty()) "-$cleanDmg" else "-0"
                 _state.update { cur ->
                     val tile = resolvePokemonTile(cur, targetId)
                     val seq = ++popupSeq

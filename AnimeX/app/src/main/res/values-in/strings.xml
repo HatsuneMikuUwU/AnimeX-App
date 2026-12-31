@@ -1691,4 +1691,27 @@
     <string name="str_battle_stream_player_b">Username Pemain B</string>
     <string name="str_battle_stream_start">Tonton Battle</string>
     <string name="fmt_battle_in_slot">Slot %1$d</string>
+    <string name="str_profile_shop">Toko Pokemon</string>
+    <string name="str_profile_shop_subtitle">Beli Pokemon dengan Koin dan Gem</string>
+    <string name="str_shop_filter">Filter Toko</string>
+    <string name="str_shop_filter_all">Semua</string>
+    <string name="str_shop_filter_affordable">Bisa Dibeli</string>
+    <string name="str_shop_filter_coin_only">Koin Saja</string>
+    <string name="str_shop_filter_empty">Tidak ada Pokemon untuk filter ini</string>
+    <string name="str_shop_empty_title">Toko Kosong</string>
+    <string name="str_shop_empty_desc">Belum ada Pokemon yang tersedia di toko saat ini.</string>
+    <string name="str_shop_balance_title">Saldo Anda</string>
+    <string name="fmt_shop_item_count">%1$d Pokemon tersedia</string>
+    <string name="str_shop_coin_label">Koin</string>
+    <string name="str_shop_gem_label">Gem</string>
+    <string name="str_shop_price_coin">Harga Koin</string>
+    <string name="str_shop_price_gem">Harga Gem</string>
+    <string name="str_shop_your_balance">Saldo Anda</string>
+    <string name="fmt_shop_buy_confirm">Yakin ingin membeli %1$s?</string>
+    <string name="fmt_shop_buy_success">Berhasil membeli %1$s</string>
+    <string name="str_shop_buy_failed">Gagal membeli Pokemon</string>
+    <string name="str_shop_buy_now">Beli Sekarang</string>
+    <string name="str_shop_insufficient_coin">Koin tidak cukup untuk membeli Pokemon ini</string>
+    <string name="str_shop_insufficient_gem">Gem tidak cukup untuk membeli Pokemon ini</string>
+    <string name="str_shop_insufficient_both">Koin dan Gem tidak cukup untuk membeli Pokemon ini</string>
 </resources>

@@ -108,6 +108,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.History
 import io.github.wolfeleo2.solaricons.lineduotone.InfoCircle
 import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Star
+import io.github.wolfeleo2.solaricons.lineduotone.TagPrice
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -120,6 +121,7 @@ fun PokemonBattleScreen(
     onOpenBanned: () -> Unit = {},
     onOpenRank: () -> Unit = {},
     onOpenHistory: () -> Unit = {},
+    onOpenShop: () -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme
     val backdrop = rememberBlurBackdrop()
@@ -257,6 +259,20 @@ fun PokemonBattleScreen(
                                 onClick = {
                                     menuOpen = false
                                     showStreamSheet = true
+                                },
+                            )
+                            FloatingGlassMenuItem(
+                                text = { Text(AppStrings.get(R.string.str_profile_shop)) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = SolarIcons.LineDuotone.TagPrice.imageVector,
+                                        contentDescription = null,
+                                        tint = cs.onSurfaceVariant,
+                                    )
+                                },
+                                onClick = {
+                                    menuOpen = false
+                                    onOpenShop()
                                 },
                             )
                         }

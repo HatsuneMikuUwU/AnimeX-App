@@ -1692,4 +1692,27 @@
     <string name="str_battle_stream_player_b">Player B Username</string>
     <string name="str_battle_stream_start">Watch Battle</string>
     <string name="fmt_battle_in_slot">Slot %1$d</string>
+    <string name="str_profile_shop">Pokemon Shop</string>
+    <string name="str_profile_shop_subtitle">Buy Pokemon with Coins and Gems</string>
+    <string name="str_shop_filter">Filter Shop</string>
+    <string name="str_shop_filter_all">All</string>
+    <string name="str_shop_filter_affordable">Affordable</string>
+    <string name="str_shop_filter_coin_only">Coins Only</string>
+    <string name="str_shop_filter_empty">No Pokemon match this filter</string>
+    <string name="str_shop_empty_title">Shop is Empty</string>
+    <string name="str_shop_empty_desc">No Pokemon are currently available in the shop.</string>
+    <string name="str_shop_balance_title">Your Balance</string>
+    <string name="fmt_shop_item_count">%1$d Pokemon available</string>
+    <string name="str_shop_coin_label">Coins</string>
+    <string name="str_shop_gem_label">Gems</string>
+    <string name="str_shop_price_coin">Coin Price</string>
+    <string name="str_shop_price_gem">Gem Price</string>
+    <string name="str_shop_your_balance">Your Balance</string>
+    <string name="fmt_shop_buy_confirm">Are you sure you want to buy %1$s?</string>
+    <string name="fmt_shop_buy_success">Successfully bought %1$s</string>
+    <string name="str_shop_buy_failed">Failed to purchase Pokemon</string>
+    <string name="str_shop_buy_now">Buy Now</string>
+    <string name="str_shop_insufficient_coin">Not enough Coins to buy this Pokemon</string>
+    <string name="str_shop_insufficient_gem">Not enough Gems to buy this Pokemon</string>
+    <string name="str_shop_insufficient_both">Not enough Coins and Gems to buy this Pokemon</string>
 </resources>

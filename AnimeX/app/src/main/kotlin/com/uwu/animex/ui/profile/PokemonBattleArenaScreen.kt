@@ -1623,8 +1623,13 @@ private fun BattleRosterSlotCard(
                             Text(
                                 text = "SUMMON",
                                 style = MaterialTheme.typography.labelSmall,
+                                fontSize = 8.sp,
+                                lineHeight = 9.sp,
+                                letterSpacing = 0.sp,
                                 fontWeight = FontWeight.ExtraBold,
-                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
                             )
                         }
                     } else if (pokemon.isLose) {

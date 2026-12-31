@@ -1,0 +1,123 @@
+package com.uwu.animex.data.user
+
+import com.google.gson.JsonArray
+import com.google.gson.JsonObject
+import com.uwu.animex.ui.common.PokemonAvatar
+
+data class PokemonShopItem(
+    val id: String,
+    val no: String,
+    val name: String,
+    val imageGif: String = "",
+    val priceCoin: Int = 0,
+    val priceGem: Int = 0,
+    val noPokemonEvo: String = "",
+    val discountGem: String = "",
+) {
+    val spriteUrl: String?
+        get() = PokemonAvatar.resolveUrl(imageGif.ifBlank { no })
+
+    val evoSpriteUrl: String?
+        get() = noPokemonEvo.takeIf { it.isNotBlank() && it != "0" }?.let { PokemonAvatar.resolveUrl(it) }
+
+    val formattedNo: String
+        get() {
+            val n = no.trim().toIntOrNull()
+            return if (n != null) "#%03d".format(n) else "#${no.trim()}"
+        }
+
+    fun canAfford(
+        moneyCoin: Int,
+        moneyGem: Int,
+    ): Boolean = moneyCoin >= priceCoin && moneyGem >= priceGem
+}
+
+data class PokemonShopData(
+    val moneyCoin: Int = 0,
+    val moneyGem: Int = 0,
+    val moneyCoinText: String = "0",
+    val moneyGemText: String = "0",
+    val infoReset: String = "",
+    val items: List<PokemonShopItem> = emptyList(),
+)
+
+internal object UserApiShop {
+    private const val PATH_SHOP_POKEMON = "3/2/user/shop/pokemon"
+    private const val PATH_SHOP_BUY = "3/2/user/shop/buy"
+
+    private fun JsonObject.str(name: String): String? = with(UserApiCore) { str(name) }
+
+    private fun JsonObject.intVal(name: String): Int =
+        get(name)?.takeIf { it.isJsonPrimitive }?.let { prim ->
+            runCatching { prim.asInt }.getOrNull()
+                ?: prim.asString.trim().replace(",", "").replace(".", "").toIntOrNull()
+        } ?: 0
+
+    private fun parseShop(root: JsonObject): PokemonShopData {
+        val data = UserApiCore.dataOf(root) ?: root
+        val userObj = data.get("user")?.takeIf { it.isJsonObject }?.asJsonObject
+        val coinText = userObj?.str("money_coin")?.trim()?.takeIf { it.isNotEmpty() } ?: "0"
+        val gemText = userObj?.str("money_gem")?.trim()?.takeIf { it.isNotEmpty() } ?: "0"
+        val coinVal = userObj?.intVal("money_coin") ?: coinText.replace(",", "").replace(".", "").toIntOrNull() ?: 0
+        val gemVal = userObj?.intVal("money_gem") ?: gemText.replace(",", "").replace(".", "").toIntOrNull() ?: 0
+        val infoReset = data.str("info_reset")?.trim().orEmpty().takeIf { it != "-" }.orEmpty()
+
+        val arr: JsonArray? = data.get("pokemon")?.takeIf { it.isJsonArray }?.asJsonArray
+        val items =
+            buildList {
+                if (arr != null) {
+                    for (el in arr) {
+                        val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                        val id = obj.str("id").orEmpty().trim()
+                        val no = obj.str("no").orEmpty().trim()
+                        if (id.isBlank() && no.isBlank()) continue
+                        add(
+                            PokemonShopItem(
+                                id = id.ifBlank { no },
+                                no = no,
+                                name = obj.str("name").orEmpty().trim().ifBlank { "#$no" },
+                                imageGif = obj.str("image_gif").orEmpty().trim(),
+                                priceCoin = obj.intVal("price_coin"),
+                                priceGem = obj.intVal("price_gem"),
+                                noPokemonEvo = obj.str("no_pokemon_evo").orEmpty().trim(),
+                                discountGem = obj.str("discount_gem").orEmpty().trim(),
+                            ),
+                        )
+                    }
+                }
+            }
+
+        return PokemonShopData(
+            moneyCoin = coinVal,
+            moneyGem = gemVal,
+            moneyCoinText = coinText,
+            moneyGemText = gemText,
+            infoReset = infoReset,
+            items = items,
+        )
+    }
+
+    suspend fun shopPokemon(): PokemonShopData {
+        val root =
+            UserApiCore.request(
+                method = "GET",
+                path = PATH_SHOP_POKEMON,
+                authed = true,
+            )
+        return parseShop(root)
+    }
+
+    suspend fun buyPokemon(pokemonId: String): String? {
+        val root =
+            UserApiCore.request(
+                method = "POST",
+                path = PATH_SHOP_BUY,
+                form = mapOf("id_pokemon" to pokemonId),
+                authed = true,
+            )
+        UserDiskCache.clearPokemonBag()
+        UserDiskCache.clearBattleCaches()
+        AnimeinProfileCache.clear()
+        return UserApiCore.messageOf(root)
+    }
+}

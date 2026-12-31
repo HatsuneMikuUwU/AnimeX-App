@@ -933,6 +933,10 @@ object UserApi {
 
     suspend fun evolvePokemon(pokemonId: String): String? = UserApiBag.evolvePokemon(pokemonId)
 
+    suspend fun shopPokemon(): PokemonShopData = UserApiShop.shopPokemon()
+
+    suspend fun buyPokemon(pokemonId: String): String? = UserApiShop.buyPokemon(pokemonId)
+
     suspend fun battleInfo(forceRefresh: Boolean = false): BattleInfo = UserApiBattle.battleInfo(forceRefresh)
 
     suspend fun battlePokemonList(forceRefresh: Boolean = false): List<BattlePokemon> =

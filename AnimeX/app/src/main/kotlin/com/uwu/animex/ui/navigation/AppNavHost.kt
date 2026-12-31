@@ -57,6 +57,7 @@ import com.uwu.animex.ui.profile.AnimeinUserProfileScreen
 import com.uwu.animex.ui.profile.ProfileGalleryScreen
 import com.uwu.animex.ui.profile.ProfileLoveScreen
 import com.uwu.animex.ui.profile.PokemonBagScreen
+import com.uwu.animex.ui.profile.PokemonShopScreen
 import com.uwu.animex.ui.profile.PokemonBattleArenaScreen
 import com.uwu.animex.ui.profile.PokemonBattleBannedScreen
 import com.uwu.animex.ui.profile.PokemonBattleHistoryScreen
@@ -300,6 +301,7 @@ internal fun AppNavHost(
                         onOpenLove = { nav.push(Route.ProfileLove()) },
                         onOpenBag = { nav.push(Route.ProfileBag()) },
                         onOpenBattle = { nav.push(Route.ProfileBattle()) },
+                        onOpenShop = { nav.push(Route.ProfileShop()) },
                     )
                 }
             }
@@ -398,6 +400,13 @@ internal fun AppNavHost(
             entry<Route.ProfileBag>(swipeDismiss = swipeBackDirection) { key ->
                 pages.Page(key) {
                     PokemonBagScreen(
+                        onBack = state::pop,
+                    )
+                }
+            }
+            entry<Route.ProfileShop>(swipeDismiss = swipeBackDirection) { key ->
+                pages.Page(key) {
+                    PokemonShopScreen(
                         onBack = state::pop,
                     )
                 }
