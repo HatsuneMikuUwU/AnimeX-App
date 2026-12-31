@@ -32,14 +32,16 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -378,6 +380,26 @@ fun NotificationCenterScreen(
                                         }
                                         else -> {
                                             val hasClaimable = inbox.items.any { it.hasClaimableBonus }
+                                            val shouldLoadMoreInbox by remember {
+                                                derivedStateOf {
+                                                    val info = inboxState.layoutInfo
+                                                    val total = info.totalItemsCount
+                                                    if (total == 0) return@derivedStateOf false
+                                                    val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+                                                    lastVisible >= total - 4
+                                                }
+                                            }
+                                            LaunchedEffect(
+                                                shouldLoadMoreInbox,
+                                                inbox.hasMore,
+                                                inbox.loadingMore,
+                                                inbox.items.size,
+                                                loggedIn,
+                                            ) {
+                                                if (shouldLoadMoreInbox && inbox.hasMore && !inbox.loadingMore) {
+                                                    viewModel.loadMoreInbox(loggedIn)
+                                                }
+                                            }
                                             LazyColumn(
                                                 state = inboxState,
                                                 contentPadding = contentPadding,
@@ -396,12 +418,20 @@ fun NotificationCenterScreen(
                                                             verticalAlignment = Alignment.CenterVertically,
                                                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                                                         ) {
-                                                            Icon(
-                                                                imageVector = SolarIcons.LineDuotone.Confetti.imageVector,
-                                                                contentDescription = null,
-                                                                tint = cs.primary,
-                                                                modifier = Modifier.size(22.dp),
-                                                            )
+                                                            Surface(
+                                                                shape = MaterialShapes.Cookie9Sided.toShape(),
+                                                                color = cs.primaryContainer,
+                                                                contentColor = cs.onPrimaryContainer,
+                                                                modifier = Modifier.size(40.dp),
+                                                            ) {
+                                                                Box(contentAlignment = Alignment.Center) {
+                                                                    Icon(
+                                                                        imageVector = SolarIcons.LineDuotone.Confetti.imageVector,
+                                                                        contentDescription = null,
+                                                                        modifier = Modifier.size(20.dp),
+                                                                    )
+                                                                }
+                                                            }
                                                             Text(
                                                                 text = AppStrings.get(R.string.str_claim_bonus),
                                                                 style = MaterialTheme.typography.titleSmall,
@@ -461,28 +491,6 @@ fun NotificationCenterScreen(
                                                                 .defaultPlaceholder(),
                                                         )
                                                     }
-                                                } else if (inbox.hasMore) {
-                                                    item(key = "inbox-load-more") {
-                                                        Box(
-                                                            Modifier.fillMaxWidth(),
-                                                            contentAlignment = Alignment.Center,
-                                                        ) {
-                                                            TextButton(
-                                                                onClick = hapticClick {
-                                                                    viewModel.loadMoreInbox(
-                                                                        loggedIn,
-                                                                    )
-                                                                },
-                                                                shapes = ButtonDefaults.shapes(),
-                                                            ) {
-                                                                Text(
-                                                                    AppStrings.get(
-                                                                        R.string.str_load_more,
-                                                                    ),
-                                                                )
-                                                            }
-                                                        }
-                                                    }
                                                 }
                                             }
                                         }
@@ -541,7 +549,7 @@ private fun AnimeinInboxCard(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Surface(
-            shape = CircleShape,
+            shape = MaterialShapes.Cookie9Sided.toShape(),
             color = if (unread) cs.primaryContainer else cs.surfaceContainerHighest,
             contentColor = if (unread) cs.onPrimaryContainer else cs.onSurfaceVariant,
             modifier = Modifier.size(42.dp),
