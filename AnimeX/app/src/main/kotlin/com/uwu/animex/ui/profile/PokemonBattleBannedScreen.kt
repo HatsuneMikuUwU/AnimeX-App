@@ -52,6 +52,7 @@ import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.BattleBannedPokemon
 import com.uwu.animex.data.user.UserApi
+import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.BlurContentBox
@@ -83,10 +84,16 @@ fun PokemonBattleBannedScreen(
     val ctx = LocalPlatformContext.current
     val listState = rememberLazyListState()
 
-    var nowBanned by remember { mutableStateOf<List<BattleBannedPokemon>>(emptyList()) }
-    var nextBanned by remember { mutableStateOf<List<BattleBannedPokemon>>(emptyList()) }
-    var candidates by remember { mutableStateOf<List<BattleBannedPokemon>>(emptyList()) }
-    var loading by remember { mutableStateOf(true) }
+    val initialNow = remember { UserDiskCache.peekBattleBanned("now") }
+    val initialNext = remember { UserDiskCache.peekBattleBanned("next") }
+    val initialCandidates = remember { UserDiskCache.peekBattleBanned("list_p1") }
+
+    var nowBanned by remember { mutableStateOf(initialNow ?: emptyList()) }
+    var nextBanned by remember { mutableStateOf(initialNext ?: emptyList()) }
+    var candidates by remember { mutableStateOf(initialCandidates ?: emptyList()) }
+    var loading by remember {
+        mutableStateOf(initialNow == null && initialNext == null && initialCandidates == null)
+    }
     var refreshing by remember { mutableStateOf(false) }
     var loadingMore by remember { mutableStateOf(false) }
     var hasMore by remember { mutableStateOf(true) }
@@ -96,11 +103,32 @@ fun PokemonBattleBannedScreen(
 
     fun load(isPullRefresh: Boolean = false) {
         scope.launch {
-            if (isPullRefresh) refreshing = true else loading = true
+            val hasData = nowBanned.isNotEmpty() || nextBanned.isNotEmpty() || candidates.isNotEmpty()
+            if (isPullRefresh) {
+                refreshing = true
+            } else if (!hasData) {
+                loading = true
+            }
             error = null
-            val nowDeferred = async { runSuspendCatching { UserApi.battleBannedNow() } }
-            val nextDeferred = async { runSuspendCatching { UserApi.battleBannedNext() } }
-            val listDeferred = async { runSuspendCatching { UserApi.battleBannedList(1) } }
+            if (!isPullRefresh && !hasData) {
+                var restored = false
+                UserDiskCache.readStaleBattleBanned("now")?.let {
+                    nowBanned = it
+                    restored = true
+                }
+                UserDiskCache.readStaleBattleBanned("next")?.let {
+                    nextBanned = it
+                    restored = true
+                }
+                UserDiskCache.readStaleBattleBanned("list_p1")?.let {
+                    candidates = it
+                    restored = true
+                }
+                if (restored) loading = false
+            }
+            val nowDeferred = async { runSuspendCatching { UserApi.battleBannedNow(forceRefresh = isPullRefresh) } }
+            val nextDeferred = async { runSuspendCatching { UserApi.battleBannedNext(forceRefresh = isPullRefresh) } }
+            val listDeferred = async { runSuspendCatching { UserApi.battleBannedList(1, forceRefresh = isPullRefresh) } }
 
             val nowRes = nowDeferred.await()
             val nextRes = nextDeferred.await()

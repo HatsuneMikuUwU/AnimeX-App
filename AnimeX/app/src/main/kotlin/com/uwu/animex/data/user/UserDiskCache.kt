@@ -44,6 +44,14 @@ internal data class BattleHistoryListDiskEnvelope(
     val items: List<BattleHistoryEntry> = emptyList(),
 )
 
+internal data class BattleSliderListDiskEnvelope(
+    val items: List<BattleSliderItem> = emptyList(),
+)
+
+internal data class BattleBannedListDiskEnvelope(
+    val items: List<BattleBannedPokemon> = emptyList(),
+)
+
 internal data class DiscussionListDiskEnvelope(
     val items: List<UserApi.Discussion> = emptyList(),
 )
@@ -75,6 +83,8 @@ object UserDiskCache {
     private val battlePokemonListMem = TtlCache<String, List<BattlePokemon>>(maxEntries = 8, ttlMs = ::stableTtlMs)
     private val battleRankListMem = TtlCache<String, List<BattleRankEntry>>(maxEntries = 8, ttlMs = ::stableTtlMs)
     private val battleHistoryMem = TtlCache<String, List<BattleHistoryEntry>>(maxEntries = 8, ttlMs = ::stableTtlMs)
+    private val battleSlidersMem = TtlCache<String, List<BattleSliderItem>>(maxEntries = 4, ttlMs = ::stableTtlMs)
+    private val battleBannedMem = TtlCache<String, List<BattleBannedPokemon>>(maxEntries = 16, ttlMs = ::stableTtlMs)
     private val discussionMem = TtlCache<String, List<UserApi.Discussion>>(maxEntries = 100, ttlMs = DISCUSSION_TTL_MS)
     private val notificationMem =
         TtlCache<String, List<AnimeinNotification>>(maxEntries = 32, ttlMs = NOTIFICATION_TTL_MS)
@@ -91,6 +101,8 @@ object UserDiskCache {
     private val battlePokemonListDisk = JsonDiskCache("user_battle_pokemon_cache", maxFiles = 16)
     private val battleRankListDisk = JsonDiskCache("user_battle_rank_cache", maxFiles = 16)
     private val battleHistoryDisk = JsonDiskCache("user_battle_history_cache", maxFiles = 16)
+    private val battleSlidersDisk = JsonDiskCache("user_battle_sliders_cache", maxFiles = 8)
+    private val battleBannedDisk = JsonDiskCache("user_battle_banned_cache", maxFiles = 16)
     private val discussionDisk = JsonDiskCache("user_discussion_cache", maxFiles = 512)
     private val notificationDisk = JsonDiskCache("user_notifications_cache", maxFiles = 256)
 
@@ -107,6 +119,8 @@ object UserDiskCache {
         battlePokemonListDisk.init(context)
         battleRankListDisk.init(context)
         battleHistoryDisk.init(context)
+        battleSlidersDisk.init(context)
+        battleBannedDisk.init(context)
         discussionDisk.init(context)
         notificationDisk.init(context)
     }
@@ -516,15 +530,82 @@ object UserDiskCache {
         battleHistoryDisk.write(key, BattleHistoryListDiskEnvelope(items))
     }
 
+    fun peekBattleSliders(): List<BattleSliderItem>? = battleSlidersMem.get("battle_sliders")
+
+    suspend fun readStaleBattleSliders(): List<BattleSliderItem>? {
+        battleSlidersMem.get("battle_sliders")?.let { return it }
+        return battleSlidersDisk
+            .read<BattleSliderListDiskEnvelope>(
+                key = "battle_sliders",
+                type = BattleSliderListDiskEnvelope::class.java,
+                ttlMs = stableStalePeekMs(),
+            )?.items
+    }
+
+    suspend fun getBattleSliders(): List<BattleSliderItem>? {
+        battleSlidersMem.get("battle_sliders")?.let { return it }
+        val fromDisk =
+            battleSlidersDisk
+                .read<BattleSliderListDiskEnvelope>(
+                    key = "battle_sliders",
+                    type = BattleSliderListDiskEnvelope::class.java,
+                    ttlMs = stableTtlMs(),
+                )?.items ?: return null
+        battleSlidersMem.put("battle_sliders", fromDisk)
+        return fromDisk
+    }
+
+    suspend fun putBattleSliders(items: List<BattleSliderItem>) {
+        battleSlidersMem.put("battle_sliders", items)
+        battleSlidersDisk.write("battle_sliders", BattleSliderListDiskEnvelope(items))
+    }
+
+    fun peekBattleBanned(section: String): List<BattleBannedPokemon>? = battleBannedMem.get(section)
+
+    suspend fun readStaleBattleBanned(section: String): List<BattleBannedPokemon>? {
+        battleBannedMem.get(section)?.let { return it }
+        return battleBannedDisk
+            .read<BattleBannedListDiskEnvelope>(
+                key = section,
+                type = BattleBannedListDiskEnvelope::class.java,
+                ttlMs = stableStalePeekMs(),
+            )?.items
+    }
+
+    suspend fun getBattleBanned(section: String): List<BattleBannedPokemon>? {
+        battleBannedMem.get(section)?.let { return it }
+        val fromDisk =
+            battleBannedDisk
+                .read<BattleBannedListDiskEnvelope>(
+                    key = section,
+                    type = BattleBannedListDiskEnvelope::class.java,
+                    ttlMs = stableTtlMs(),
+                )?.items ?: return null
+        battleBannedMem.put(section, fromDisk)
+        return fromDisk
+    }
+
+    suspend fun putBattleBanned(
+        section: String,
+        items: List<BattleBannedPokemon>,
+    ) {
+        battleBannedMem.put(section, items)
+        battleBannedDisk.write(section, BattleBannedListDiskEnvelope(items))
+    }
+
     fun clearBattleCaches() {
         battleInfoMem.clear()
         battlePokemonListMem.clear()
         battleRankListMem.clear()
         battleHistoryMem.clear()
+        battleSlidersMem.clear()
+        battleBannedMem.clear()
         battleInfoDisk.clear()
         battlePokemonListDisk.clear()
         battleRankListDisk.clear()
         battleHistoryDisk.clear()
+        battleSlidersDisk.clear()
+        battleBannedDisk.clear()
     }
 
     suspend fun getDiscussions(key: String): List<UserApi.Discussion>? {
@@ -640,6 +721,8 @@ object UserDiskCache {
         battlePokemonListMem.clear()
         battleRankListMem.clear()
         battleHistoryMem.clear()
+        battleSlidersMem.clear()
+        battleBannedMem.clear()
         discussionMem.clear()
         notificationMem.clear()
     }
@@ -657,6 +740,8 @@ object UserDiskCache {
         battlePokemonListDisk.trim(MAX_DISK_AGE_MS)
         battleRankListDisk.trim(MAX_DISK_AGE_MS)
         battleHistoryDisk.trim(MAX_DISK_AGE_MS)
+        battleSlidersDisk.trim(MAX_DISK_AGE_MS)
+        battleBannedDisk.trim(MAX_DISK_AGE_MS)
         discussionDisk.trim(MAX_DISK_AGE_MS)
         notificationDisk.trim(MAX_DISK_AGE_MS)
     }

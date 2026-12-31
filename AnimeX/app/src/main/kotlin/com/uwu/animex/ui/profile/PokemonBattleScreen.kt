@@ -129,10 +129,11 @@ fun PokemonBattleScreen(
 
     val initialInfo = remember(myId) { UserDiskCache.peekBattleInfo(myId) }
     val initialPokemon = remember(myId) { UserDiskCache.peekBattlePokemonList(myId) }
+    val initialSliders = remember { UserDiskCache.peekBattleSliders() }
 
     var info by remember(myId) { mutableStateOf(initialInfo) }
     var pokemonList by remember(myId) { mutableStateOf(initialPokemon ?: emptyList()) }
-    var sliders by remember(myId) { mutableStateOf<List<BattleSliderItem>>(emptyList()) }
+    var sliders by remember(myId) { mutableStateOf(initialSliders ?: emptyList()) }
 
     var loading by remember(myId) { mutableStateOf(initialInfo == null) }
     var refreshing by remember(myId) { mutableStateOf(false) }
@@ -159,10 +160,15 @@ fun PokemonBattleScreen(
                 UserDiskCache.readStaleBattlePokemonList(myId)?.let {
                     pokemonList = it
                 }
+                if (sliders.isEmpty()) {
+                    UserDiskCache.readStaleBattleSliders()?.let {
+                        sliders = it
+                    }
+                }
             }
             val infoDeferred = async { runSuspendCatching { UserApi.battleInfo(forceRefresh = isPullRefresh) } }
             val listDeferred = async { runSuspendCatching { UserApi.battlePokemonList(forceRefresh = isPullRefresh) } }
-            val sliderDeferred = async { runSuspendCatching { UserApi.battleSliders() } }
+            val sliderDeferred = async { runSuspendCatching { UserApi.battleSliders(forceRefresh = isPullRefresh) } }
             infoDeferred.await()
                 .onSuccess { info = it }
                 .onFailure { if (info == null) error = it.message }

@@ -440,7 +440,10 @@ internal object UserApiBattle {
         return items
     }
 
-    suspend fun battleBannedNow(): List<BattleBannedPokemon> {
+    suspend fun battleBannedNow(forceRefresh: Boolean = false): List<BattleBannedPokemon> {
+        if (!forceRefresh) {
+            UserDiskCache.getBattleBanned("now")?.let { return it }
+        }
         val root =
             UserApiCore.request(
                 method = "GET",
@@ -448,10 +451,15 @@ internal object UserApiBattle {
                 authed = true,
             )
         val data = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
-        return parseBannedGroup(data).ifEmpty { parseBannedGroup(root) }
+        val items = parseBannedGroup(data).ifEmpty { parseBannedGroup(root) }
+        UserDiskCache.putBattleBanned("now", items)
+        return items
     }
 
-    suspend fun battleBannedNext(): List<BattleBannedPokemon> {
+    suspend fun battleBannedNext(forceRefresh: Boolean = false): List<BattleBannedPokemon> {
+        if (!forceRefresh) {
+            UserDiskCache.getBattleBanned("next")?.let { return it }
+        }
         val root =
             UserApiCore.request(
                 method = "GET",
@@ -459,10 +467,18 @@ internal object UserApiBattle {
                 authed = true,
             )
         val data = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
-        return parseBannedGroup(data).ifEmpty { parseBannedGroup(root) }
+        val items = parseBannedGroup(data).ifEmpty { parseBannedGroup(root) }
+        UserDiskCache.putBattleBanned("next", items)
+        return items
     }
 
-    suspend fun battleBannedList(page: Int = 1): List<BattleBannedPokemon> {
+    suspend fun battleBannedList(
+        page: Int = 1,
+        forceRefresh: Boolean = false,
+    ): List<BattleBannedPokemon> {
+        if (page == 1 && !forceRefresh) {
+            UserDiskCache.getBattleBanned("list_p1")?.let { return it }
+        }
         val root =
             UserApiCore.request(
                 method = "GET",
@@ -472,14 +488,19 @@ internal object UserApiBattle {
             )
         val data = UserApiCore.dataOf(root) ?: root
         val arr = firstArray(data, "pokemon", "banned", "list")
-        return buildList {
-            if (arr != null) {
-                for (el in arr) {
-                    val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
-                    parseBanned(obj)?.let(::add)
+        val items =
+            buildList {
+                if (arr != null) {
+                    for (el in arr) {
+                        val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                        parseBanned(obj)?.let(::add)
+                    }
                 }
             }
+        if (page == 1) {
+            UserDiskCache.putBattleBanned("list_p1", items)
         }
+        return items
     }
 
     suspend fun battleVoteBanned(pokemonId: String): String? {
@@ -564,7 +585,10 @@ internal object UserApiBattle {
         return root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
     }
 
-    suspend fun battleSliders(): List<BattleSliderItem> {
+    suspend fun battleSliders(forceRefresh: Boolean = false): List<BattleSliderItem> {
+        if (!forceRefresh) {
+            UserDiskCache.getBattleSliders()?.let { return it }
+        }
         val root =
             UserApiCore.request(
                 method = "GET",
@@ -573,22 +597,25 @@ internal object UserApiBattle {
             )
         val data = UserApiCore.dataOf(root) ?: root
         val arr = firstArray(data, "slider", "list")
-        return buildList {
-            if (arr != null) {
-                for (el in arr) {
-                    val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
-                    val image = str(obj, "image").trim()
-                    if (image.isBlank()) continue
-                    add(
-                        BattleSliderItem(
-                            id = str(obj, "id"),
-                            image = image,
-                            type = str(obj, "type"),
-                            link = str(obj, "link"),
-                        ),
-                    )
+        val items =
+            buildList {
+                if (arr != null) {
+                    for (el in arr) {
+                        val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                        val image = str(obj, "image").trim()
+                        if (image.isBlank()) continue
+                        add(
+                            BattleSliderItem(
+                                id = str(obj, "id"),
+                                image = image,
+                                type = str(obj, "type"),
+                                link = str(obj, "link"),
+                            ),
+                        )
+                    }
                 }
             }
-        }
+        UserDiskCache.putBattleSliders(items)
+        return items
     }
 }

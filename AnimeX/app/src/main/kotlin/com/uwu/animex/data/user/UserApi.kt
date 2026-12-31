@@ -955,11 +955,16 @@ object UserApi {
     suspend fun battleHistory(forceRefresh: Boolean = false): List<BattleHistoryEntry> =
         UserApiBattle.battleHistory(forceRefresh)
 
-    suspend fun battleBannedNow(): List<BattleBannedPokemon> = UserApiBattle.battleBannedNow()
+    suspend fun battleBannedNow(forceRefresh: Boolean = false): List<BattleBannedPokemon> =
+        UserApiBattle.battleBannedNow(forceRefresh = forceRefresh)
 
-    suspend fun battleBannedNext(): List<BattleBannedPokemon> = UserApiBattle.battleBannedNext()
+    suspend fun battleBannedNext(forceRefresh: Boolean = false): List<BattleBannedPokemon> =
+        UserApiBattle.battleBannedNext(forceRefresh = forceRefresh)
 
-    suspend fun battleBannedList(page: Int = 1): List<BattleBannedPokemon> = UserApiBattle.battleBannedList(page)
+    suspend fun battleBannedList(
+        page: Int = 1,
+        forceRefresh: Boolean = false,
+    ): List<BattleBannedPokemon> = UserApiBattle.battleBannedList(page = page, forceRefresh = forceRefresh)
 
     suspend fun battleVoteBanned(pokemonId: String): String? = UserApiBattle.battleVoteBanned(pokemonId)
 
@@ -969,5 +974,6 @@ object UserApi {
 
     suspend fun startBattleVs(username: String): String = UserApiBattle.startBattleVs(username)
 
-    suspend fun battleSliders(): List<BattleSliderItem> = UserApiBattle.battleSliders()
+    suspend fun battleSliders(forceRefresh: Boolean = false): List<BattleSliderItem> =
+        UserApiBattle.battleSliders(forceRefresh = forceRefresh)
 }
