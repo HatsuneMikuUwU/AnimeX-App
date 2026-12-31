@@ -235,7 +235,7 @@ private fun BattleRankRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "${entry.rank.ifBlank { "Trainer" }} \u2022 ${entry.bp} BP",
+                text = "${entry.bp} BP",
                 style = MaterialTheme.typography.bodySmall,
                 color = cs.onSurfaceVariant,
             )
