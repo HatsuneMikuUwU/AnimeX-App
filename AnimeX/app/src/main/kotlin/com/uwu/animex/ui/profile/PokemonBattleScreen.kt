@@ -13,9 +13,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -30,8 +30,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -46,7 +44,6 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -57,7 +54,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -80,6 +76,7 @@ import com.uwu.animex.ui.common.AnimatedEmptyState
 import com.uwu.animex.ui.common.AppDropdownMenu
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppModalBottomSheet
+import com.uwu.animex.ui.common.BadgeStyle
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
@@ -89,7 +86,6 @@ import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
-import com.uwu.animex.ui.common.BadgeStyle
 import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.ShapedIconBadge
 import com.uwu.animex.ui.common.SheetItemSurface
@@ -102,15 +98,13 @@ import com.uwu.animex.ui.common.show
 import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.AddCircle
-import io.github.wolfeleo2.solaricons.lineduotone.Bolt
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.CupStar
 import io.github.wolfeleo2.solaricons.lineduotone.Filter
 import io.github.wolfeleo2.solaricons.lineduotone.ForbiddenCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Gamepad
 import io.github.wolfeleo2.solaricons.lineduotone.History
-import io.github.wolfeleo2.solaricons.lineduotone.MinusCircle
-import io.github.wolfeleo2.solaricons.lineduotone.Restart
+import io.github.wolfeleo2.solaricons.lineduotone.Star
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
@@ -125,6 +119,7 @@ fun PokemonBattleScreen(
     onBack: () -> Unit,
     onOpenUser: (userId: String, username: String?, avatar: String?) -> Unit,
     onOpenArena: (roomId: String, mode: String) -> Unit = { _, _ -> },
+    onOpenCollection: () -> Unit = {},
     onOpenBanned: () -> Unit = {},
 ) {
     val cs = MaterialTheme.colorScheme
@@ -151,11 +146,9 @@ fun PokemonBattleScreen(
     var refreshing by remember(myId) { mutableStateOf(false) }
     var error by remember(myId) { mutableStateOf<String?>(null) }
 
-    var selectedPokemon by remember { mutableStateOf<BattlePokemon?>(null) }
     var editingSlotIndex by remember { mutableStateOf<Int?>(null) }
     var showVsSheet by remember { mutableStateOf(false) }
     var startingMode by remember { mutableStateOf<String?>(null) }
-    var bannedCandidates by remember { mutableStateOf<List<BattleBannedPokemon>>(emptyList()) }
     var actionBusy by remember { mutableStateOf(false) }
 
     fun loadTab(
@@ -300,7 +293,7 @@ fun PokemonBattleScreen(
                 },
             )
         },
-        snackbarHost = { FloatingBulletinHost(snackbar) },
+        snackbarHost = { FloatingBulletinHost(snackbar, backdrop = backdrop) },
         containerColor = screenContainerColor(),
     ) { pad ->
         BlurContentBox(pad, backdrop) {
@@ -333,7 +326,7 @@ fun PokemonBattleScreen(
                                                 start = 16.dp,
                                                 end = 16.dp,
                                                 top = LocalTopInset.current + 16.dp,
-                                                bottom = LocalBottomInset.current + 16.dp,
+                                                bottom = LocalBottomInset.current + 20.dp,
                                             ),
                                         verticalArrangement = Arrangement.spacedBy(12.dp),
                                     ) {
@@ -390,45 +383,16 @@ fun PokemonBattleScreen(
                                                     onClickSlot = { idx -> editingSlotIndex = idx },
                                                 )
                                             }
+                                            item(key = "collection_card") {
+                                                BattleCollectionCard(
+                                                    pokemonList = pokemonList,
+                                                    onClick = onOpenCollection,
+                                                )
+                                            }
                                             item(key = "banned_card") {
                                                 BattleBannedCard(
                                                     banned = currentInfo.banned,
                                                     onVoteClick = onOpenBanned,
-                                                )
-                                            }
-                                        }
-                                        item(key = "collection_header") {
-                                            BattleSectionHeader(
-                                                title = AppStrings.get(R.string.str_battle_pokemon_collection),
-                                                subtitle = "${pokemonList.size}",
-                                            )
-                                        }
-                                        if (pokemonList.isEmpty()) {
-                                            item(key = "collection_empty") {
-                                                Surface(
-                                                    shape = RoundedCornerShape(22.dp),
-                                                    color = cs.surfaceContainer,
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                ) {
-                                                    Text(
-                                                        text = AppStrings.get(R.string.str_battle_pokemon_empty),
-                                                        style = MaterialTheme.typography.bodyMedium,
-                                                        color = cs.onSurfaceVariant,
-                                                        textAlign = TextAlign.Center,
-                                                        modifier = Modifier.padding(20.dp),
-                                                    )
-                                                }
-                                            }
-                                        } else {
-                                            itemsIndexed(
-                                                items = pokemonList,
-                                                key = { i, p -> "pk:${p.id}:$i" },
-                                            ) { index, pk ->
-                                                BattlePokemonRow(
-                                                    pokemon = pk,
-                                                    index = index,
-                                                    count = pokemonList.size,
-                                                    onClick = { selectedPokemon = pk },
                                                 )
                                             }
                                         }
@@ -472,7 +436,7 @@ fun PokemonBattleScreen(
                                                 start = 16.dp,
                                                 end = 16.dp,
                                                 top = LocalTopInset.current + 16.dp,
-                                                bottom = LocalBottomInset.current + 16.dp,
+                                                bottom = LocalBottomInset.current + 20.dp,
                                             ),
                                         verticalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
@@ -529,7 +493,7 @@ fun PokemonBattleScreen(
                                                 start = 16.dp,
                                                 end = 16.dp,
                                                 top = LocalTopInset.current + 16.dp,
-                                                bottom = LocalBottomInset.current + 16.dp,
+                                                bottom = LocalBottomInset.current + 20.dp,
                                             ),
                                         verticalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
@@ -611,87 +575,7 @@ fun PokemonBattleScreen(
         }
     }
 
-    // Pokemon stats & upgrade bottom sheet
-    selectedPokemon?.let { pk ->
-        val sheetState =
-            rememberBottomSheetState(
-                initialValue = SheetValue.Hidden,
-                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-            )
-        AppModalBottomSheet(
-            modifier = Modifier.statusBarsPadding(),
-            onDismissRequest = { if (!actionBusy) selectedPokemon = null },
-            sheetState = sheetState,
-        ) {
-            BattlePokemonStatsSheet(
-                pokemon = pk,
-                busy = actionBusy,
-                onApplyStats = { upHp, upAtk, upDef, upSpd ->
-                    actionBusy = true
-                    scope.launch {
-                        runSuspendCatching {
-                            UserApi.battleStatusUp(pk.id, upHp, upAtk, upDef, upSpd)
-                        }.onSuccess { msg ->
-                            selectedPokemon = null
-                            snackbar.show(
-                                this,
-                                msg?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_battle_status_updated),
-                            )
-                            loadTab(BattleTab.LOBBY, isPullRefresh = true)
-                        }.onFailure { err ->
-                            snackbar.show(
-                                this,
-                                err.message ?: AppStrings.get(R.string.str_server_returned_error),
-                            )
-                        }
-                        actionBusy = false
-                    }
-                },
-                onUpgrade = {
-                    actionBusy = true
-                    scope.launch {
-                        runSuspendCatching { UserApi.battleStatusUpgrade(pk.id) }
-                            .onSuccess { msg ->
-                                selectedPokemon = null
-                                snackbar.show(
-                                    this,
-                                    msg?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_battle_upgraded),
-                                )
-                                loadTab(BattleTab.LOBBY, isPullRefresh = true)
-                            }.onFailure { err ->
-                                snackbar.show(
-                                    this,
-                                    err.message ?: AppStrings.get(R.string.str_server_returned_error),
-                                )
-                            }
-                        actionBusy = false
-                    }
-                },
-                onReset = {
-                    actionBusy = true
-                    scope.launch {
-                        runSuspendCatching { UserApi.battleStatusReset(pk.id) }
-                            .onSuccess { msg ->
-                                selectedPokemon = null
-                                snackbar.show(
-                                    this,
-                                    msg?.takeIf { it.isNotBlank() } ?: AppStrings.get(R.string.str_battle_reset_done),
-                                )
-                                loadTab(BattleTab.LOBBY, isPullRefresh = true)
-                            }.onFailure { err ->
-                                snackbar.show(
-                                    this,
-                                    err.message ?: AppStrings.get(R.string.str_server_returned_error),
-                                )
-                            }
-                        actionBusy = false
-                    }
-                },
-            )
-        }
-    }
-
-    // Banned vote sheet
+    // VS Challenge bottom sheet
     if (showVsSheet) {
         val sheetState =
             rememberBottomSheetState(
@@ -822,63 +706,6 @@ private fun BattleRankHeroCard(info: BattleInfo) {
 }
 
 @Composable
-private fun BattleStatPill(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-) {
-    val cs = MaterialTheme.colorScheme
-    Column(
-        modifier =
-            modifier
-                .clip(RoundedCornerShape(16.dp))
-                .background(cs.surfaceContainerHigh)
-                .padding(vertical = 9.dp, horizontal = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = cs.onSurface,
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = cs.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun BattleSectionHeader(
-    title: String,
-    subtitle: String = "",
-) {
-    val cs = MaterialTheme.colorScheme
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = cs.primary,
-        )
-        if (subtitle.isNotBlank()) {
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.labelSmall,
-                color = cs.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
 private fun BattleSlotsRow(
     slots: List<BattleSlot?>,
     onClickSlot: (Int) -> Unit,
@@ -896,7 +723,8 @@ private fun BattleSlotsRow(
                     Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(22.dp))
-                        .cardBackground().clickable(onClick = hapticClick { onClickSlot(i) })
+                        .cardBackground()
+                        .clickable(onClick = hapticClick { onClickSlot(i) })
                         .padding(horizontal = 8.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -938,6 +766,119 @@ private fun BattleSlotsRow(
                     style = MaterialTheme.typography.labelSmall,
                     color = if (slot != null) cs.primary else cs.onSurfaceVariant,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BattleCollectionCard(
+    pokemonList: List<BattlePokemon>,
+    onClick: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val ctx = LocalPlatformContext.current
+    val totalPoints = remember(pokemonList) { pokemonList.sumOf { it.battlePoint.coerceAtLeast(0) } }
+    val preview = remember(pokemonList) { pokemonList.sortedByDescending { it.battleCp }.take(3) }
+
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .cardBackground()
+                .clickable(onClick = hapticClick { onClick() })
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(cs.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = SolarIcons.LineDuotone.Star.imageVector,
+                    contentDescription = null,
+                    tint = cs.onPrimaryContainer,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = AppStrings.get(R.string.str_battle_pokemon_collection),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.onSurface,
+                )
+                Text(
+                    text =
+                        when {
+                            pokemonList.isEmpty() -> AppStrings.get(R.string.str_battle_pokemon_empty)
+                            totalPoints > 0 -> AppStrings.get(R.string.fmt_battle_collection_summary, pokemonList.size, totalPoints)
+                            else -> AppStrings.get(R.string.fmt_battle_collection_count, pokemonList.size)
+                        },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Surface(
+                color = cs.secondaryContainer,
+                shape = CircleShape,
+            ) {
+                Text(
+                    text = AppStrings.get(R.string.str_battle_manage),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.onSecondaryContainer,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+            }
+        }
+
+        if (preview.isNotEmpty()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                preview.forEach { pk ->
+                    Row(
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(cs.surfaceContainerHigh)
+                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (pk.spriteUrl != null) {
+                            AsyncImage(
+                                model = ImageRequest.Builder(ctx).data(pk.spriteUrl).build(),
+                                contentDescription = pk.name,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.size(28.dp),
+                            )
+                        }
+                        Text(
+                            text = pk.name,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = cs.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
         }
     }
@@ -1048,87 +989,6 @@ private fun BattleBannedCard(
                         )
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BattlePokemonRow(
-    pokemon: BattlePokemon,
-    index: Int,
-    count: Int,
-    onClick: () -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    val ctx = LocalPlatformContext.current
-    val shape = groupedItemShape(index, count)
-
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .cardBackground()
-                .clickable(onClick = hapticClick { onClick() })
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(
-            modifier =
-                Modifier
-                    .size(46.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(cs.surfaceContainerHigh),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (pokemon.spriteUrl != null) {
-                AsyncImage(
-                    model = ImageRequest.Builder(ctx).data(pokemon.spriteUrl).build(),
-                    contentDescription = pokemon.name,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(38.dp),
-                )
-            }
-        }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Text(
-                    text = pokemon.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = cs.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = "Lv.${pokemon.battleLv}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = cs.primary,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-            Text(
-                text = "CP ${pokemon.battleCp} \u2022 HP ${pokemon.hp} \u2022 ATK ${pokemon.atk} \u2022 DEF ${pokemon.def} \u2022 SPD ${pokemon.spd}",
-                style = MaterialTheme.typography.bodySmall,
-                color = cs.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        if (pokemon.battlePoint > 0) {
-            Surface(color = cs.primaryContainer, shape = CircleShape) {
-                Text(
-                    text = "+${pokemon.battlePoint} pt",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = cs.onPrimaryContainer,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                )
             }
         }
     }
@@ -1321,189 +1181,6 @@ private fun BattleSlotPickerSheet(
 }
 
 @Composable
-private fun BattlePokemonStatsSheet(
-    pokemon: BattlePokemon,
-    busy: Boolean,
-    onApplyStats: (upHp: Int, upAtk: Int, upDef: Int, upSpd: Int) -> Unit,
-    onUpgrade: () -> Unit,
-    onReset: () -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    val ctx = LocalPlatformContext.current
-    var addHp by remember(pokemon.id) { mutableIntStateOf(0) }
-    var addAtk by remember(pokemon.id) { mutableIntStateOf(0) }
-    var addDef by remember(pokemon.id) { mutableIntStateOf(0) }
-    var addSpd by remember(pokemon.id) { mutableIntStateOf(0) }
-    val spent = addHp + addAtk + addDef + addSpd
-    val remaining = (pokemon.battlePoint - spent).coerceAtLeast(0)
-
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            Box(
-                modifier =
-                    Modifier
-                        .size(60.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(cs.surfaceContainerHigh),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (pokemon.spriteUrl != null) {
-                    AsyncImage(
-                        model = ImageRequest.Builder(ctx).data(pokemon.spriteUrl).build(),
-                        contentDescription = pokemon.name,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(50.dp),
-                    )
-                }
-            }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = pokemon.name,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = cs.onSurface,
-                )
-                Text(
-                    text = "Lv.${pokemon.battleLv} \u2022 CP ${pokemon.battleCp} \u2022 EXP ${pokemon.battleExp}/${pokemon.battleExpMax}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = cs.onSurfaceVariant,
-                )
-            }
-            Surface(color = cs.primaryContainer, shape = CircleShape) {
-                Text(
-                    text = "$remaining pt",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = cs.onPrimaryContainer,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                )
-            }
-        }
-
-        StatAllocateRow("HP", pokemon.hp, pokemon.hpMax, addHp, remaining > 0) { delta -> addHp = (addHp + delta).coerceAtLeast(0) }
-        StatAllocateRow("ATK", pokemon.atk, pokemon.atkMax, addAtk, remaining > 0) { delta -> addAtk = (addAtk + delta).coerceAtLeast(0) }
-        StatAllocateRow("DEF", pokemon.def, pokemon.defMax, addDef, remaining > 0) { delta -> addDef = (addDef + delta).coerceAtLeast(0) }
-        StatAllocateRow("SPD", pokemon.spd, pokemon.spdMax, addSpd, remaining > 0) { delta -> addSpd = (addSpd + delta).coerceAtLeast(0) }
-
-        Button(
-            onClick = hapticClick { onApplyStats(addHp, addAtk, addDef, addSpd) },
-            enabled = spent > 0 && !busy,
-            shapes = ButtonDefaults.shapes(),
-            modifier = Modifier.fillMaxWidth().height(48.dp),
-        ) {
-            if (busy) {
-                AppLoadingIndicator(Modifier.size(18.dp), color = cs.onPrimary)
-                Spacer(Modifier.width(8.dp))
-            }
-            Text(
-                text = AppStrings.get(R.string.str_battle_apply_stats),
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            FilledTonalButton(
-                onClick = hapticClick { onUpgrade() },
-                enabled = !busy,
-                shapes = ButtonDefaults.shapes(),
-                modifier = Modifier.weight(1f).height(46.dp),
-            ) {
-                Icon(SolarIcons.LineDuotone.Bolt.imageVector, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text =
-                        if (pokemon.battleUpgrade > 0) {
-                            "${AppStrings.get(R.string.str_battle_upgrade)} (${pokemon.battleUpgrade} Gem)"
-                        } else {
-                            AppStrings.get(R.string.str_battle_upgrade)
-                        },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            OutlinedButton(
-                onClick = hapticClick { onReset() },
-                enabled = !busy,
-                shapes = ButtonDefaults.shapes(),
-                modifier = Modifier.height(46.dp),
-            ) {
-                Icon(SolarIcons.LineDuotone.Restart.imageVector, contentDescription = null, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-                Text(AppStrings.get(R.string.str_battle_reset))
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-    }
-}
-
-@Composable
-private fun StatAllocateRow(
-    label: String,
-    current: Int,
-    max: Int,
-    added: Int,
-    canAdd: Boolean,
-    onDelta: (Int) -> Unit,
-) {
-    val cs = MaterialTheme.colorScheme
-    val progress = ((current + added).toFloat() / max.coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = cs.onSurfaceVariant,
-            modifier = Modifier.width(34.dp),
-        )
-        LinearProgressIndicator(
-            progress = { progress },
-            modifier = Modifier.weight(1f).height(7.dp).clip(CircleShape),
-            color = cs.primary,
-            trackColor = cs.surfaceContainerHighest,
-        )
-        Text(
-            text = if (added > 0) "${current + added} (+$added)" else "$current",
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            color = if (added > 0) cs.primary else cs.onSurface,
-            modifier = Modifier.width(62.dp),
-            textAlign = TextAlign.End,
-        )
-        IconButton(
-            onClick = hapticClick { onDelta(-1) },
-            enabled = added > 0,
-            modifier = Modifier.size(28.dp),
-        ) {
-            Icon(SolarIcons.LineDuotone.MinusCircle.imageVector, contentDescription = null, modifier = Modifier.size(20.dp))
-        }
-        IconButton(
-            onClick = hapticClick { onDelta(1) },
-            enabled = canAdd,
-            modifier = Modifier.size(28.dp),
-        ) {
-            Icon(SolarIcons.LineDuotone.AddCircle.imageVector, contentDescription = null, modifier = Modifier.size(20.dp))
-        }
-    }
-}
-
-@Composable
 private fun PokemonBattlePlaceholder() {
     Column(
         modifier =
@@ -1524,6 +1201,14 @@ private fun PokemonBattlePlaceholder() {
                     .clip(RoundedCornerShape(26.dp))
                     .defaultPlaceholder(visible = true),
         )
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(116.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .defaultPlaceholder(visible = true),
+        )
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             repeat(3) {
                 Box(
@@ -1536,13 +1221,13 @@ private fun PokemonBattlePlaceholder() {
                 )
             }
         }
-        repeat(4) { i ->
+        repeat(2) {
             Box(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .height(68.dp)
-                        .clip(groupedItemShape(i, 4))
+                        .height(84.dp)
+                        .clip(RoundedCornerShape(22.dp))
                         .defaultPlaceholder(visible = true),
             )
         }
@@ -1583,88 +1268,87 @@ private fun BattlePlayModeCard(
     onOpenVs: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = cs.surfaceContainer,
-        modifier = Modifier.fillMaxWidth(),
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .cardBackground()
+                .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                ShapedIconBadge(
-                    icon = SolarIcons.LineDuotone.Gamepad.imageVector,
-                    style = BadgeStyle.Default,
-                    size = 38.dp,
-                    iconSize = 20.dp,
+            ShapedIconBadge(
+                icon = SolarIcons.LineDuotone.Gamepad.imageVector,
+                style = BadgeStyle.Default,
+                size = 38.dp,
+                iconSize = 20.dp,
+            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = AppStrings.get(R.string.str_battle_play_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = cs.onSurface,
                 )
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        text = AppStrings.get(R.string.str_battle_play_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = cs.onSurface,
-                    )
-                    Text(
-                        text = AppStrings.get(R.string.str_battle_play_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = cs.onSurfaceVariant,
-                    )
-                }
+                Text(
+                    text = AppStrings.get(R.string.str_battle_play_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                )
             }
+        }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Button(
+                onClick = hapticClick { onPlayRank() },
+                enabled = startingMode == null,
+                shapes = ButtonDefaults.shapes(),
+                modifier = Modifier.weight(1f).height(46.dp),
             ) {
-                Button(
-                    onClick = hapticClick { onPlayRank() },
-                    enabled = startingMode == null,
-                    shapes = ButtonDefaults.shapes(),
-                    modifier = Modifier.weight(1f).height(46.dp),
-                ) {
-                    if (startingMode == "RANK") {
-                        AppLoadingIndicator(Modifier.size(16.dp), color = cs.onPrimary)
-                    } else {
-                        Text(
-                            text = AppStrings.get(R.string.str_battle_mode_rank),
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                        )
-                    }
-                }
-                FilledTonalButton(
-                    onClick = hapticClick { onPlayTraining() },
-                    enabled = startingMode == null,
-                    shapes = ButtonDefaults.shapes(),
-                    modifier = Modifier.weight(1f).height(46.dp),
-                ) {
-                    if (startingMode == "TRAINING") {
-                        AppLoadingIndicator(Modifier.size(16.dp), color = cs.onSecondaryContainer)
-                    } else {
-                        Text(
-                            text = AppStrings.get(R.string.str_battle_mode_training),
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                        )
-                    }
-                }
-                OutlinedButton(
-                    onClick = hapticClick { onOpenVs() },
-                    enabled = startingMode == null,
-                    shapes = ButtonDefaults.shapes(),
-                    modifier = Modifier.height(46.dp),
-                ) {
+                if (startingMode == "RANK") {
+                    AppLoadingIndicator(Modifier.size(16.dp), color = cs.onPrimary)
+                } else {
                     Text(
-                        text = AppStrings.get(R.string.str_battle_mode_vs),
+                        text = AppStrings.get(R.string.str_battle_mode_rank),
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                     )
                 }
+            }
+            FilledTonalButton(
+                onClick = hapticClick { onPlayTraining() },
+                enabled = startingMode == null,
+                shapes = ButtonDefaults.shapes(),
+                modifier = Modifier.weight(1f).height(46.dp),
+            ) {
+                if (startingMode == "TRAINING") {
+                    AppLoadingIndicator(Modifier.size(16.dp), color = cs.onSecondaryContainer)
+                } else {
+                    Text(
+                        text = AppStrings.get(R.string.str_battle_mode_training),
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                }
+            }
+            OutlinedButton(
+                onClick = hapticClick { onOpenVs() },
+                enabled = startingMode == null,
+                shapes = ButtonDefaults.shapes(),
+                modifier = Modifier.height(46.dp),
+            ) {
+                Text(
+                    text = AppStrings.get(R.string.str_battle_mode_vs),
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                )
             }
         }
     }

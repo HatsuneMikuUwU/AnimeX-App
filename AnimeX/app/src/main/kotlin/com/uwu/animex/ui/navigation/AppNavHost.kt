@@ -59,6 +59,7 @@ import com.uwu.animex.ui.profile.ProfileLoveScreen
 import com.uwu.animex.ui.profile.PokemonBagScreen
 import com.uwu.animex.ui.profile.PokemonBattleArenaScreen
 import com.uwu.animex.ui.profile.PokemonBattleBannedScreen
+import com.uwu.animex.ui.profile.PokemonBattleCollectionScreen
 import com.uwu.animex.ui.profile.PokemonBattleScreen
 import com.uwu.animex.ui.profile.ProfileMedalsScreen
 import com.uwu.animex.ui.profile.WaifuScreen
@@ -407,6 +408,7 @@ internal fun AppNavHost(
                         onOpenArena = { roomId, mode ->
                             nav.push(Route.ProfileBattleArena(roomId = roomId, mode = mode))
                         },
+                        onOpenCollection = { nav.push(Route.ProfileBattleCollection()) },
                         onOpenBanned = { nav.push(Route.ProfileBattleBanned()) },
                     )
                 }
@@ -416,6 +418,13 @@ internal fun AppNavHost(
                     PokemonBattleArenaScreen(
                         roomId = key.roomId,
                         mode = key.mode,
+                        onBack = state::pop,
+                    )
+                }
+            }
+            entry<Route.ProfileBattleCollection>(swipeDismiss = swipeBackDirection) { key ->
+                pages.Page(key) {
+                    PokemonBattleCollectionScreen(
                         onBack = state::pop,
                     )
                 }

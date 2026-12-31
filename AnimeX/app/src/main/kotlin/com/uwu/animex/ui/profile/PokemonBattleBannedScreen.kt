@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -120,7 +121,14 @@ fun PokemonBattleBannedScreen(
             FloatingTopBar(
                 backdrop = backdrop,
                 onBack = onBack,
-                title = AppStrings.get(R.string.str_battle_banned_title),
+                title = {
+                    Text(
+                        text = AppStrings.get(R.string.str_battle_banned_title),
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
             )
         },
         snackbarHost = { FloatingBulletinHost(snackbar, backdrop = backdrop) },
@@ -156,17 +164,13 @@ fun PokemonBattleBannedScreen(
                                         top = LocalTopInset.current + 16.dp,
                                         bottom = LocalBottomInset.current + 20.dp,
                                     ),
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
-                                // Section 1: Banned This Week
                                 item(key = "sec_now_header") {
-                                    Text(
-                                        text = AppStrings.get(R.string.str_battle_banned_this_week),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = cs.primary,
-                                        modifier = Modifier.padding(horizontal = 4.dp),
+                                    BattleSectionHeader(
+                                        title = AppStrings.get(R.string.str_battle_banned_this_week),
                                     )
+                                    Spacer(Modifier.height(4.dp))
                                 }
                                 item(key = "sec_now_cards") {
                                     BannedSummaryRow(
@@ -174,17 +178,14 @@ fun PokemonBattleBannedScreen(
                                         emptyText = AppStrings.get(R.string.str_battle_banned_none),
                                         showVotes = false,
                                     )
+                                    Spacer(Modifier.height(10.dp))
                                 }
 
-                                // Section 2: Next Week Leading Candidates
                                 item(key = "sec_next_header") {
-                                    Text(
-                                        text = AppStrings.get(R.string.str_battle_banned_next_week),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = cs.primary,
-                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                                    BattleSectionHeader(
+                                        title = AppStrings.get(R.string.str_battle_banned_next_week),
                                     )
+                                    Spacer(Modifier.height(4.dp))
                                 }
                                 item(key = "sec_next_cards") {
                                     BannedSummaryRow(
@@ -192,27 +193,15 @@ fun PokemonBattleBannedScreen(
                                         emptyText = AppStrings.get(R.string.str_battle_banned_next_empty),
                                         showVotes = true,
                                     )
+                                    Spacer(Modifier.height(10.dp))
                                 }
 
-                                // Section 3: Vote Ban Candidates List
                                 item(key = "sec_vote_header") {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Text(
-                                            text = AppStrings.get(R.string.str_battle_vote_ban_title),
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            color = cs.primary,
-                                        )
-                                        Text(
-                                            text = "${candidates.size}",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = cs.onSurfaceVariant,
-                                        )
-                                    }
+                                    BattleSectionHeader(
+                                        title = AppStrings.get(R.string.str_battle_vote_ban_title),
+                                        subtitle = "${candidates.size}",
+                                    )
+                                    Spacer(Modifier.height(4.dp))
                                 }
 
                                 if (candidates.isEmpty()) {
@@ -272,7 +261,7 @@ fun PokemonBattleBannedScreen(
                                             Box(
                                                 modifier =
                                                     Modifier
-                                                        .size(42.dp)
+                                                        .size(46.dp)
                                                         .clip(RoundedCornerShape(14.dp))
                                                         .background(cs.surfaceContainerHigh),
                                                 contentAlignment = Alignment.Center,
@@ -282,11 +271,11 @@ fun PokemonBattleBannedScreen(
                                                         model = ImageRequest.Builder(ctx).data(item.spriteUrl).build(),
                                                         contentDescription = item.name,
                                                         contentScale = ContentScale.Fit,
-                                                        modifier = Modifier.size(34.dp),
+                                                        modifier = Modifier.size(38.dp),
                                                     )
                                                 }
                                             }
-                                            Column(modifier = Modifier.weight(1f)) {
+                                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                                 Text(
                                                     text = item.name,
                                                     style = MaterialTheme.typography.titleSmall,
@@ -433,15 +422,17 @@ private fun BattleBannedPlaceholder() {
                 )
             }
         }
-        repeat(6) { i ->
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .height(64.dp)
-                        .clip(groupedItemShape(i, 6))
-                        .defaultPlaceholder(visible = true),
-            )
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            repeat(6) { i ->
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(66.dp)
+                            .clip(groupedItemShape(i, 6))
+                            .defaultPlaceholder(visible = true),
+                )
+            }
         }
     }
 }

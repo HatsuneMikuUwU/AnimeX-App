@@ -1664,4 +1664,15 @@
     <string name="str_battle_banned_this_week">Dilarang Minggu Ini</string>
     <string name="str_battle_banned_next_week">Kandidat Minggu Depan</string>
     <string name="str_battle_banned_next_empty">Belum ada kandidat minggu depan</string>
+    <string name="str_battle_manage">Kelola</string>
+    <string name="str_battle_collection_total">Total</string>
+    <string name="str_battle_collection_top_cp">CP Tertinggi</string>
+    <string name="str_battle_collection_points">Poin</string>
+    <string name="str_battle_sort">Urutkan Pokemon</string>
+    <string name="str_battle_sort_cp">CP Tertinggi</string>
+    <string name="str_battle_sort_lv">Level Tertinggi</string>
+    <string name="str_battle_sort_points">Poin Tersedia</string>
+    <string name="str_battle_sort_name">Nama A-Z</string>
+    <string name="fmt_battle_collection_summary">%1$d Pokemon • +%2$d pt</string>
+    <string name="fmt_battle_collection_count">%1$d Pokemon</string>
 </resources>
