@@ -85,7 +85,7 @@ data class BattleRankEntry(
     val pk3: String = "",
 ) {
     val pokemonUrls: List<String>
-        get() = listOf(pk1, pk2, pk3).mapNotNull { raw -> raw.takeIf { it.isNotBlank() }?.let(PokemonAvatar::resolveUrl) }
+        get() = listOf(pk1, pk2, pk3).mapNotNull(::resolveBattlePokemonGifUrl)
 }
 
 data class BattleHistoryEntry(
@@ -104,7 +104,19 @@ data class BattleHistoryEntry(
         get() = status.equals("win", ignoreCase = true) || status == "1"
 
     val pokemonUrls: List<String>
-        get() = listOf(pk1, pk2, pk3).mapNotNull { raw -> raw.takeIf { it.isNotBlank() }?.let(PokemonAvatar::resolveUrl) }
+        get() = listOf(pk1, pk2, pk3).mapNotNull(::resolveBattlePokemonGifUrl)
+}
+
+private val POKEMON_FILE_ID_REGEX = Regex("(?:pk_)?(\d+)(?:\.[a-zA-Z0-9]+)?$")
+
+private fun resolveBattlePokemonGifUrl(raw: String): String? {
+    val clean = raw.trim().takeIf { it.isNotBlank() && !it.equals("null", ignoreCase = true) } ?: return null
+    val fileSegment = clean.substringBefore('?').substringAfterLast('/')
+    val num = POKEMON_FILE_ID_REGEX.find(fileSegment)?.groupValues?.getOrNull(1)
+    if (!num.isNullOrBlank()) {
+        return PokemonAvatar.resolveUrl(num)
+    }
+    return PokemonAvatar.resolveUrl(clean)
 }
 
 internal object UserApiBattle {
