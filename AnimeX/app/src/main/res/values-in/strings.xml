@@ -1725,4 +1725,8 @@
     <string name="str_shop_exchange_now">Tukar Sekarang</string>
     <string name="str_shop_exchange_success">Berhasil menukar 500 Koin menjadi 1 Gem</string>
     <string name="str_shop_exchange_failed">Gagal menukar Koin menjadi Gem</string>
+    <string name="str_battle_team_ready">Tim Siap</string>
+    <string name="str_battle_arena_menu">Menu Arena</string>
+    <string name="str_battle_menu_rank_desc">Leaderboard musim ini</string>
+    <string name="str_battle_menu_history_desc">Catatan pertandingan terakhir</string>
 </resources>
