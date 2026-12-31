@@ -130,7 +130,7 @@ fun ProfileOtherPokemonScreen(
                     error != null && items.isEmpty() -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             ErrorState(
-                                message = error ?: AppStrings.get(R.string.str_server_returned_error),
+                                message = error,
                                 onRetry = { loadFirstPage(isPullRefresh = false, forceRefresh = true) },
                             )
                         }

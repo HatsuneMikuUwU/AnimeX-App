@@ -145,7 +145,7 @@ fun PokemonBattleBannedScreen(
                     error != null && nowBanned.isEmpty() && candidates.isEmpty() -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             ErrorState(
-                                message = error ?: AppStrings.get(R.string.str_server_returned_error),
+                                message = error,
                                 onRetry = { load(isPullRefresh = false) },
                             )
                         }

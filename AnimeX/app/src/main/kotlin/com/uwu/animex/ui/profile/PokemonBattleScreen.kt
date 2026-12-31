@@ -252,7 +252,7 @@ fun PokemonBattleScreen(
                     error != null && currentInfo == null -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             ErrorState(
-                                message = error ?: AppStrings.get(R.string.str_server_returned_error),
+                                message = error,
                                 onRetry = { loadLobby(isPullRefresh = false) },
                             )
                         }

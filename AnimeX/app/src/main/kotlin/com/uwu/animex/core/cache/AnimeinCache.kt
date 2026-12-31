@@ -504,7 +504,7 @@ object AnimeinProfileCache {
                     }
                 }
             } else if (writeGen.get() == gen) {
-                runCatching { f.delete() }
+                val _ = runCatching { f.delete() }
             }
         }
     }
@@ -589,7 +589,7 @@ object AnimeinProfileCache {
         val f = cacheFile ?: return
         ioExecutor.execute {
             if (writeGen.get() != gen) return@execute
-            runCatching { f.delete() }
+            val _ = runCatching { f.delete() }
         }
     }
 
@@ -600,7 +600,7 @@ object AnimeinProfileCache {
             if (writeGen.get() != gen) return@execute
             val json = runCatching { gson.toJson(value) }.getOrNull() ?: return@execute
             if (writeGen.get() != gen) return@execute
-            runCatching {
+            val _ = runCatching {
                 val parent = f.parentFile
                 if (parent != null && !parent.exists()) parent.mkdirs()
                 val tmp = File(parent, "${f.name}.${tmpSeq.incrementAndGet()}.tmp")
