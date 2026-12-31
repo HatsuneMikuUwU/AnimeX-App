@@ -30,8 +30,8 @@ enum class BattleTrainerSkill(
 ) {
     HEAL_ALL("HEAL_ALL", "Full Restore"),
     RESET_ENEMY_MP("RESET_ENEMY_MP", "Mana Break"),
-    BOOST_ENEMY_GRAZE("BOOST_ENEMY_GRAZE", "Instinct"),
-    BOOST_CRIT("BOOST_CRIT", "Weak Point"),
+    BOOST_CRIT("BOOST_CRIT", "Instinct"),
+    BOOST_ENEMY_GRAZE("BOOST_ENEMY_GRAZE", "Weak Point"),
     ;
 
     companion object {
@@ -140,7 +140,9 @@ data class BattleRealtimeState(
     val activeSkillIsEnemy: Boolean = false,
     val skillSeq: Long = 0L,
     val enemyEmojiIndex: Int? = null,
+    val enemyEmojiSeq: Long = 0L,
     val myEmojiIndex: Int? = null,
+    val myEmojiSeq: Long = 0L,
     val winnerId: String? = null,
     val isDraw: Boolean = false,
     val noticeMessage: String? = null,
@@ -168,9 +170,12 @@ class BattleRealtimeClient(
     @Volatile private var pingSentAtMs: Long = 0L
     @Volatile private var assetsRequested = false
     private var metaByPokemonId: Map<String, RealtimePokemonMeta> = emptyMap()
+    private var activeRoomId: String = roomId
     private var popupSeq: Long = 0L
     private var attackSeqCounter: Long = 0L
     private var skillSeqCounter: Long = 0L
+    private var myEmojiSeqCounter: Long = 0L
+    private var enemyEmojiSeqCounter: Long = 0L
 
     fun connect() {
         val token = UserSession.accessToken()
@@ -254,7 +259,7 @@ class BattleRealtimeClient(
         sendEvent(
             "do_battle_summon",
             JSONObject().apply {
-                put("roomId", roomId)
+                put("roomId", activeRoomId)
                 put("pokemonId", pokemonId)
             },
         )
@@ -264,18 +269,18 @@ class BattleRealtimeClient(
         sendEvent(
             "do_battle_skill",
             JSONObject().apply {
-                put("roomId", roomId)
+                put("roomId", activeRoomId)
                 put("skill", skill.code)
             },
         )
     }
 
     fun sendEmoji(emojiIndex: Int) {
-        _state.update { it.copy(myEmojiIndex = emojiIndex) }
+        _state.update { it.copy(myEmojiIndex = emojiIndex, myEmojiSeq = ++myEmojiSeqCounter) }
         sendEvent(
             "do_battle_emoji",
             JSONObject().apply {
-                put("roomId", roomId)
+                put("roomId", activeRoomId)
                 put("emojiIndex", emojiIndex)
             },
         )
@@ -286,7 +291,7 @@ class BattleRealtimeClient(
         sendEvent(
             "do_battle_ping",
             JSONObject().apply {
-                put("roomId", roomId)
+                put("roomId", activeRoomId)
             },
         )
     }
@@ -298,7 +303,7 @@ class BattleRealtimeClient(
             sendEvent(
                 "do_cancel",
                 JSONObject().apply {
-                    put("roomId", roomId)
+                    put("roomId", activeRoomId)
                 },
             )
         }
@@ -362,7 +367,7 @@ class BattleRealtimeClient(
                     sendEvent(
                         "do_wait",
                         JSONObject().apply {
-                            put("roomId", roomId)
+                            put("roomId", activeRoomId)
                         },
                     )
                 }
@@ -420,6 +425,35 @@ class BattleRealtimeClient(
                 }
             }
 
+            "stream_wait" -> {
+                val msg = dataObj.optString("message").ifBlank { obj.optString("message") }.ifBlank { "WAIT" }
+                _state.update { it.copy(phase = BattlePhase.WAITING, statusText = msg) }
+            }
+
+            "stream_joined" -> {
+                _state.update { it.copy(phase = BattlePhase.WAITING, statusText = "STREAM_JOINED") }
+            }
+
+            "stream_ready" -> {
+                val resolvedRoom =
+                    dataObj.optString("roomId", "")
+                        .ifBlank { obj.optString("roomId", "") }
+                if (resolvedRoom.isNotBlank()) {
+                    activeRoomId = resolvedRoom
+                }
+                startLoadingPhase()
+            }
+
+            "stream_failed" -> {
+                val msg = dataObj.optString("message").ifBlank { obj.optString("message") }
+                _state.update {
+                    it.copy(
+                        phase = BattlePhase.ERROR,
+                        errorMessage = msg.ifBlank { "Siaran battle tidak tersedia." },
+                    )
+                }
+            }
+
             "loading_assets" -> {
                 val playersArr = dataObj.optJSONArray("players") ?: obj.optJSONArray("players")
                 if (playersArr != null) {
@@ -435,7 +469,7 @@ class BattleRealtimeClient(
                 sendEvent(
                     "do_loading",
                     JSONObject().apply {
-                        put("roomId", roomId)
+                        put("roomId", activeRoomId)
                         put("loadingProgress", 100)
                     },
                 )
@@ -470,7 +504,7 @@ class BattleRealtimeClient(
                     sendEvent(
                         "get_loading_assets",
                         JSONObject().apply {
-                            put("roomId", roomId)
+                            put("roomId", activeRoomId)
                         },
                     )
                 }
@@ -584,14 +618,22 @@ class BattleRealtimeClient(
             }
 
             "battle_emoji" -> {
-                val uid = dataObj.optString("userId", "")
-                val emojiIdx = dataObj.optInt("emojiIndex", -1)
+                val uid = dataObj.optString("userId", "").ifBlank { obj.optString("userId", "") }
+                val emojiIdx =
+                    if (dataObj.has("emojiIndex")) {
+                        dataObj.optInt("emojiIndex", -1)
+                    } else {
+                        obj.optInt("emojiIndex", -1)
+                    }
                 if (emojiIdx >= 0) {
                     _state.update { cur ->
-                        if (uid.isNotBlank() && uid == cur.me.userId) {
-                            cur.copy(myEmojiIndex = emojiIdx)
+                        val isMe =
+                            uid.isNotBlank() &&
+                                (uid == cur.me.userId || (myUserId.isNotBlank() && uid == myUserId))
+                        if (isMe) {
+                            cur.copy(myEmojiIndex = emojiIdx, myEmojiSeq = ++myEmojiSeqCounter)
                         } else {
-                            cur.copy(enemyEmojiIndex = emojiIdx)
+                            cur.copy(enemyEmojiIndex = emojiIdx, enemyEmojiSeq = ++enemyEmojiSeqCounter)
                         }
                     }
                 }
@@ -637,7 +679,7 @@ class BattleRealtimeClient(
         sendEvent(
             "get_loading_assets",
             JSONObject().apply {
-                put("roomId", roomId)
+                put("roomId", activeRoomId)
             },
         )
     }

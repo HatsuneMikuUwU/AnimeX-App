@@ -116,12 +116,13 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+// Exact ANIMEIN PlayerControler.EMOJI_RES index order: 0=crying, 1=angry, 2=happy, 3=cool
 private val BATTLE_QUICK_EMOJIS =
     listOf(
+        R.drawable.battle_emoji_crying,
+        R.drawable.battle_emoji_angry,
         R.drawable.battle_emoji_happy,
         R.drawable.battle_emoji_cool,
-        R.drawable.battle_emoji_angry,
-        R.drawable.battle_emoji_crying,
     )
 
 @Composable
@@ -283,6 +284,7 @@ fun PokemonBattleArenaScreen(
                 BattlePhase.BATTLING -> {
                     BattleLiveArenaContent(
                         state = state,
+                        isSpectator = mode.equals("STREAM", ignoreCase = true),
                         isDaytime = isDaytime,
                         isMuted = isMuted,
                         onToggleMute = { isMuted = !isMuted },
@@ -300,6 +302,7 @@ fun PokemonBattleArenaScreen(
                 BattlePhase.DONE -> {
                     BattleDoneView(
                         state = state,
+                        mode = mode,
                         onFinish = onBack,
                     )
                 }
@@ -488,6 +491,7 @@ private fun BattleMatchmakingView(
 @Composable
 private fun BattleLiveArenaContent(
     state: BattleRealtimeState,
+    isSpectator: Boolean,
     isDaytime: Boolean,
     isMuted: Boolean,
     onToggleMute: () -> Unit,
@@ -503,7 +507,7 @@ private fun BattleLiveArenaContent(
         val id = state.attackingPokemonId
         if (!id.isNullOrBlank()) {
             activeAttackId = id
-            delay(650L)
+            delay(1500L)
             if (activeAttackId == id) activeAttackId = null
         } else {
             activeAttackId = null
@@ -519,6 +523,26 @@ private fun BattleLiveArenaContent(
             visibleSkillIsEnemy = state.activeSkillIsEnemy
             delay(1600L)
             if (visibleSkillBanner == banner) visibleSkillBanner = null
+        }
+    }
+
+    var visibleMyEmoji by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(state.myEmojiSeq) {
+        val idx = state.myEmojiIndex
+        if (state.myEmojiSeq > 0L && idx != null) {
+            visibleMyEmoji = idx
+            delay(1800L)
+            visibleMyEmoji = null
+        }
+    }
+
+    var visibleEnemyEmoji by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(state.enemyEmojiSeq) {
+        val idx = state.enemyEmojiIndex
+        if (state.enemyEmojiSeq > 0L && idx != null) {
+            visibleEnemyEmoji = idx
+            delay(1800L)
+            visibleEnemyEmoji = null
         }
     }
 
@@ -575,12 +599,13 @@ private fun BattleLiveArenaContent(
         // Band 2: Enemy 3-Slot Roster (left) + Enemy Trainer Card (right)
         BattleEnemyRosterBand(
             enemy = state.enemy,
-            emojiIndex = state.enemyEmojiIndex,
+            emojiIndex = visibleEnemyEmoji,
         )
 
         // Band 3: Top-Down 10-Tile Tactical Battle Court (weight 1f)
         BattleTopDownCourtBand(
             isDaytime = isDaytime,
+            isSpectator = isSpectator,
             isMuted = isMuted,
             onToggleMute = onToggleMute,
             pingMs = state.pingMs,
@@ -596,9 +621,10 @@ private fun BattleLiveArenaContent(
         // Band 4: Player Trainer Card (left, taps for Skill Sheet) + 3 Interactive Summon Cards (right)
         BattlePlayerRosterBand(
             me = state.me,
-            myEmojiIndex = state.myEmojiIndex,
-            onOpenSkills = { showSkillSheet = true },
-            onSummon = onSummon,
+            isSpectator = isSpectator,
+            myEmojiIndex = visibleMyEmoji,
+            onOpenSkills = { if (!isSpectator) showSkillSheet = true },
+            onSummon = { pkId -> if (!isSpectator) onSummon(pkId) },
         )
     }
 
@@ -947,6 +973,7 @@ private fun BattleEnemyRosterBand(
 @Composable
 private fun BattleTopDownCourtBand(
     isDaytime: Boolean,
+    isSpectator: Boolean,
     isMuted: Boolean,
     onToggleMute: () -> Unit,
     pingMs: Int?,
@@ -1025,17 +1052,19 @@ private fun BattleTopDownCourtBand(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 for (tile in 0 until 10) {
-                    val myActive = myPokemons.firstOrNull { it.isPlay && !it.isLose && it.position == tile }
-                    val enemyActive = enemyPokemons.firstOrNull { it.isPlay && !it.isLose && it.position == tile }
+                    val myOnTile = myPokemons.filter { it.isPlay && !it.isLose && it.position == tile }
+                    val enemyOnTile = enemyPokemons.filter { it.isPlay && !it.isLose && it.position == tile }
 
                     Box(
                         modifier = Modifier.weight(1f).height(86.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         // Mirrors MapControler.smali: player faces right (scaleX = -1), enemy faces left (scaleX = +1)
-                        myActive?.let { pk ->
+                        myOnTile.forEachIndexed { idx, pk ->
                             val isAtk = matchesPokemonId(pk.id, attackingPokemonId)
                             val isHit = pk.id.lowercase() in activeHitIds || pk.id.removePrefix("-").lowercase() in activeHitIds
+                            val staggerX = (idx - (myOnTile.lastIndex / 2f)) * 7f
+                            val staggerY = (idx - (myOnTile.lastIndex / 2f)) * -5f
                             ArenaSprite(
                                 url = pk.fieldSpriteUrl,
                                 contentDescription = pk.displayName,
@@ -1043,17 +1072,20 @@ private fun BattleTopDownCourtBand(
                                     Modifier
                                         .size(46.dp)
                                         .graphicsLayer {
-                                            val s = if (isAtk) 1.18f else 1f
-                                            scaleX = -s
-                                            scaleY = s
-                                            translationX = if (isHit) -5f else 0f
+                                            val scale = if (isAtk) 1.18f else 1f
+                                            scaleX = -scale
+                                            scaleY = scale
+                                            translationX = staggerX + if (isHit) -5f else 0f
+                                            translationY = staggerY
                                             alpha = if (isHit) 0.72f else 1f
                                         },
                             )
                         }
-                        enemyActive?.let { pk ->
+                        enemyOnTile.forEachIndexed { idx, pk ->
                             val isAtk = matchesPokemonId(pk.id, attackingPokemonId)
                             val isHit = pk.id.lowercase() in activeHitIds || pk.id.removePrefix("-").lowercase() in activeHitIds
+                            val staggerX = (idx - (enemyOnTile.lastIndex / 2f)) * 7f
+                            val staggerY = (idx - (enemyOnTile.lastIndex / 2f)) * -5f
                             ArenaSprite(
                                 url = pk.fieldSpriteUrl,
                                 contentDescription = pk.displayName,
@@ -1061,10 +1093,11 @@ private fun BattleTopDownCourtBand(
                                     Modifier
                                         .size(46.dp)
                                         .graphicsLayer {
-                                            val s = if (isAtk) 1.18f else 1f
-                                            scaleX = s
-                                            scaleY = s
-                                            translationX = if (isHit) 5f else 0f
+                                            val scale = if (isAtk) 1.18f else 1f
+                                            scaleX = scale
+                                            scaleY = scale
+                                            translationX = staggerX + if (isHit) 5f else 0f
+                                            translationY = staggerY
                                             alpha = if (isHit) 0.72f else 1f
                                         },
                             )
@@ -1122,11 +1155,12 @@ private fun BattleTopDownCourtBand(
             }
 
             // Bottom-right: Direct 4-Emoji Bar (contentEmoji)
-            Surface(
-                shape = CircleShape,
-                color = Color(0xFF0F172A).copy(alpha = 0.62f),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp),
-            ) {
+            if (!isSpectator) {
+                Surface(
+                    shape = CircleShape,
+                    color = Color(0xFF0F172A).copy(alpha = 0.62f),
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp),
+                ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -1141,11 +1175,12 @@ private fun BattleTopDownCourtBand(
                                     .hapticClick { onSendEmoji(idx) },
                             contentAlignment = Alignment.Center,
                         ) {
-                            Image(
-                                painter = painterResource(id = resId),
-                                contentDescription = null,
-                                modifier = Modifier.size(22.dp),
-                            )
+                                Image(
+                                    painter = painterResource(id = resId),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
                         }
                     }
                 }
@@ -1305,6 +1340,7 @@ private fun BattleTopDownCourtBackdrop(
 @Composable
 private fun BattlePlayerRosterBand(
     me: RealtimePlayerState,
+    isSpectator: Boolean,
     myEmojiIndex: Int?,
     onOpenSkills: () -> Unit,
     onSummon: (String) -> Unit,
@@ -1336,7 +1372,7 @@ private fun BattlePlayerRosterBand(
                     skillReady = skillReady,
                     emojiIndex = myEmojiIndex,
                     accentColor = cs.primary,
-                    onClick = onOpenSkills,
+                    onClick = if (isSpectator) null else onOpenSkills,
                     modifier = Modifier.weight(0.32f),
                 )
 
@@ -1354,7 +1390,7 @@ private fun BattlePlayerRosterBand(
                             } else {
                                 0f
                             }
-                        val canSummon = pk != null && !pk.isLose && !pk.isPlay && cooldownSec <= 0f
+                        val canSummon = !isSpectator && pk != null && !pk.isLose && !pk.isPlay && cooldownSec <= 0f
                         BattleRosterSlotCard(
                             pokemon = pk,
                             hpColor = cs.primary,
@@ -1452,9 +1488,11 @@ private fun BattleTrainerPortraitCard(
                             modifier = Modifier.padding(horizontal = 3.dp),
                         )
                     }
-                } else if (rank.isNotBlank() && rank != "0") {
+                }
+                val rankNum = rank.toIntOrNull()
+                if (rankNum != null && rankNum in 1..10) {
                     Text(
-                        text = "#$rank",
+                        text = "#$rankNum",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color(0xFFFDE047),
@@ -1605,33 +1643,37 @@ private fun BattleRosterSlotCard(
                         }
                     }
 
-                    Surface(
-                        shape = RoundedCornerShape(topStart = 8.dp),
-                        color = cs.surfaceContainerLowest.copy(alpha = 0.86f),
-                        modifier = Modifier.align(Alignment.BottomEnd),
-                    ) {
-                        Text(
-                            text = "Lv.${pokemon.meta?.lv ?: 1}",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = cs.onSurface,
-                            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
-                        )
+                    if (pokemon.isPlay || pokemon.isLose) {
+                        Surface(
+                            shape = RoundedCornerShape(topStart = 8.dp),
+                            color = cs.surfaceContainerLowest.copy(alpha = 0.86f),
+                            modifier = Modifier.align(Alignment.BottomEnd),
+                        ) {
+                            Text(
+                                text = "Lv.${pokemon.meta?.lv ?: 1}",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = cs.onSurface,
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                            )
+                        }
                     }
                 }
             }
         }
 
-        // HP bar
+        // HP bar (forced 0 on KO, mirroring PokemonControl.lose)
+        val hpProgress = if (pokemon == null || pokemon.isLose) 0f else pokemon.hpFraction
+        val mpProgress = if (pokemon == null || pokemon.isLose) 0f else pokemon.mpFraction
         LinearProgressIndicator(
-            progress = { pokemon?.hpFraction ?: 0f },
-            color = if ((pokemon?.hpFraction ?: 1f) < 0.3f) cs.error else hpColor,
+            progress = { hpProgress },
+            color = if (hpProgress < 0.3f) cs.error else hpColor,
             trackColor = cs.surfaceContainerHighest.copy(alpha = 0.7f),
             modifier = Modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
         )
         // MP bar
         LinearProgressIndicator(
-            progress = { pokemon?.mpFraction ?: 0f },
+            progress = { mpProgress },
             color = mpColor,
             trackColor = cs.surfaceContainerHighest.copy(alpha = 0.55f),
             modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
@@ -1651,8 +1693,8 @@ private fun BattleTrainerSkillSheet(
         listOf(
             Triple(BattleTrainerSkill.HEAL_ALL, R.string.str_battle_skill_heal_desc, SolarIcons.LineDuotone.CheckCircle.imageVector),
             Triple(BattleTrainerSkill.RESET_ENEMY_MP, R.string.str_battle_skill_mana_desc, SolarIcons.LineDuotone.ForbiddenCircle.imageVector),
-            Triple(BattleTrainerSkill.BOOST_ENEMY_GRAZE, R.string.str_battle_skill_instinct_desc, SolarIcons.LineDuotone.Star.imageVector),
-            Triple(BattleTrainerSkill.BOOST_CRIT, R.string.str_battle_skill_weakpoint_desc, SolarIcons.LineDuotone.Bolt.imageVector),
+            Triple(BattleTrainerSkill.BOOST_CRIT, R.string.str_battle_skill_weakpoint_desc, SolarIcons.LineDuotone.Star.imageVector),
+            Triple(BattleTrainerSkill.BOOST_ENEMY_GRAZE, R.string.str_battle_skill_instinct_desc, SolarIcons.LineDuotone.Bolt.imageVector),
         )
 
     val sheetState =
@@ -1749,6 +1791,7 @@ private fun BattleTrainerSkillSheet(
 @Composable
 private fun BattleDoneView(
     state: BattleRealtimeState,
+    mode: String,
     onFinish: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -1792,15 +1835,47 @@ private fun BattleDoneView(
                     color = cs.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
-                if (state.me.pokemons.isNotEmpty()) {
+                // Mirrors GameControler.smali EXP reward rules: RANK (10/5/0), TRAINING (10/5/1), STREAM (0)
+                val expGain =
+                    when {
+                        mode.equals("STREAM", ignoreCase = true) -> 0
+                        mode.equals("RANK", ignoreCase = true) ->
+                            when {
+                                state.isDraw -> 5
+                                state.isVictory -> 10
+                                else -> 0
+                            }
+                        mode.equals("TRAINING", ignoreCase = true) ->
+                            when {
+                                state.isDraw -> 5
+                                state.isVictory -> 10
+                                else -> 1
+                            }
+                        else -> if (state.isVictory) 10 else if (state.isDraw) 5 else 1
+                    }
+                if (state.me.pokemons.isNotEmpty() && !mode.equals("STREAM", ignoreCase = true)) {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         state.me.pokemons.take(3).forEach { pk ->
+                            val lv = pk.meta?.lv ?: 1
                             val exp = pk.meta?.exp ?: 0
                             val expMax = (pk.meta?.expMax ?: 100).coerceAtLeast(1)
-                            val expFrac = (exp.toFloat() / expMax.toFloat()).coerceIn(0f, 1f)
+                            val newExp = exp + expGain
+                            val gainBadge =
+                                when {
+                                    newExp >= expMax && lv >= 20 -> "MAX LV"
+                                    newExp >= expMax -> "LV UP"
+                                    expGain > 0 -> "+$expGain EXP"
+                                    else -> "+0 EXP"
+                                }
+                            val displayFrac =
+                                when {
+                                    newExp >= expMax && lv >= 20 -> 1f
+                                    newExp >= expMax -> ((newExp - expMax).toFloat() / ((lv + 1) * 10).coerceAtLeast(1).toFloat()).coerceIn(0f, 1f)
+                                    else -> (newExp.toFloat() / expMax.toFloat()).coerceIn(0f, 1f)
+                                }
                             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -1808,7 +1883,7 @@ private fun BattleDoneView(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Text(
-                                        text = pk.displayName,
+                                        text = "${pk.displayName}  Lv.$lv",
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.Bold,
                                         color = cs.onSurface,
@@ -1817,15 +1892,15 @@ private fun BattleDoneView(
                                         modifier = Modifier.weight(1f),
                                     )
                                     Text(
-                                        text = "Lv.${pk.meta?.lv ?: 1}  •  $exp/$expMax EXP",
+                                        text = gainBadge,
                                         style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = cs.onSurfaceVariant,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = if (newExp >= expMax) cs.tertiary else cs.primary,
                                     )
                                 }
                                 LinearProgressIndicator(
-                                    progress = { expFrac },
-                                    color = cs.primary,
+                                    progress = { displayFrac },
+                                    color = if (newExp >= expMax) cs.tertiary else cs.primary,
                                     trackColor = cs.surfaceContainerHighest,
                                     modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
                                 )
