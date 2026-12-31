@@ -445,7 +445,7 @@ internal object UserApiBattle {
     }
 
     private fun extractRoomId(root: JsonObject): String {
-        val data = UserApiCore.dataObject(root)
+        val data = root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
         val roomId =
             data?.str("id_room")
                 ?: data?.str("roomId")
@@ -500,6 +500,6 @@ internal object UserApiBattle {
                 query = mapOf("id_room" to roomId),
                 authed = true,
             )
-        return UserApiCore.dataObject(root)
+        return root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
     }
 }
