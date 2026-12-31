@@ -115,9 +115,11 @@ data class BattleCombatPopup(
     val id: Long,
     val text: String,
     val tileIndex: Int? = null,
+    val targetPokemonId: String? = null,
     val isCrit: Boolean = false,
     val isGraze: Boolean = false,
     val isMiss: Boolean = false,
+    val jitterDp: Float = 0f,
 )
 
 data class BattleRealtimeState(
@@ -131,7 +133,7 @@ data class BattleRealtimeState(
     val pingMs: Int? = null,
     val me: RealtimePlayerState = RealtimePlayerState(),
     val enemy: RealtimePlayerState = RealtimePlayerState(isEnemy = true),
-    val lastPopup: BattleCombatPopup? = null,
+    val combatPopups: List<BattleCombatPopup> = emptyList(),
     val attackingPokemonId: String? = null,
     val attackSeq: Long = 0L,
     val activeSkillBanner: String? = null,
@@ -305,6 +307,16 @@ class BattleRealtimeClient(
 
     fun clearNotice() {
         _state.update { it.copy(noticeMessage = null) }
+    }
+
+    fun dismissPopup(popupId: Long) {
+        _state.update { cur ->
+            if (cur.combatPopups.none { it.id == popupId }) {
+                cur
+            } else {
+                cur.copy(combatPopups = cur.combatPopups.filterNot { it.id == popupId })
+            }
+        }
     }
 
     fun disconnect() {
@@ -490,31 +502,35 @@ class BattleRealtimeClient(
             }
 
             "battle_attack_damage" -> {
-                val dmg = dataObj.optInt("damage", 0)
-                val isCrit = dataObj.optBoolean("isCrit", false)
-                val isGraze = dataObj.optBoolean("isGraze", false)
+                val dmg =
+                    if (dataObj.has("damage")) {
+                        dataObj.optInt("damage", 0)
+                    } else {
+                        obj.optInt("damage", 0)
+                    }
+                val isCrit = optFlag(dataObj, obj, "isCrit")
+                val isGraze = optFlag(dataObj, obj, "isGraze")
                 val targetId =
                     dataObj.optString("pokemonId", "")
                         .ifBlank { dataObj.optString("targetId", "") }
                         .ifBlank { obj.optString("pokemonId", "") }
-                val label =
-                    when {
-                        isCrit -> "CRIT -$dmg"
-                        isGraze -> "GRAZE -$dmg"
-                        else -> "-$dmg"
-                    }
+                        .ifBlank { obj.optString("targetId", "") }
+                val label = "-$dmg"
                 _state.update { cur ->
                     val tile = resolvePokemonTile(cur, targetId)
-                    cur.copy(
-                        lastPopup =
-                            BattleCombatPopup(
-                                id = ++popupSeq,
-                                text = label,
-                                tileIndex = tile,
-                                isCrit = isCrit,
-                                isGraze = isGraze,
-                            ),
-                    )
+                    val seq = ++popupSeq
+                    val jitter = ((seq % 5L).toInt() - 2) * 3f
+                    val nextPopup =
+                        BattleCombatPopup(
+                            id = seq,
+                            text = label,
+                            tileIndex = tile,
+                            targetPokemonId = targetId.ifBlank { null },
+                            isCrit = isCrit,
+                            isGraze = isGraze,
+                            jitterDp = jitter,
+                        )
+                    cur.copy(combatPopups = (cur.combatPopups + nextPopup).takeLast(12))
                 }
             }
 
@@ -523,17 +539,21 @@ class BattleRealtimeClient(
                     dataObj.optString("pokemonId", "")
                         .ifBlank { dataObj.optString("targetId", "") }
                         .ifBlank { obj.optString("pokemonId", "") }
+                        .ifBlank { obj.optString("targetId", "") }
                 _state.update { cur ->
                     val tile = resolvePokemonTile(cur, targetId)
-                    cur.copy(
-                        lastPopup =
-                            BattleCombatPopup(
-                                id = ++popupSeq,
-                                text = "MISS!",
-                                tileIndex = tile,
-                                isMiss = true,
-                            ),
-                    )
+                    val seq = ++popupSeq
+                    val jitter = ((seq % 5L).toInt() - 2) * 3f
+                    val nextPopup =
+                        BattleCombatPopup(
+                            id = seq,
+                            text = "MISS!",
+                            tileIndex = tile,
+                            targetPokemonId = targetId.ifBlank { null },
+                            isMiss = true,
+                            jitterDp = jitter,
+                        )
+                    cur.copy(combatPopups = (cur.combatPopups + nextPopup).takeLast(12))
                 }
             }
 
@@ -767,6 +787,25 @@ class BattleRealtimeClient(
 
         metaByPokemonId = newMeta
         _state.update { it.copy(me = myPlayer, enemy = enemyPlayer) }
+    }
+
+    private fun optFlag(
+        primary: JSONObject,
+        fallback: JSONObject,
+        key: String,
+    ): Boolean {
+        val raw =
+            when {
+                primary.has(key) -> primary.opt(key)
+                fallback.has(key) -> fallback.opt(key)
+                else -> null
+            } ?: return false
+        return when (raw) {
+            is Boolean -> raw
+            is Number -> raw.toInt() != 0
+            is String -> raw.equals("true", ignoreCase = true) || raw == "1"
+            else -> false
+        }
     }
 
     private fun resolvePokemonTile(

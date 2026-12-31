@@ -3,6 +3,9 @@
 package com.uwu.animex.ui.profile
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
@@ -10,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,10 +21,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -43,23 +48,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import android.media.MediaPlayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -69,6 +82,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import com.uwu.animex.R
+import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.user.BattleCombatPopup
 import com.uwu.animex.data.user.BattlePhase
@@ -77,6 +91,8 @@ import com.uwu.animex.data.user.BattleRealtimeState
 import com.uwu.animex.data.user.BattleTrainerSkill
 import com.uwu.animex.data.user.RealtimePlayerState
 import com.uwu.animex.data.user.RealtimePokemonState
+import com.uwu.animex.data.user.UserApiCore
+import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppModalBottomSheet
@@ -96,7 +112,9 @@ import io.github.wolfeleo2.solaricons.lineduotone.Star
 import io.github.wolfeleo2.solaricons.lineduotone.VolumeCross
 import io.github.wolfeleo2.solaricons.lineduotone.VolumeLoud
 import java.util.Calendar
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val BATTLE_QUICK_EMOJIS =
     listOf(
@@ -114,6 +132,7 @@ fun PokemonBattleArenaScreen(
 ) {
     val backdrop = rememberBlurBackdrop()
     val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val client = remember(roomId, mode) { BattleRealtimeClient(roomId = roomId, mode = mode) }
@@ -127,8 +146,14 @@ fun PokemonBattleArenaScreen(
     var activePlayer by remember { mutableStateOf<MediaPlayer?>(null) }
     var currentAudioRes by remember { mutableStateOf<Int?>(null) }
 
-    DisposableEffect(client) {
+    LaunchedEffect(client) {
+        if (UserSession.needsTokenRefresh()) {
+            val _ = runSuspendCatching { UserApiCore.refreshAccessToken() }
+        }
         client.connect()
+    }
+
+    DisposableEffect(client) {
         onDispose {
             client.disconnect()
         }
@@ -264,6 +289,7 @@ fun PokemonBattleArenaScreen(
                         onSummon = { pkId -> client.summonPokemon(pkId) },
                         onUseSkill = { skill -> client.useSkill(skill) },
                         onSendEmoji = { idx -> client.sendEmoji(idx) },
+                        onPopupFinished = { popupId -> client.dismissPopup(popupId) },
                         onExit = {
                             client.cancelMatch()
                             onBack()
@@ -293,7 +319,12 @@ fun PokemonBattleArenaScreen(
                         title = AppStrings.get(R.string.str_battle_error_title),
                         subtitle = state.errorMessage ?: AppStrings.get(R.string.str_server_returned_error),
                         isError = true,
-                        onRetry = { client.connect() },
+                        onRetry = {
+                            scope.launch {
+                                val _ = runSuspendCatching { UserApiCore.refreshAccessToken() }
+                                client.connect()
+                            }
+                        },
                         onBack = onBack,
                     )
                 }
@@ -463,6 +494,7 @@ private fun BattleLiveArenaContent(
     onSummon: (String) -> Unit,
     onUseSkill: (BattleTrainerSkill) -> Unit,
     onSendEmoji: (Int) -> Unit,
+    onPopupFinished: (Long) -> Unit,
     onExit: () -> Unit,
 ) {
 
@@ -494,17 +526,27 @@ private fun BattleLiveArenaContent(
 
     val myActivePokemon = state.me.pokemons.firstOrNull { it.isPlay && !it.isLose }
     val enemyActivePokemon = state.enemy.pokemons.firstOrNull { it.isPlay && !it.isLose }
+    val activeHitIds =
+        remember(state.combatPopups) {
+            state.combatPopups
+                .filter { !it.isMiss && !it.targetPokemonId.isNullOrBlank() }
+                .flatMap { p ->
+                    val raw = p.targetPokemonId.orEmpty().lowercase()
+                    listOf(raw, raw.removePrefix("-"))
+                }.toSet()
+        }
     val attackingIsEnemy =
         remember(activeAttackId, state.enemy.pokemons) {
-            !activeAttackId.isNullOrBlank() && state.enemy.pokemons.any { it.id == activeAttackId }
+            !activeAttackId.isNullOrBlank() &&
+                state.enemy.pokemons.any { matchesPokemonId(it.id, activeAttackId) }
         }
     val attackingPokemon =
         remember(activeAttackId, state.me.pokemons, state.enemy.pokemons) {
             if (activeAttackId.isNullOrBlank()) {
                 null
             } else {
-                state.me.pokemons.firstOrNull { it.id == activeAttackId }
-                    ?: state.enemy.pokemons.firstOrNull { it.id == activeAttackId }
+                state.me.pokemons.firstOrNull { matchesPokemonId(it.id, activeAttackId) }
+                    ?: state.enemy.pokemons.firstOrNull { matchesPokemonId(it.id, activeAttackId) }
             }
         }
 
@@ -521,6 +563,7 @@ private fun BattleLiveArenaContent(
             isDaytime = isDaytime,
             myActive = myActivePokemon,
             enemyActive = enemyActivePokemon,
+            activeHitIds = activeHitIds,
             attackingPokemon = attackingPokemon,
             attackingIsEnemy = attackingIsEnemy,
             skillBanner = visibleSkillBanner,
@@ -544,7 +587,8 @@ private fun BattleLiveArenaContent(
             myPokemons = state.me.pokemons,
             enemyPokemons = state.enemy.pokemons,
             attackingPokemonId = activeAttackId,
-            popup = state.lastPopup,
+            popups = state.combatPopups,
+            onPopupFinished = onPopupFinished,
             onSendEmoji = onSendEmoji,
             modifier = Modifier.weight(1f).fillMaxWidth(),
         )
@@ -571,12 +615,22 @@ private fun BattleLiveArenaContent(
     }
 }
 
+private fun matchesPokemonId(
+    a: String?,
+    b: String?,
+): Boolean {
+    if (a.isNullOrBlank() || b.isNullOrBlank()) return false
+    return a.equals(b, ignoreCase = true) ||
+        a.removePrefix("-").equals(b.removePrefix("-"), ignoreCase = true)
+}
+
 @Composable
 private fun BattleDuelStageBand(
     timerSec: Int,
     isDaytime: Boolean,
     myActive: RealtimePokemonState?,
     enemyActive: RealtimePokemonState?,
+    activeHitIds: Set<String>,
     attackingPokemon: RealtimePokemonState?,
     attackingIsEnemy: Boolean,
     skillBanner: String?,
@@ -598,6 +652,7 @@ private fun BattleDuelStageBand(
 
             // Enemy active Pokemon (front sprite, mid-right on the plaza ring)
             enemyActive?.let { pk ->
+                val isHit = pk.id.lowercase() in activeHitIds || pk.id.removePrefix("-").lowercase() in activeHitIds
                 Box(
                     modifier =
                         Modifier
@@ -605,24 +660,23 @@ private fun BattleDuelStageBand(
                             .padding(end = 50.dp, top = 16.dp),
                     contentAlignment = Alignment.BottomCenter,
                 ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .width(52.dp)
-                                .height(12.dp)
-                                .clip(CircleShape)
-                                .background(Color.Black.copy(alpha = 0.28f)),
-                    )
                     ArenaSprite(
                         url = pk.frontSpriteUrl,
                         contentDescription = pk.displayName,
-                        modifier = Modifier.size(74.dp),
+                        modifier =
+                            Modifier
+                                .size(74.dp)
+                                .graphicsLayer {
+                                    translationX = if (isHit) 6f else 0f
+                                    alpha = if (isHit) 0.72f else 1f
+                                },
                     )
                 }
             }
 
             // Player active Pokemon (back sprite, foreground bottom-left)
             myActive?.let { pk ->
+                val isHit = pk.id.lowercase() in activeHitIds || pk.id.removePrefix("-").lowercase() in activeHitIds
                 Box(
                     modifier =
                         Modifier
@@ -630,18 +684,16 @@ private fun BattleDuelStageBand(
                             .padding(start = 26.dp, bottom = 0.dp),
                     contentAlignment = Alignment.BottomCenter,
                 ) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .width(76.dp)
-                                .height(14.dp)
-                                .clip(CircleShape)
-                                .background(Color.Black.copy(alpha = 0.25f)),
-                    )
                     ArenaSprite(
                         url = pk.backSpriteUrl,
                         contentDescription = pk.displayName,
-                        modifier = Modifier.size(112.dp),
+                        modifier =
+                            Modifier
+                                .size(112.dp)
+                                .graphicsLayer {
+                                    translationX = if (isHit) -6f else 0f
+                                    alpha = if (isHit) 0.72f else 1f
+                                },
                     )
                 }
             }
@@ -901,11 +953,21 @@ private fun BattleTopDownCourtBand(
     myPokemons: List<RealtimePokemonState>,
     enemyPokemons: List<RealtimePokemonState>,
     attackingPokemonId: String?,
-    popup: BattleCombatPopup?,
+    popups: List<BattleCombatPopup>,
+    onPopupFinished: (Long) -> Unit,
     onSendEmoji: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
+    val activeHitIds =
+        remember(popups) {
+            popups
+                .filter { !it.isMiss && !it.targetPokemonId.isNullOrBlank() }
+                .flatMap { p ->
+                    val raw = p.targetPokemonId.orEmpty().lowercase()
+                    listOf(raw, raw.removePrefix("-"))
+                }.toSet()
+        }
 
     Surface(
         shape = RoundedCornerShape(26.dp),
@@ -952,14 +1014,6 @@ private fun BattleTopDownCourtBand(
                 }
             }
 
-            // Floating Combat Damage / CRIT / GRAZE / MISS indicator (above target tile when known)
-            if (popup != null && popup.tileIndex == null) {
-                BattleDamagePopupPill(
-                    popup = popup,
-                    modifier = Modifier.align(Alignment.TopCenter).padding(top = 12.dp),
-                )
-            }
-
             // 10-Tile Horizontal Track (0..9) running straight across the center of the court
             Row(
                 modifier =
@@ -978,27 +1032,10 @@ private fun BattleTopDownCourtBand(
                         modifier = Modifier.weight(1f).height(86.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (popup != null && popup.tileIndex == tile) {
-                            BattleDamagePopupPill(
-                                popup = popup,
-                                modifier = Modifier.align(Alignment.TopCenter),
-                            )
-                        }
-                        if (myActive != null || enemyActive != null) {
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .align(Alignment.BottomCenter)
-                                        .padding(bottom = 14.dp)
-                                        .width(24.dp)
-                                        .height(6.dp)
-                                        .clip(CircleShape)
-                                        .background(Color.Black.copy(alpha = 0.30f)),
-                            )
-                        }
                         // Mirrors MapControler.smali: player faces right (scaleX = -1), enemy faces left (scaleX = +1)
                         myActive?.let { pk ->
-                            val isAtk = pk.id == attackingPokemonId
+                            val isAtk = matchesPokemonId(pk.id, attackingPokemonId)
+                            val isHit = pk.id.lowercase() in activeHitIds || pk.id.removePrefix("-").lowercase() in activeHitIds
                             ArenaSprite(
                                 url = pk.fieldSpriteUrl,
                                 contentDescription = pk.displayName,
@@ -1009,11 +1046,14 @@ private fun BattleTopDownCourtBand(
                                             val s = if (isAtk) 1.18f else 1f
                                             scaleX = -s
                                             scaleY = s
+                                            translationX = if (isHit) -5f else 0f
+                                            alpha = if (isHit) 0.72f else 1f
                                         },
                             )
                         }
                         enemyActive?.let { pk ->
-                            val isAtk = pk.id == attackingPokemonId
+                            val isAtk = matchesPokemonId(pk.id, attackingPokemonId)
+                            val isHit = pk.id.lowercase() in activeHitIds || pk.id.removePrefix("-").lowercase() in activeHitIds
                             ArenaSprite(
                                 url = pk.fieldSpriteUrl,
                                 contentDescription = pk.displayName,
@@ -1024,9 +1064,32 @@ private fun BattleTopDownCourtBand(
                                             val s = if (isAtk) 1.18f else 1f
                                             scaleX = s
                                             scaleY = s
+                                            translationX = if (isHit) 5f else 0f
+                                            alpha = if (isHit) 0.72f else 1f
                                         },
                             )
                         }
+                    }
+                }
+            }
+
+            // Full-width floating combat overlay (mirrors ANIMEIN overlayLabels + MapControler.showDamageOverJitter)
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val trackStartPx = with(LocalDensity.current) { 12.dp.toPx() }
+                val totalWidthPx = constraints.maxWidth.toFloat()
+                val trackWidthPx = (totalWidthPx - trackStartPx * 2f).coerceAtLeast(1f)
+                val centerY = constraints.maxHeight / 2
+
+                popups.forEach { popup ->
+                    key(popup.id) {
+                        BattleFloatingHitLabel(
+                            popup = popup,
+                            trackStartPx = trackStartPx,
+                            trackWidthPx = trackWidthPx,
+                            totalWidthPx = totalWidthPx,
+                            anchorY = centerY,
+                            onFinished = { onPopupFinished(popup.id) },
+                        )
                     }
                 }
             }
@@ -1092,35 +1155,133 @@ private fun BattleTopDownCourtBand(
 }
 
 @Composable
-private fun BattleDamagePopupPill(
+private fun BattleFloatingHitLabel(
     popup: BattleCombatPopup,
-    modifier: Modifier = Modifier,
+    trackStartPx: Float,
+    trackWidthPx: Float,
+    totalWidthPx: Float,
+    anchorY: Int,
+    onFinished: () -> Unit,
 ) {
-    val cs = MaterialTheme.colorScheme
-    Surface(
-        shape = CircleShape,
-        color =
+    val density = LocalDensity.current
+    val progress = remember(popup.id) { Animatable(0f) }
+    val scaleAnim = remember(popup.id) { Animatable(if (popup.isCrit) 0.78f else 0.92f) }
+
+    val durationMs = if (popup.isMiss) 600 else 580
+    val risePx =
+        with(density) {
             when {
-                popup.isCrit -> cs.error
-                popup.isMiss -> cs.surfaceContainerHighest
-                popup.isGraze -> cs.tertiaryContainer
-                else -> cs.primaryContainer
-            },
-        contentColor =
-            when {
-                popup.isCrit -> cs.onError
-                popup.isMiss -> cs.onSurfaceVariant
-                popup.isGraze -> cs.onTertiaryContainer
-                else -> cs.onPrimaryContainer
-            },
-        modifier = modifier,
+                popup.isCrit -> 30.dp.toPx()
+                popup.isMiss -> 16.dp.toPx()
+                else -> 22.dp.toPx()
+            }
+        }
+    val baseOffsetYPx = with(density) { 26.dp.toPx() }
+    val jitterPx = with(density) { popup.jitterDp.dp.toPx() }
+
+    LaunchedEffect(popup.id) {
+        launch {
+            if (popup.isCrit) {
+                scaleAnim.animateTo(1.22f, animationSpec = tween(120, easing = FastOutSlowInEasing))
+                scaleAnim.animateTo(1.0f, animationSpec = tween(160))
+            } else {
+                scaleAnim.animateTo(1.0f, animationSpec = tween(100))
+            }
+        }
+        progress.animateTo(1f, animationSpec = tween(durationMs, easing = FastOutSlowInEasing))
+        onFinished()
+    }
+
+    val t = progress.value
+    val alpha =
+        when {
+            t < 0.16f -> (t / 0.16f).coerceIn(0f, 1f)
+            t > 0.72f -> ((1f - t) / 0.28f).coerceIn(0f, 1f)
+            else -> 1f
+        }
+
+    var measuredWidthPx by remember(popup.id) { mutableStateOf(0) }
+    val fallbackWidthPx = with(density) { 72.dp.toPx() }
+    val labelWidthPx = if (measuredWidthPx > 0) measuredWidthPx.toFloat() else fallbackWidthPx
+    val tileFraction = ((popup.tileIndex ?: 5).coerceIn(0, 9) + 0.5f) / 10f
+    val rawCenterX = trackStartPx + tileFraction * trackWidthPx + jitterPx
+    val clampedLeftPx =
+        (rawCenterX - labelWidthPx / 2f)
+            .coerceIn(8f, (totalWidthPx - labelWidthPx - 8f).coerceAtLeast(8f))
+    val yPx = anchorY - baseOffsetYPx - (risePx * t)
+
+    val textColor =
+        when {
+            popup.isCrit -> Color(0xFFFF4D4F)
+            popup.isGraze -> Color(0xFFFACC15)
+            popup.isMiss -> Color(0xFFE2E8F0)
+            else -> Color.White
+        }
+    val textSize =
+        when {
+            popup.isCrit -> 18.sp
+            popup.isGraze || popup.isMiss -> 14.sp
+            else -> 16.sp
+        }
+    val tagLabel =
+        when {
+            popup.isCrit -> "CRIT"
+            popup.isGraze -> "GRAZE"
+            else -> null
+        }
+
+    Column(
+        modifier =
+            Modifier
+                .wrapContentSize(unbounded = true)
+                .onSizeChanged { measuredWidthPx = it.width }
+                .offset { IntOffset(clampedLeftPx.roundToInt(), yPx.roundToInt()) }
+                .graphicsLayer {
+                    this.alpha = alpha
+                    scaleX = scaleAnim.value
+                    scaleY = scaleAnim.value
+                },
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        if (tagLabel != null) {
+            Text(
+                text = tagLabel,
+                color = textColor,
+                fontSize = 10.sp,
+                lineHeight = 11.sp,
+                fontWeight = FontWeight.Black,
+                maxLines = 1,
+                softWrap = false,
+                textAlign = TextAlign.Center,
+                style =
+                    MaterialTheme.typography.labelSmall.copy(
+                        shadow =
+                            Shadow(
+                                color = Color(0xF0000000),
+                                offset = Offset(0f, 1.5f),
+                                blurRadius = 5f,
+                            ),
+                    ),
+            )
+        }
         Text(
             text = popup.text,
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.ExtraBold,
+            color = textColor,
+            fontSize = textSize,
+            lineHeight = textSize,
+            fontWeight = if (popup.isCrit) FontWeight.Black else FontWeight.ExtraBold,
             maxLines = 1,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            softWrap = false,
+            textAlign = TextAlign.Center,
+            style =
+                MaterialTheme.typography.labelLarge.copy(
+                    shadow =
+                        Shadow(
+                            color = Color(0xF0000000),
+                            offset = Offset(0f, 2f),
+                            blurRadius = 6f,
+                        ),
+                ),
         )
     }
 }
@@ -1417,15 +1578,15 @@ private fun BattleRosterSlotCard(
                     } else if (canSummon) {
                         Surface(
                             shape = CircleShape,
-                            color = Color(0xFF0F172A).copy(alpha = 0.72f),
-                            contentColor = Color.White,
+                            color = cs.primary,
+                            contentColor = cs.onPrimary,
                             modifier = Modifier.align(Alignment.Center),
                         ) {
                             Text(
-                                text = "READY !!",
+                                text = "SUMMON",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.ExtraBold,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                             )
                         }
                     } else if (pokemon.isLose) {
