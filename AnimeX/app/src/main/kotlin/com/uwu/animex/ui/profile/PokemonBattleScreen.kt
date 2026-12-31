@@ -105,6 +105,8 @@ import io.github.wolfeleo2.solaricons.lineduotone.Filter
 import io.github.wolfeleo2.solaricons.lineduotone.ForbiddenCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Gamepad
 import io.github.wolfeleo2.solaricons.lineduotone.History
+import io.github.wolfeleo2.solaricons.lineduotone.InfoCircle
+import io.github.wolfeleo2.solaricons.lineduotone.PlayCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Star
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -141,6 +143,7 @@ fun PokemonBattleScreen(
 
     var editingSlotIndex by remember { mutableStateOf<Int?>(null) }
     var showVsSheet by remember { mutableStateOf(false) }
+    var showStreamSheet by remember { mutableStateOf(false) }
     var startingMode by remember { mutableStateOf<String?>(null) }
     var actionBusy by remember { mutableStateOf(false) }
 
@@ -241,6 +244,20 @@ fun PokemonBattleScreen(
                                     onOpenHistory()
                                 },
                             )
+                            FloatingGlassMenuItem(
+                                text = { Text(AppStrings.get(R.string.str_battle_stream_menu)) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = SolarIcons.LineDuotone.PlayCircle.imageVector,
+                                        contentDescription = null,
+                                        tint = cs.onSurfaceVariant,
+                                    )
+                                },
+                                onClick = {
+                                    menuOpen = false
+                                    showStreamSheet = true
+                                },
+                            )
                         }
                     }
                 },
@@ -289,6 +306,11 @@ fun PokemonBattleScreen(
                                         if (currentInfo != null) {
                                             item(key = "hero") {
                                                 BattleRankHeroCard(info = currentInfo)
+                                            }
+                                            if (currentInfo.limitMessage.isNotBlank()) {
+                                                item(key = "limit_notice") {
+                                                    BattleLimitNoticeCard(message = currentInfo.limitMessage)
+                                                }
                                             }
                                             item(key = "play_modes") {
                                                 BattlePlayModeCard(
@@ -367,7 +389,8 @@ fun PokemonBattleScreen(
                 enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             )
         val currentSlots = info?.slots ?: listOf(null, null, null)
-        val hasCurrentSlot = currentSlots.getOrNull(slotIdx) != null
+        val currentSlot = currentSlots.getOrNull(slotIdx)
+        val hasCurrentSlot = currentSlot != null
 
         fun saveSlotChange(newId: String, newMode: Int) {
             val ids =
@@ -409,10 +432,16 @@ fun PokemonBattleScreen(
             BattleSlotPickerSheet(
                 slotNumber = slotIdx + 1,
                 currentSlotIndex = slotIdx,
+                currentSlotMode = currentSlot?.mode ?: 0,
                 assignedSlots = currentSlots,
                 pokemonList = pokemonList,
                 hasCurrentSlot = hasCurrentSlot,
                 busy = actionBusy,
+                onToggleMode = {
+                    val slot = currentSlot ?: return@BattleSlotPickerSheet
+                    val nextMode = if (slot.mode == 1) 0 else 1
+                    saveSlotChange(slot.id, nextMode)
+                },
                 onClearSlot = { saveSlotChange("0", 0) },
                 onPick = { picked ->
                     val duplicateSlotIdx =
@@ -462,6 +491,65 @@ fun PokemonBattleScreen(
                 },
             )
         }
+    }
+
+    // Live Stream spectator bottom sheet
+    if (showStreamSheet) {
+        val sheetState =
+            rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            )
+        AppModalBottomSheet(
+            modifier = Modifier.statusBarsPadding(),
+            onDismissRequest = { showStreamSheet = false },
+            sheetState = sheetState,
+        ) {
+            BattleStreamSheet(
+                onWatch = { playerA, playerB ->
+                    if (playerA.isBlank() || playerB.isBlank()) return@BattleStreamSheet
+                    showStreamSheet = false
+                    onOpenArena("$playerA|$playerB", "STREAM")
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun BattleLimitNoticeCard(message: String) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .cardBackground()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(42.dp)
+                    .clip(MaterialShapes.Cookie9Sided.toShape())
+                    .background(cs.tertiaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = SolarIcons.LineDuotone.InfoCircle.imageVector,
+                contentDescription = null,
+                tint = cs.onTertiaryContainer,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodySmall,
+            color = cs.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 
@@ -700,9 +788,16 @@ private fun BattleSlotsRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = if (slot != null) "Lv.${slot.lv}" else AppStrings.get(R.string.str_battle_choose),
+                    text =
+                        if (slot != null) {
+                            val modeTag = if (slot.mode == 1) "DEF" else "ATK"
+                            "Lv.${slot.lv} • $modeTag"
+                        } else {
+                            AppStrings.get(R.string.str_battle_choose)
+                        },
                     style = MaterialTheme.typography.labelSmall,
                     color = if (slot != null) cs.primary else cs.onSurfaceVariant,
+                    maxLines = 1,
                 )
             }
         }
@@ -936,10 +1031,12 @@ private fun BattleBannedCard(
 private fun BattleSlotPickerSheet(
     slotNumber: Int,
     currentSlotIndex: Int,
+    currentSlotMode: Int,
     assignedSlots: List<BattleSlot?>,
     pokemonList: List<BattlePokemon>,
     hasCurrentSlot: Boolean,
     busy: Boolean,
+    onToggleMode: () -> Unit,
     onClearSlot: () -> Unit,
     onPick: (BattlePokemon) -> Unit,
 ) {
@@ -951,7 +1048,7 @@ private fun BattleSlotPickerSheet(
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
                 text = AppStrings.get(R.string.fmt_battle_pick_slot, slotNumber),
@@ -961,6 +1058,27 @@ private fun BattleSlotPickerSheet(
                 modifier = Modifier.weight(1f),
             )
             if (hasCurrentSlot) {
+                Surface(
+                    color = cs.secondaryContainer,
+                    shape = CircleShape,
+                    modifier =
+                        Modifier
+                            .clip(CircleShape)
+                            .clickable(enabled = !busy, onClick = hapticClick { onToggleMode() }),
+                ) {
+                    Text(
+                        text =
+                            if (currentSlotMode == 1) {
+                                AppStrings.get(R.string.str_battle_switch_attack)
+                            } else {
+                                AppStrings.get(R.string.str_battle_switch_defense)
+                            },
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = cs.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                }
                 Surface(
                     color = cs.errorContainer,
                     shape = CircleShape,
@@ -1227,6 +1345,76 @@ private fun BattleVsChallengeSheet(
                     }
                     Text(
                         text = AppStrings.get(R.string.str_battle_vs_start),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BattleStreamSheet(
+    onWatch: (playerA: String, playerB: String) -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val playerAState = rememberTextFieldState()
+    val playerBState = rememberTextFieldState()
+    val playerA = playerAState.text.toString().trim()
+    val playerB = playerBState.text.toString().trim()
+
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
+    ) {
+        SheetItemSurface(
+            shape = groupedItemShape(0, 2),
+            container = cs.surfaceContainer,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = AppStrings.get(R.string.str_battle_stream_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = cs.onSurface,
+                )
+                Text(
+                    text = AppStrings.get(R.string.str_battle_stream_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    state = playerAState,
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    label = { Text(AppStrings.get(R.string.str_battle_stream_player_a)) },
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    state = playerBState,
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    label = { Text(AppStrings.get(R.string.str_battle_stream_player_b)) },
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+
+        SheetItemSurface(
+            shape = groupedItemShape(1, 2),
+            container = cs.surfaceContainer,
+        ) {
+            Box(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
+                Button(
+                    onClick = hapticClick { onWatch(playerA, playerB) },
+                    enabled = playerA.isNotEmpty() && playerB.isNotEmpty(),
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                ) {
+                    Text(
+                        text = AppStrings.get(R.string.str_battle_stream_start),
                         fontWeight = FontWeight.SemiBold,
                     )
                 }

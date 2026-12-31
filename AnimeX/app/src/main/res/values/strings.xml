@@ -1678,5 +1678,17 @@
     <string name="fmt_battle_collection_count">%1$d Pokemon</string>
     <string name="str_battle_slot_duplicate">Pokemon is already assigned to another slot</string>
     <string name="str_battle_clear_slot">Clear Slot</string>
+    <string name="str_battle_switch_attack">Attack Mode</string>
+    <string name="str_battle_switch_defense">Defense Mode</string>
+    <string name="str_battle_vote_confirm_title">Confirm Ban Vote</string>
+    <string name="fmt_battle_vote_confirm_msg">Are you sure you want to vote %1$s to be banned next week?</string>
+    <string name="str_battle_vote_confirm_yes">Vote Ban</string>
+    <string name="str_battle_vote_confirm_no">Cancel</string>
+    <string name="str_battle_stream_menu">Watch Live</string>
+    <string name="str_battle_stream_title">Watch Live Battle</string>
+    <string name="str_battle_stream_subtitle">Enter both usernames currently battling</string>
+    <string name="str_battle_stream_player_a">Player A Username</string>
+    <string name="str_battle_stream_player_b">Player B Username</string>
+    <string name="str_battle_stream_start">Watch Battle</string>
     <string name="fmt_battle_in_slot">Slot %1$d</string>
 </resources>

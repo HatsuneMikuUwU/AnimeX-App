@@ -15,19 +15,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +61,7 @@ import com.uwu.animex.data.user.UserApi
 import com.uwu.animex.data.user.UserDiskCache
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppLoadingIndicator
+import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.ErrorState
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox
@@ -63,6 +70,7 @@ import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
 import com.uwu.animex.ui.common.ScrollEdgeButtons
+import com.uwu.animex.ui.common.SheetItemSurface
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.defaultPlaceholder
@@ -100,6 +108,7 @@ fun PokemonBattleBannedScreen(
     var currentPage by remember { mutableIntStateOf(1) }
     var error by remember { mutableStateOf<String?>(null) }
     var votingId by remember { mutableStateOf<String?>(null) }
+    var pendingVotePokemon by remember { mutableStateOf<BattleBannedPokemon?>(null) }
 
     fun load(isPullRefresh: Boolean = false) {
         scope.launch {
@@ -292,27 +301,7 @@ fun PokemonBattleBannedScreen(
                                                     .cardBackground()
                                                     .clickable(
                                                         enabled = votingId == null,
-                                                        onClick =
-                                                            hapticClick {
-                                                                votingId = item.id
-                                                                scope.launch {
-                                                                    runSuspendCatching { UserApi.battleVoteBanned(item.id) }
-                                                                        .onSuccess { msg ->
-                                                                            snackbar.show(
-                                                                                this,
-                                                                                msg?.takeIf { it.isNotBlank() }
-                                                                                    ?: AppStrings.get(R.string.str_battle_vote_success),
-                                                                            )
-                                                                            load(isPullRefresh = true)
-                                                                        }.onFailure { err ->
-                                                                            snackbar.show(
-                                                                                this,
-                                                                                err.message ?: AppStrings.get(R.string.str_server_returned_error),
-                                                                            )
-                                                                        }
-                                                                    votingId = null
-                                                                }
-                                                            },
+                                                        onClick = hapticClick { pendingVotePokemon = item },
                                                     )
                                                     .padding(horizontal = 14.dp, vertical = 10.dp),
                                             verticalAlignment = Alignment.CenterVertically,
@@ -386,6 +375,140 @@ fun PokemonBattleBannedScreen(
                                 bottomPadding = 16.dp + LocalBottomInset.current,
                             )
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    pendingVotePokemon?.let { target ->
+        val sheetState =
+            rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            )
+        val isBusy = votingId != null
+        AppModalBottomSheet(
+            modifier = Modifier.statusBarsPadding(),
+            onDismissRequest = { if (!isBusy) pendingVotePokemon = null },
+            sheetState = sheetState,
+        ) {
+            BattleVoteConfirmSheet(
+                pokemon = target,
+                busy = isBusy,
+                onCancel = { if (!isBusy) pendingVotePokemon = null },
+                onConfirm = {
+                    if (isBusy) return@BattleVoteConfirmSheet
+                    votingId = target.id
+                    scope.launch {
+                        runSuspendCatching { UserApi.battleVoteBanned(target.id) }
+                            .onSuccess { msg ->
+                                pendingVotePokemon = null
+                                snackbar.show(
+                                    this,
+                                    msg?.takeIf { it.isNotBlank() }
+                                        ?: AppStrings.get(R.string.str_battle_vote_success),
+                                )
+                                load(isPullRefresh = true)
+                            }.onFailure { err ->
+                                snackbar.show(
+                                    this,
+                                    err.message ?: AppStrings.get(R.string.str_server_returned_error),
+                                )
+                            }
+                        votingId = null
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun BattleVoteConfirmSheet(
+    pokemon: BattleBannedPokemon,
+    busy: Boolean,
+    onCancel: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    val ctx = LocalPlatformContext.current
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
+    ) {
+        SheetItemSurface(
+            shape = groupedItemShape(0, 2),
+            container = cs.surfaceContainer,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .size(52.dp)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(cs.errorContainer.copy(alpha = 0.35f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (pokemon.spriteUrl != null) {
+                        AsyncImage(
+                            model = ImageRequest.Builder(ctx).data(pokemon.spriteUrl).build(),
+                            contentDescription = pokemon.name,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.size(42.dp),
+                        )
+                    }
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = AppStrings.get(R.string.str_battle_vote_confirm_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = cs.onSurface,
+                    )
+                    Text(
+                        text = AppStrings.get(R.string.fmt_battle_vote_confirm_msg, pokemon.name),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        SheetItemSurface(
+            shape = groupedItemShape(1, 2),
+            container = cs.surfaceContainer,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedButton(
+                    onClick = hapticClick { onCancel() },
+                    enabled = !busy,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.weight(1f).height(46.dp),
+                ) {
+                    Text(
+                        text = AppStrings.get(R.string.str_battle_vote_confirm_no),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Button(
+                    onClick = hapticClick { onConfirm() },
+                    enabled = !busy,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.weight(1f).height(46.dp),
+                ) {
+                    if (busy) {
+                        AppLoadingIndicator(Modifier.size(16.dp), color = cs.onPrimary)
+                    } else {
+                        Text(
+                            text = AppStrings.get(R.string.str_battle_vote_confirm_yes),
+                            fontWeight = FontWeight.SemiBold,
+                        )
                     }
                 }
             }

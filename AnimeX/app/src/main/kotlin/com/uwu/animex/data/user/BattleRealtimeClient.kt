@@ -290,12 +290,16 @@ class BattleRealtimeClient(
     }
 
     fun cancelMatch() {
-        sendEvent(
-            "do_cancel",
-            JSONObject().apply {
-                put("roomId", roomId)
-            },
-        )
+        if (mode.equals("STREAM", ignoreCase = true)) {
+            sendEvent("do_stream_cancel", JSONObject())
+        } else {
+            sendEvent(
+                "do_cancel",
+                JSONObject().apply {
+                    put("roomId", roomId)
+                },
+            )
+        }
         _state.update { it.copy(phase = BattlePhase.CANCELLED) }
     }
 
@@ -331,12 +335,25 @@ class BattleRealtimeClient(
         when (event) {
             "auth_ok" -> {
                 _state.update { it.copy(phase = BattlePhase.WAITING, statusText = "WAIT") }
-                sendEvent(
-                    "do_wait",
-                    JSONObject().apply {
-                        put("roomId", roomId)
-                    },
-                )
+                if (mode.equals("STREAM", ignoreCase = true)) {
+                    val parts = roomId.split("|", limit = 2)
+                    val playerA = parts.getOrNull(0).orEmpty().trim()
+                    val playerB = parts.getOrNull(1).orEmpty().trim()
+                    sendEvent(
+                        "do_stream_subscribe",
+                        JSONObject().apply {
+                            put("usernamePlayerA", playerA)
+                            put("usernamePlayerB", playerB)
+                        },
+                    )
+                } else {
+                    sendEvent(
+                        "do_wait",
+                        JSONObject().apply {
+                            put("roomId", roomId)
+                        },
+                    )
+                }
             }
 
             "auth_error", "auth_required" -> {

@@ -1677,5 +1677,17 @@
     <string name="fmt_battle_collection_count">%1$d Pokemon</string>
     <string name="str_battle_slot_duplicate">Pokemon sudah dipakai di slot battle lain</string>
     <string name="str_battle_clear_slot">Kosongkan Slot</string>
+    <string name="str_battle_switch_attack">Mode Attack</string>
+    <string name="str_battle_switch_defense">Mode Defense</string>
+    <string name="str_battle_vote_confirm_title">Konfirmasi Vote Ban</string>
+    <string name="fmt_battle_vote_confirm_msg">Yakin ingin memilih %1$s untuk di-ban minggu depan?</string>
+    <string name="str_battle_vote_confirm_yes">Yakin, Vote</string>
+    <string name="str_battle_vote_confirm_no">Kembali</string>
+    <string name="str_battle_stream_menu">Nonton Live</string>
+    <string name="str_battle_stream_title">Nonton Live Battle</string>
+    <string name="str_battle_stream_subtitle">Masukkan username kedua pemain yang sedang bertarung</string>
+    <string name="str_battle_stream_player_a">Username Pemain A</string>
+    <string name="str_battle_stream_player_b">Username Pemain B</string>
+    <string name="str_battle_stream_start">Tonton Battle</string>
     <string name="fmt_battle_in_slot">Slot %1$d</string>
 </resources>
