@@ -129,7 +129,9 @@ import io.github.wolfeleo2.solaricons.lineduotone.Lock
 import io.github.wolfeleo2.solaricons.lineduotone.Logout2
 import io.github.wolfeleo2.solaricons.lineduotone.SmileCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Star
+import io.github.wolfeleo2.solaricons.lineduotone.StarShine
 import io.github.wolfeleo2.solaricons.lineduotone.StarsMinimalistic
+import io.github.wolfeleo2.solaricons.lineduotone.TagPrice
 import io.github.wolfeleo2.solaricons.lineduotone.TrashBinTrash
 import io.github.wolfeleo2.solaricons.lineduotone.UserRounded
 import io.github.wolfeleo2.solaricons.lineduotone.UserCircle
@@ -658,6 +660,29 @@ private fun AnimeinStatsSection(
                 AppStrings.get(R.string.str_profile_contribs),
                 cs.primaryContainer,
                 cs.onPrimaryContainer,
+                BentoTileShape,
+                Modifier.weight(1f).fillMaxHeight(),
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            HighlightTile(
+                SolarIcons.LineDuotone.TagPrice.imageVector,
+                formatCount(user?.moneyCoin ?: 0L),
+                AppStrings.get(R.string.str_profile_coin),
+                cs.secondaryContainer,
+                cs.onSecondaryContainer,
+                BentoTileShape,
+                Modifier.weight(1f).fillMaxHeight(),
+            )
+            HighlightTile(
+                SolarIcons.LineDuotone.StarShine.imageVector,
+                formatCount(user?.moneyGem ?: 0L),
+                AppStrings.get(R.string.str_profile_gem),
+                cs.tertiaryContainer,
+                cs.onTertiaryContainer,
                 BentoTileShape,
                 Modifier.weight(1f).fillMaxHeight(),
             )

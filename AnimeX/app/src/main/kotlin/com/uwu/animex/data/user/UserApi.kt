@@ -228,6 +228,8 @@ object UserApi {
             views = user.str("views")?.toLongOrNull(),
             likes = user.str("likes")?.toLongOrNull(),
             contribs = user.str("contribs")?.toLongOrNull(),
+            moneyCoin = user.str("money_coin")?.trim()?.toLongOrNull(),
+            moneyGem = user.str("money_gem")?.trim()?.toLongOrNull(),
             dateJoin = user.str("date_join"),
             rankBattle = user.str("data_rank_battle")?.toIntOrNull() ?: 0,
             shareFavorites = user.str("flag_movie").equals("Y", ignoreCase = true),
@@ -415,7 +417,10 @@ object UserApi {
                     views = fetched.views ?: cur.views,
                     likes = fetched.likes ?: cur.likes,
                     contribs = fetched.contribs ?: cur.contribs,
+                    moneyCoin = fetched.moneyCoin ?: cur.moneyCoin,
+                    moneyGem = fetched.moneyGem ?: cur.moneyGem,
                     dateJoin = fetched.dateJoin ?: cur.dateJoin,
+                    rankBattle = if (fetched.rankBattle > 0) fetched.rankBattle else cur.rankBattle,
                     shareFavorites = fetched.shareFavorites,
                 ).also { updated = it }
         }
@@ -450,6 +455,8 @@ object UserApi {
                 tokenExpiresAt = tokens.expiresAtMs,
                 tokenRefreshAt = tokens.refreshAtMs,
                 refreshTokenExpiresAt = tokens.refreshExpiresAtMs,
+                moneyCoin = user?.str("money_coin")?.trim()?.toLongOrNull(),
+                moneyGem = user?.str("money_gem")?.trim()?.toLongOrNull(),
             )
 
         return runSuspendCatching { fetchProfile(id, key, accessToken) }
@@ -464,7 +471,10 @@ object UserApi {
                     views = fetched.views ?: baseProfile.views,
                     likes = fetched.likes ?: baseProfile.likes,
                     contribs = fetched.contribs ?: baseProfile.contribs,
+                    moneyCoin = fetched.moneyCoin ?: baseProfile.moneyCoin,
+                    moneyGem = fetched.moneyGem ?: baseProfile.moneyGem,
                     dateJoin = fetched.dateJoin ?: baseProfile.dateJoin,
+                    rankBattle = if (fetched.rankBattle > 0) fetched.rankBattle else baseProfile.rankBattle,
                     shareFavorites = fetched.shareFavorites,
                 )
             }
