@@ -81,7 +81,6 @@ import com.uwu.animex.data.user.UserSession
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.AppDialog
 import com.uwu.animex.ui.common.AppDropdownMenu
-import com.uwu.animex.ui.common.AppLoadingIndicator
 import com.uwu.animex.ui.common.AppModalBottomSheet
 import com.uwu.animex.ui.common.BadgeStyle
 import com.uwu.animex.ui.common.BlurContentBox
@@ -806,7 +805,6 @@ private fun BattleArenaPlayBar(
     onPlayTraining: () -> Unit,
     onOpenVs: () -> Unit,
 ) {
-    val cs = MaterialTheme.colorScheme
     val outer = 27.dp
     val inner = 8.dp
     Row(
@@ -820,22 +818,18 @@ private fun BattleArenaPlayBar(
             contentPadding = PaddingValues(horizontal = 16.dp),
             modifier = Modifier.weight(1.5f).height(54.dp),
         ) {
-            if (startingMode == "RANK") {
-                AppLoadingIndicator(Modifier.size(18.dp), color = cs.onPrimary)
-            } else {
-                Icon(
-                    imageVector = SolarIcons.LineDuotone.Play.imageVector,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = AppStrings.get(R.string.str_battle_mode_rank),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                )
-            }
+            Icon(
+                imageVector = SolarIcons.LineDuotone.Play.imageVector,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = AppStrings.get(R.string.str_battle_mode_rank),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+            )
         }
 
         FilledTonalButton(
@@ -845,16 +839,12 @@ private fun BattleArenaPlayBar(
             contentPadding = PaddingValues(horizontal = 10.dp),
             modifier = Modifier.weight(0.95f).height(54.dp),
         ) {
-            if (startingMode == "TRAINING") {
-                AppLoadingIndicator(Modifier.size(16.dp), color = cs.onSecondaryContainer)
-            } else {
-                Text(
-                    text = AppStrings.get(R.string.str_battle_mode_training),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                )
-            }
+            Text(
+                text = AppStrings.get(R.string.str_battle_mode_training),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
         }
 
         FilledTonalButton(
@@ -1379,10 +1369,6 @@ private fun BattleVsChallengeSheet(
                     shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.fillMaxWidth().height(48.dp),
                 ) {
-                    if (busy) {
-                        AppLoadingIndicator(Modifier.size(18.dp), color = cs.onPrimary)
-                        Spacer(Modifier.width(8.dp))
-                    }
                     Text(
                         text = AppStrings.get(R.string.str_battle_vs_start),
                         fontWeight = FontWeight.SemiBold,
