@@ -1727,7 +1727,4 @@
     <string name="str_shop_exchange_success">Successfully exchanged 500 Coins for 1 Gem</string>
     <string name="str_shop_exchange_failed">Failed to exchange Coins for Gem</string>
     <string name="str_battle_team_ready">Team Ready</string>
-    <string name="str_battle_arena_menu">Arena Menu</string>
-    <string name="str_battle_menu_rank_desc">Current season leaderboard</string>
-    <string name="str_battle_menu_history_desc">Recent match logs &amp; results</string>
 </resources>

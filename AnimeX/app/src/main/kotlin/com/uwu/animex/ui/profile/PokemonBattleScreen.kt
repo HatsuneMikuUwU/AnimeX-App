@@ -367,8 +367,6 @@ fun PokemonBattleScreen(
                                             banned = currentInfo.banned,
                                             onOpenCollection = onOpenCollection,
                                             onOpenBanned = onOpenBanned,
-                                            onOpenRank = onOpenRank,
-                                            onOpenHistory = onOpenHistory,
                                         )
                                     }
                                 }
@@ -690,7 +688,7 @@ private fun BattleArenaStageCard(
         // Compact 3-stat strip
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             StageStatChip(
                 value = info.win.toString(),
@@ -721,9 +719,9 @@ private fun StageStatChip(
     Column(
         modifier =
             modifier
-                .clip(RoundedCornerShape(14.dp))
-                .background(cs.surfaceContainerHigh.copy(alpha = 0.65f))
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .clip(RoundedCornerShape(16.dp))
+                .background(cs.surfaceContainerHighest)
+                .padding(horizontal = 10.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(1.dp),
     ) {
@@ -823,10 +821,7 @@ private fun BattleArenaMenuGroup(
     banned: List<BattleBannedPokemon>,
     onOpenCollection: () -> Unit,
     onOpenBanned: () -> Unit,
-    onOpenRank: () -> Unit,
-    onOpenHistory: () -> Unit,
 ) {
-    val cs = MaterialTheme.colorScheme
     val totalPoints = remember(pokemonList) { pokemonList.sumOf { it.battlePoint.coerceAtLeast(0) } }
     val collectionPreview = remember(pokemonList) { pokemonList.sortedByDescending { it.battleCp }.take(3) }
     val collectionSubtitle =
@@ -844,55 +839,26 @@ private fun BattleArenaMenuGroup(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text(
-            text = AppStrings.get(R.string.str_battle_arena_menu).uppercase(),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            color = cs.onSurfaceVariant,
-            modifier = Modifier.padding(start = 6.dp, top = 4.dp),
+        ArenaMenuRow(
+            icon = SolarIcons.LineDuotone.Star.imageVector,
+            badgeStyle = BadgeStyle.Default,
+            title = AppStrings.get(R.string.str_battle_pokemon_collection),
+            subtitle = collectionSubtitle,
+            shape = groupedItemShape(0, 2),
+            onClick = onOpenCollection,
+            previewSprites = collectionPreview.map { it.name to it.spriteUrl },
         )
-
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            ArenaMenuRow(
-                icon = SolarIcons.LineDuotone.Star.imageVector,
-                badgeStyle = BadgeStyle.Default,
-                title = AppStrings.get(R.string.str_battle_pokemon_collection),
-                subtitle = collectionSubtitle,
-                shape = groupedItemShape(0, 4),
-                onClick = onOpenCollection,
-                previewSprites = collectionPreview.map { it.name to it.spriteUrl },
-            )
-            ArenaMenuRow(
-                icon = SolarIcons.LineDuotone.ForbiddenCircle.imageVector,
-                badgeStyle = BadgeStyle.Error,
-                title = AppStrings.get(R.string.str_battle_banned_this_week),
-                subtitle = bannedSubtitle,
-                shape = groupedItemShape(1, 4),
-                onClick = onOpenBanned,
-                previewSprites = banned.take(3).map { it.name to it.spriteUrl },
-            )
-            ArenaMenuRow(
-                icon = SolarIcons.LineDuotone.CupStar.imageVector,
-                badgeStyle = BadgeStyle.Tertiary,
-                title = AppStrings.get(R.string.str_battle_tab_rank),
-                subtitle = AppStrings.get(R.string.str_battle_menu_rank_desc),
-                shape = groupedItemShape(2, 4),
-                onClick = onOpenRank,
-            )
-            ArenaMenuRow(
-                icon = SolarIcons.LineDuotone.History.imageVector,
-                badgeStyle = BadgeStyle.Selected,
-                title = AppStrings.get(R.string.str_battle_tab_history),
-                subtitle = AppStrings.get(R.string.str_battle_menu_history_desc),
-                shape = groupedItemShape(3, 4),
-                onClick = onOpenHistory,
-            )
-        }
+        ArenaMenuRow(
+            icon = SolarIcons.LineDuotone.ForbiddenCircle.imageVector,
+            badgeStyle = BadgeStyle.Error,
+            title = AppStrings.get(R.string.str_battle_banned_this_week),
+            subtitle = bannedSubtitle,
+            shape = groupedItemShape(1, 2),
+            onClick = onOpenBanned,
+            previewSprites = banned.take(3).map { it.name to it.spriteUrl },
+        )
     }
 }
 
@@ -1284,13 +1250,13 @@ private fun PokemonBattlePlaceholder() {
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            repeat(4) { i ->
+            repeat(2) { i ->
                 Box(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .height(70.dp)
-                            .clip(groupedItemShape(i, 4))
+                            .height(78.dp)
+                            .clip(groupedItemShape(i, 2))
                             .defaultPlaceholder(visible = true),
                 )
             }
