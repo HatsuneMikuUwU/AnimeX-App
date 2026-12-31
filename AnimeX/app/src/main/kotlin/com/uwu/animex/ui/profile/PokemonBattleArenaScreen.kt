@@ -1695,6 +1695,7 @@ private fun BattleTrainerSkillSheet(
     onSelectSkill: (BattleTrainerSkill) -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
+    val canUseSkill = maxCp > 0 && cp >= maxCp
     val skills =
         listOf(
             Triple(BattleTrainerSkill.HEAL_ALL, R.string.str_battle_skill_heal_desc, SolarIcons.LineDuotone.CheckCircle.imageVector),
@@ -1731,11 +1732,11 @@ private fun BattleTrainerSkillSheet(
                 )
                 Surface(
                     shape = CircleShape,
-                    color = if (cp >= maxCp) cs.primaryContainer else cs.surfaceContainerHigh,
-                    contentColor = if (cp >= maxCp) cs.onPrimaryContainer else cs.onSurfaceVariant,
+                    color = if (canUseSkill) cs.primaryContainer else cs.surfaceContainerHigh,
+                    contentColor = if (canUseSkill) cs.onPrimaryContainer else cs.onSurfaceVariant,
                 ) {
                     Text(
-                        text = if (cp >= maxCp) "SKILL READY" else "SP $cp/$maxCp",
+                        text = if (canUseSkill) "SKILL READY" else "SP $cp/$maxCp",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -1753,15 +1754,19 @@ private fun BattleTrainerSkillSheet(
                         }
                     Surface(
                         shape = shape,
-                        color = cs.surfaceContainerHigh,
+                        color = if (canUseSkill) cs.surfaceContainerHigh else cs.surfaceContainerHigh.copy(alpha = 0.5f),
                         modifier =
                             Modifier
                                 .fillMaxWidth()
                                 .clip(shape)
-                                .hapticClick { onSelectSkill(skill) },
+                                .hapticClick(enabled = canUseSkill) { onSelectSkill(skill) },
                     ) {
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .alpha(if (canUseSkill) 1f else 0.42f)
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
