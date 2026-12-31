@@ -24,8 +24,8 @@ if (file("google-services.json").exists()) {
 }
 
 val appName = "AnimeX"
-val appVersion = "1.2.7"
-val appVersionCode = 47
+val appVersion = "1.2.8"
+val appVersionCode = 48
 val supportedAbis = listOf("armeabi-v7a", "arm64-v8a", "x86_64")
 
 val localProps =
