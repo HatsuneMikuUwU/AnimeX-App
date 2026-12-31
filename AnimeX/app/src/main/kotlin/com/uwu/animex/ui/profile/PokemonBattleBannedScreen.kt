@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -454,31 +455,88 @@ private fun BattleBannedPlaceholder() {
                     end = 16.dp,
                     top = LocalTopInset.current + 16.dp,
                 ),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        Box(
+            modifier =
+                Modifier
+                    .padding(horizontal = 4.dp, vertical = 2.dp)
+                    .width(140.dp)
+                    .height(18.dp)
+                    .clip(CircleShape)
+                    .defaultPlaceholder(visible = true),
+        )
+        Spacer(Modifier.height(4.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            repeat(2) {
+            repeat(3) {
                 Box(
                     modifier =
                         Modifier
                             .weight(1f)
-                            .height(110.dp)
+                            .height(104.dp)
                             .clip(RoundedCornerShape(22.dp))
                             .defaultPlaceholder(visible = true),
                 )
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            repeat(6) { i ->
+        Spacer(Modifier.height(10.dp))
+
+        Box(
+            modifier =
+                Modifier
+                    .padding(horizontal = 4.dp, vertical = 2.dp)
+                    .width(152.dp)
+                    .height(18.dp)
+                    .clip(CircleShape)
+                    .defaultPlaceholder(visible = true),
+        )
+        Spacer(Modifier.height(4.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            repeat(3) {
                 Box(
                     modifier =
                         Modifier
-                            .fillMaxWidth()
-                            .height(66.dp)
-                            .clip(groupedItemShape(i, 6))
+                            .weight(1f)
+                            .height(122.dp)
+                            .clip(RoundedCornerShape(22.dp))
                             .defaultPlaceholder(visible = true),
                 )
             }
+        }
+        Spacer(Modifier.height(10.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .width(132.dp)
+                        .height(18.dp)
+                        .clip(CircleShape)
+                        .defaultPlaceholder(visible = true),
+            )
+            Box(
+                modifier =
+                    Modifier
+                        .width(24.dp)
+                        .height(14.dp)
+                        .clip(CircleShape)
+                        .defaultPlaceholder(visible = true),
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+        repeat(6) { i ->
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(66.dp)
+                        .clip(groupedItemShape(i, 6))
+                        .defaultPlaceholder(visible = true),
+            )
         }
     }
 }
