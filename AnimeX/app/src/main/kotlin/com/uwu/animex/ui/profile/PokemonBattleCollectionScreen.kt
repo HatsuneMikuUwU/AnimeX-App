@@ -301,7 +301,6 @@ fun PokemonBattleCollectionScreen(
                                 item(key = "collection_header") {
                                     BattleSectionHeader(
                                         title = AppStrings.get(R.string.str_battle_pokemon_collection),
-                                        subtitle = "${sortedList.size}",
                                     )
                                     Spacer(Modifier.height(4.dp))
                                 }

@@ -268,7 +268,6 @@ fun PokemonBattleBannedScreen(
                                 item(key = "sec_vote_header") {
                                     BattleSectionHeader(
                                         title = AppStrings.get(R.string.str_battle_vote_ban_title),
-                                        subtitle = "${candidates.size}",
                                     )
                                     Spacer(Modifier.height(4.dp))
                                 }
