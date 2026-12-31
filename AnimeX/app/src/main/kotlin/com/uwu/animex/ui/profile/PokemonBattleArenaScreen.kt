@@ -1699,8 +1699,8 @@ private fun BattleTrainerSkillSheet(
         listOf(
             Triple(BattleTrainerSkill.HEAL_ALL, R.string.str_battle_skill_heal_desc, SolarIcons.LineDuotone.CheckCircle.imageVector),
             Triple(BattleTrainerSkill.RESET_ENEMY_MP, R.string.str_battle_skill_mana_desc, SolarIcons.LineDuotone.ForbiddenCircle.imageVector),
-            Triple(BattleTrainerSkill.BOOST_CRIT, R.string.str_battle_skill_weakpoint_desc, SolarIcons.LineDuotone.Star.imageVector),
-            Triple(BattleTrainerSkill.BOOST_ENEMY_GRAZE, R.string.str_battle_skill_instinct_desc, SolarIcons.LineDuotone.Bolt.imageVector),
+            Triple(BattleTrainerSkill.BOOST_CRIT, R.string.str_battle_skill_instinct_desc, SolarIcons.LineDuotone.Star.imageVector),
+            Triple(BattleTrainerSkill.BOOST_ENEMY_GRAZE, R.string.str_battle_skill_weakpoint_desc, SolarIcons.LineDuotone.Bolt.imageVector),
         )
 
     val sheetState =
@@ -1724,7 +1724,7 @@ private fun BattleTrainerSkillSheet(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Skill Trainer",
+                    text = AppStrings.get(R.string.str_battle_skill_sheet_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = cs.onSurface,

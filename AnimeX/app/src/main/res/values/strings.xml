@@ -1660,8 +1660,8 @@
     <string name="str_battle_skill_sheet_title">Trainer Skills</string>
     <string name="str_battle_skill_heal_desc">Restore HP for all active team Pokemon</string>
     <string name="str_battle_skill_mana_desc">Reset MP for all enemy Pokemon</string>
-    <string name="str_battle_skill_instinct_desc">Increase enemy attack graze/miss chance</string>
-    <string name="str_battle_skill_weakpoint_desc">Boost critical hit rate for your team</string>
+    <string name="str_battle_skill_instinct_desc">Boost critical hit rate for your team</string>
+    <string name="str_battle_skill_weakpoint_desc">Increase enemy attack graze/miss chance</string>
     <string name="str_battle_back_lobby">Back to Lobby</string>
     <string name="str_battle_cancelled_title">Match Cancelled</string>
     <string name="str_battle_cancelled_desc">The battle session was cancelled.</string>

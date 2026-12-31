@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -1098,72 +1099,38 @@ private fun BattleSlotPickerSheet(
 ) {
     val cs = MaterialTheme.colorScheme
     Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = AppStrings.get(R.string.fmt_battle_pick_slot, slotNumber),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = cs.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            if (hasCurrentSlot) {
-                Surface(
-                    color = cs.secondaryContainer,
-                    shape = CircleShape,
-                    modifier =
-                        Modifier
-                            .clip(CircleShape)
-                            .clickable(enabled = !busy, onClick = hapticClick { onToggleMode() }),
-                ) {
-                    Text(
-                        text =
-                            if (currentSlotMode == 1) {
-                                AppStrings.get(R.string.str_battle_switch_attack)
-                            } else {
-                                AppStrings.get(R.string.str_battle_switch_defense)
-                            },
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = cs.onSecondaryContainer,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    )
-                }
-                Surface(
-                    color = cs.errorContainer,
-                    shape = CircleShape,
-                    modifier =
-                        Modifier
-                            .clip(CircleShape)
-                            .clickable(enabled = !busy, onClick = hapticClick { onClearSlot() }),
-                ) {
-                    Text(
-                        text = AppStrings.get(R.string.str_battle_clear_slot),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = cs.onErrorContainer,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    )
-                }
-            }
-        }
+        ShapedIconBadge(
+            icon = SolarIcons.LineDuotone.Bolt.imageVector,
+            style = BadgeStyle.Selected,
+        )
+
+        Text(
+            text = AppStrings.get(R.string.fmt_battle_pick_slot, slotNumber),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = cs.onSurface,
+            textAlign = TextAlign.Center,
+        )
+
         if (pokemonList.isEmpty()) {
             Text(
                 text = AppStrings.get(R.string.str_battle_pokemon_empty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = cs.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(vertical = 16.dp),
             )
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxWidth().height(380.dp),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 itemsIndexed(pokemonList, key = { i, p -> "pick:${p.id}:$i" }) { index, pk ->
@@ -1184,6 +1151,50 @@ private fun BattleSlotPickerSheet(
                         trailingBadge = badgeText,
                         dimmed = assignedIdx >= 0 && assignedIdx != currentSlotIndex,
                         onClick = { if (!busy) onPick(pk) },
+                    )
+                }
+            }
+        }
+
+        if (hasCurrentSlot) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                FilledTonalButton(
+                    onClick = hapticClick { onToggleMode() },
+                    enabled = !busy,
+                    shape = CircleShape,
+                    modifier = Modifier.weight(1f).height(48.dp),
+                ) {
+                    Text(
+                        text =
+                            if (currentSlotMode == 1) {
+                                AppStrings.get(R.string.str_battle_switch_attack)
+                            } else {
+                                AppStrings.get(R.string.str_battle_switch_defense)
+                            },
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                FilledTonalButton(
+                    onClick = hapticClick { onClearSlot() },
+                    enabled = !busy,
+                    shape = CircleShape,
+                    colors =
+                        ButtonDefaults.filledTonalButtonColors(
+                            containerColor = cs.errorContainer,
+                            contentColor = cs.onErrorContainer,
+                        ),
+                    modifier = Modifier.weight(1f).height(48.dp),
+                ) {
+                    Text(
+                        text = AppStrings.get(R.string.str_battle_clear_slot),
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
