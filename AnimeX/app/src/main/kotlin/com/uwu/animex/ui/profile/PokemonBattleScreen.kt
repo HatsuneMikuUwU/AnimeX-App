@@ -105,6 +105,7 @@ import com.uwu.animex.ui.theme.rememberBlurBackdrop
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.AddCircle
 import io.github.wolfeleo2.solaricons.lineduotone.AltArrowRight
+import io.github.wolfeleo2.solaricons.lineduotone.Bolt
 import io.github.wolfeleo2.solaricons.lineduotone.CupStar
 import io.github.wolfeleo2.solaricons.lineduotone.Filter
 import io.github.wolfeleo2.solaricons.lineduotone.ForbiddenCircle
