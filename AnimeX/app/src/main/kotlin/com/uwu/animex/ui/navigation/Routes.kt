@@ -106,6 +106,12 @@ sealed interface Route : NavKey {
         override val uid: String = newUid(),
     ) : Route
 
+    @Serializable data class ProfileBattleArena(
+        val roomId: String,
+        val mode: String = "RANK",
+        override val uid: String = newUid(),
+    ) : Route
+
     @Serializable data class ExploreChar(
         override val uid: String = newUid(),
     ) : Route

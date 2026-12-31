@@ -36,6 +36,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHostState
@@ -89,7 +90,10 @@ import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
 import com.uwu.animex.ui.common.LocalTopInset
+import com.uwu.animex.ui.common.BadgeStyle
 import com.uwu.animex.ui.common.ScrollEdgeButtons
+import com.uwu.animex.ui.common.ShapedIconBadge
+import com.uwu.animex.ui.common.SheetItemSurface
 import com.uwu.animex.ui.common.appScrollEndHaptic
 import com.uwu.animex.ui.common.cardBackground
 import com.uwu.animex.ui.common.defaultPlaceholder
@@ -121,6 +125,7 @@ private enum class BattleTab {
 fun PokemonBattleScreen(
     onBack: () -> Unit,
     onOpenUser: (userId: String, username: String?, avatar: String?) -> Unit,
+    onOpenArena: (roomId: String, mode: String) -> Unit = { _, _ -> },
 ) {
     val cs = MaterialTheme.colorScheme
     val backdrop = rememberBlurBackdrop()
@@ -149,6 +154,8 @@ fun PokemonBattleScreen(
     var selectedPokemon by remember { mutableStateOf<BattlePokemon?>(null) }
     var editingSlotIndex by remember { mutableStateOf<Int?>(null) }
     var showBannedVoteSheet by remember { mutableStateOf(false) }
+    var showVsSheet by remember { mutableStateOf(false) }
+    var startingMode by remember { mutableStateOf<String?>(null) }
     var bannedCandidates by remember { mutableStateOf<List<BattleBannedPokemon>>(emptyList()) }
     var bannedLoading by remember { mutableStateOf(false) }
     var actionBusy by remember { mutableStateOf(false) }
@@ -335,6 +342,44 @@ fun PokemonBattleScreen(
                                         if (currentInfo != null) {
                                             item(key = "hero") {
                                                 BattleRankHeroCard(info = currentInfo)
+                                            }
+                                            item(key = "play_modes") {
+                                                BattlePlayModeCard(
+                                                    startingMode = startingMode,
+                                                    onPlayRank = {
+                                                        if (startingMode != null) return@BattlePlayModeCard
+                                                        startingMode = "RANK"
+                                                        scope.launch {
+                                                            runSuspendCatching { UserApi.startBattleRank() }
+                                                                .onSuccess { roomId -> onOpenArena(roomId, "RANK") }
+                                                                .onFailure { err ->
+                                                                    snackbar.show(
+                                                                        this,
+                                                                        err.message ?: AppStrings.get(R.string.str_server_returned_error),
+                                                                    )
+                                                                }
+                                                            startingMode = null
+                                                        }
+                                                    },
+                                                    onPlayTraining = {
+                                                        if (startingMode != null) return@BattlePlayModeCard
+                                                        startingMode = "TRAINING"
+                                                        scope.launch {
+                                                            runSuspendCatching { UserApi.startBattleTraining() }
+                                                                .onSuccess { roomId -> onOpenArena(roomId, "TRAINING") }
+                                                                .onFailure { err ->
+                                                                    snackbar.show(
+                                                                        this,
+                                                                        err.message ?: AppStrings.get(R.string.str_server_returned_error),
+                                                                    )
+                                                                }
+                                                            startingMode = null
+                                                        }
+                                                    },
+                                                    onOpenVs = {
+                                                        if (startingMode == null) showVsSheet = true
+                                                    },
+                                                )
                                             }
                                             item(key = "team_header") {
                                                 BattleSectionHeader(
@@ -693,6 +738,40 @@ fun PokemonBattleScreen(
                                 )
                             }
                         actionBusy = false
+                    }
+                },
+            )
+        }
+    }
+
+    if (showVsSheet) {
+        val sheetState =
+            rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            )
+        AppModalBottomSheet(
+            modifier = Modifier.statusBarsPadding(),
+            onDismissRequest = { if (startingMode == null) showVsSheet = false },
+            sheetState = sheetState,
+        ) {
+            BattleVsChallengeSheet(
+                busy = startingMode == "VS",
+                onChallenge = { username ->
+                    if (startingMode != null || username.isBlank()) return@BattleVsChallengeSheet
+                    startingMode = "VS"
+                    scope.launch {
+                        runSuspendCatching { UserApi.startBattleVs(username) }
+                            .onSuccess { roomId ->
+                                showVsSheet = false
+                                onOpenArena(roomId, "VS")
+                            }.onFailure { err ->
+                                snackbar.show(
+                                    this,
+                                    err.message ?: AppStrings.get(R.string.str_server_returned_error),
+                                )
+                            }
+                        startingMode = null
                     }
                 },
             )
@@ -1615,6 +1694,164 @@ private fun PokemonBattleListPlaceholder() {
                         .clip(groupedItemShape(i, 8))
                         .defaultPlaceholder(visible = true),
             )
+        }
+    }
+}
+
+@Composable
+private fun BattlePlayModeCard(
+    startingMode: String?,
+    onPlayRank: () -> Unit,
+    onPlayTraining: () -> Unit,
+    onOpenVs: () -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(24.dp),
+        color = cs.surfaceContainer,
+        border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.3f)),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                ShapedIconBadge(
+                    icon = SolarIcons.LineDuotone.Gamepad.imageVector,
+                    style = BadgeStyle.Default,
+                    size = 38.dp,
+                    iconSize = 20.dp,
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = AppStrings.get(R.string.str_battle_play_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = cs.onSurface,
+                    )
+                    Text(
+                        text = AppStrings.get(R.string.str_battle_play_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = cs.onSurfaceVariant,
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(
+                    onClick = hapticClick { onPlayRank() },
+                    enabled = startingMode == null,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.weight(1f).height(46.dp),
+                ) {
+                    if (startingMode == "RANK") {
+                        AppLoadingIndicator(Modifier.size(16.dp), color = cs.onPrimary)
+                    } else {
+                        Text(
+                            text = AppStrings.get(R.string.str_battle_mode_rank),
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                        )
+                    }
+                }
+                FilledTonalButton(
+                    onClick = hapticClick { onPlayTraining() },
+                    enabled = startingMode == null,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.weight(1f).height(46.dp),
+                ) {
+                    if (startingMode == "TRAINING") {
+                        AppLoadingIndicator(Modifier.size(16.dp), color = cs.onSecondaryContainer)
+                    } else {
+                        Text(
+                            text = AppStrings.get(R.string.str_battle_mode_training),
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                        )
+                    }
+                }
+                OutlinedButton(
+                    onClick = hapticClick { onOpenVs() },
+                    enabled = startingMode == null,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.height(46.dp),
+                ) {
+                    Text(
+                        text = AppStrings.get(R.string.str_battle_mode_vs),
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BattleVsChallengeSheet(
+    busy: Boolean,
+    onChallenge: (String) -> Unit,
+) {
+    val cs = MaterialTheme.colorScheme
+    var username by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
+    ) {
+        SheetItemSurface(
+            shape = groupedItemShape(0, 2),
+            container = cs.surfaceContainer,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = AppStrings.get(R.string.str_battle_vs_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = cs.onSurface,
+                )
+                OutlinedTextField(
+                    value = username,
+                    onValueChange = { username = it },
+                    singleLine = true,
+                    enabled = !busy,
+                    label = { Text(AppStrings.get(R.string.str_battle_vs_hint)) },
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+
+        SheetItemSurface(
+            shape = groupedItemShape(1, 2),
+            container = cs.surfaceContainer,
+        ) {
+            Box(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
+                Button(
+                    onClick = hapticClick { onChallenge(username.trim()) },
+                    enabled = !busy && username.trim().isNotEmpty(),
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
+                ) {
+                    if (busy) {
+                        AppLoadingIndicator(Modifier.size(18.dp), color = cs.onPrimary)
+                        Spacer(Modifier.width(8.dp))
+                    }
+                    Text(
+                        text = AppStrings.get(R.string.str_battle_vs_start),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
         }
     }
 }

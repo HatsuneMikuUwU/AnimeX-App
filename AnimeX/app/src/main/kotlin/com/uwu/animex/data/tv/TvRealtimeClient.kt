@@ -297,7 +297,7 @@ class TvRealtimeClient(
         _connectionState.value =
             if (reconnectAttempt.get() == 0) TvConnectionState.CONNECTING else TvConnectionState.RECONNECTING
 
-        val url = NativeCore.path(NativeCore.TV_REALTIME_URL).ifBlank { "wss://alpha-realtime.animein.net/" }
+        val url = NativeCore.path(NativeCore.REALTIME_WS_URL).ifBlank { "wss://alpha-realtime.animein.net/" }
         val request =
             Request
                 .Builder()

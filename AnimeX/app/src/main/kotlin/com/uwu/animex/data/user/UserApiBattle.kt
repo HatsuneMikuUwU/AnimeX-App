@@ -3,6 +3,7 @@ package com.uwu.animex.data.user
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.uwu.animex.core.security.NativeCore
+import com.uwu.animex.data.api.Api
 import com.uwu.animex.ui.common.PokemonAvatar
 
 data class BattleSlot(
@@ -434,5 +435,71 @@ internal object UserApiBattle {
             )
         UserDiskCache.clearBattleCaches()
         return UserApiCore.messageOf(root)
+    }
+
+    fun battleAssetUrl(subPath: String?): String? {
+        val clean = subPath?.trim()?.trimStart('/')?.takeIf { it.isNotBlank() } ?: return null
+        if (clean.startsWith("http://") || clean.startsWith("https://")) return clean
+        val base = Api.activeDomain.trimEnd('/').takeIf { it.isNotBlank() } ?: return null
+        return "$base/assets/images/$clean"
+    }
+
+    private fun extractRoomId(root: JsonObject): String {
+        val data = UserApiCore.dataObject(root)
+        val roomId =
+            data?.str("id_room")
+                ?: data?.str("roomId")
+                ?: data?.str("room_id")
+                ?: root.str("id_room")
+                ?: root.str("roomId")
+                ?: ""
+        if (roomId.isBlank()) {
+            throw IllegalStateException(UserApiCore.messageOf(root) ?: "Room battle tidak tersedia")
+        }
+        return roomId
+    }
+
+    suspend fun startBattleRank(): String {
+        val root =
+            UserApiCore.request(
+                method = "POST",
+                path = NativeCore.path(NativeCore.USER_BATTLE_REALTIME_RANK),
+                form = emptyMap(),
+                authed = true,
+            )
+        return extractRoomId(root)
+    }
+
+    suspend fun startBattleTraining(): String {
+        val root =
+            UserApiCore.request(
+                method = "POST",
+                path = NativeCore.path(NativeCore.USER_BATTLE_REALTIME_TRAINING),
+                form = emptyMap(),
+                authed = true,
+            )
+        return extractRoomId(root)
+    }
+
+    suspend fun startBattleVs(username: String): String {
+        val root =
+            UserApiCore.request(
+                method = "POST",
+                path = NativeCore.path(NativeCore.USER_BATTLE_REALTIME_VS),
+                form = mapOf("username" to username.trim()),
+                authed = true,
+            )
+        return extractRoomId(root)
+    }
+
+    suspend fun getBattleRoomInfo(roomId: String): JsonObject? {
+        val root =
+            UserApiCore.request(
+                method = "GET",
+                path = NativeCore.path(NativeCore.USER_BATTLE_REALTIME_ROOM_INFO),
+                query = mapOf("id_room" to roomId),
+                authed = true,
+            )
+        return UserApiCore.dataObject(root)
     }
 }

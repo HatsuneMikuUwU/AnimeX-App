@@ -342,7 +342,7 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/tv/state");
   case TV_PLAYBACK:
     return OBFUSCATED_TEXT("data/tv/playback");
-  case TV_REALTIME_URL:
+  case REALTIME_WS_URL:
     return OBFUSCATED_TEXT("wss://alpha-realtime.animein.net/");
   case AUTH_REGISTER:
     return OBFUSCATED_TEXT("auth/register");
@@ -460,6 +460,14 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/user/battle/banned/list");
   case USER_BATTLE_BANNED_DO:
     return OBFUSCATED_TEXT("data/user/battle/banned/do");
+  case USER_BATTLE_REALTIME_RANK:
+    return OBFUSCATED_TEXT("data/user/battle/realtime/rank");
+  case USER_BATTLE_REALTIME_TRAINING:
+    return OBFUSCATED_TEXT("data/user/battle/realtime/training");
+  case USER_BATTLE_REALTIME_VS:
+    return OBFUSCATED_TEXT("data/user/battle/realtime/vs");
+  case USER_BATTLE_REALTIME_ROOM_INFO:
+    return OBFUSCATED_TEXT("data/user/battle/realtime/room_info");
 
   default:
     return "";

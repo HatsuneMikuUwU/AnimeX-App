@@ -1,0 +1,638 @@
+package com.uwu.animex.data.user
+
+import com.uwu.animex.core.network.NetworkModule
+import com.uwu.animex.core.security.NativeCore
+import com.uwu.animex.ui.common.PokemonAvatar
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
+import org.json.JSONArray
+import org.json.JSONObject
+
+enum class BattlePhase {
+    CONNECTING,
+    WAITING,
+    LOADING,
+    BATTLING,
+    DONE,
+    CANCELLED,
+    ERROR,
+}
+
+enum class BattleTrainerSkill(
+    val code: String,
+    val title: String,
+) {
+    HEAL_ALL("HEAL_ALL", "Full Restore"),
+    RESET_ENEMY_MP("RESET_ENEMY_MP", "Mana Break"),
+    BOOST_ENEMY_GRAZE("BOOST_ENEMY_GRAZE", "Instinct"),
+    BOOST_CRIT("BOOST_CRIT", "Weak Point"),
+    ;
+
+    companion object {
+        fun fromCode(code: String?): BattleTrainerSkill? = entries.firstOrNull { it.code.equals(code, ignoreCase = true) }
+    }
+}
+
+data class RealtimePokemonMeta(
+    val id: String,
+    val no: String = "",
+    val name: String = "",
+    val lv: Int = 1,
+    val exp: Int = 0,
+    val expMax: Int = 100,
+    val avaUrl: String? = null,
+    val fntUrl: String? = null,
+    val bckUrl: String? = null,
+    val wlkUrl: String? = null,
+    val atkUrl: String? = null,
+)
+
+data class RealtimePokemonState(
+    val id: String,
+    val hp: Int = 0,
+    val maxHp: Int = 1,
+    val mp: Int = 0,
+    val maxMp: Int = 100,
+    val position: Int = 0,
+    val isPlay: Boolean = false,
+    val isLose: Boolean = false,
+    val meta: RealtimePokemonMeta? = null,
+) {
+    val hpFraction: Float get() = if (maxHp > 0) (hp.toFloat() / maxHp.toFloat()).coerceIn(0f, 1f) else 0f
+    val mpFraction: Float get() = if (maxMp > 0) (mp.toFloat() / maxMp.toFloat()).coerceIn(0f, 1f) else 0f
+    val displayName: String get() = meta?.name?.takeIf { it.isNotBlank() } ?: "#${meta?.no?.ifBlank { id } ?: id}"
+    val spriteUrl: String?
+        get() =
+            meta?.avaUrl
+                ?: meta?.fntUrl
+                ?: meta?.wlkUrl
+                ?: meta?.no?.takeIf { it.isNotBlank() }?.let { PokemonAvatar.resolveUrl(it) }
+    val fieldSpriteUrl: String?
+        get() =
+            meta?.wlkUrl
+                ?: meta?.fntUrl
+                ?: meta?.avaUrl
+                ?: meta?.no?.takeIf { it.isNotBlank() }?.let { PokemonAvatar.resolveUrl(it) }
+}
+
+data class RealtimePlayerState(
+    val userId: String = "",
+    val name: String = "",
+    val rank: String = "",
+    val isPro: Boolean = false,
+    val isBot: Boolean = false,
+    val isEnemy: Boolean = false,
+    val isLose: Boolean = false,
+    val cp: Int = 0,
+    val pokemons: List<RealtimePokemonState> = emptyList(),
+)
+
+data class BattleCombatPopup(
+    val id: Long,
+    val text: String,
+    val isCrit: Boolean = false,
+    val isGraze: Boolean = false,
+    val isMiss: Boolean = false,
+)
+
+data class BattleRealtimeState(
+    val roomId: String,
+    val mode: String,
+    val phase: BattlePhase = BattlePhase.CONNECTING,
+    val statusText: String = "",
+    val timerSec: Int = 180,
+    val pingMs: Int? = null,
+    val me: RealtimePlayerState = RealtimePlayerState(),
+    val enemy: RealtimePlayerState = RealtimePlayerState(isEnemy = true),
+    val lastPopup: BattleCombatPopup? = null,
+    val activeSkillBanner: String? = null,
+    val enemyEmojiIndex: Int? = null,
+    val myEmojiIndex: Int? = null,
+    val winnerId: String? = null,
+    val isDraw: Boolean = false,
+    val noticeMessage: String? = null,
+    val errorMessage: String? = null,
+) {
+    val isVictory: Boolean
+        get() = !isDraw && !winnerId.isNullOrBlank() && winnerId == me.userId
+}
+
+/**
+ * OkHttp WebSocket client for ANIMEIN realtime 3v3 10-tile Pokemon Battle.
+ * Mirrors the auth, matchmaking (`do_wait`), asset loading (`get_loading_assets`, `do_loading`),
+ * and live battle events (`battle_tick`, `do_battle_summon`, `do_battle_skill`, `do_battle_emoji`).
+ */
+class BattleRealtimeClient(
+    private val roomId: String,
+    private val mode: String,
+) {
+    private val myUserId: String = UserSession.userId().orEmpty()
+    private val _state = MutableStateFlow(BattleRealtimeState(roomId = roomId, mode = mode))
+    val state: StateFlow<BattleRealtimeState> = _state.asStateFlow()
+
+    @Volatile private var webSocket: WebSocket? = null
+    @Volatile private var closedByUser = false
+    @Volatile private var pingSentAtMs: Long = 0L
+    private var metaByPokemonId: Map<String, RealtimePokemonMeta> = emptyMap()
+    private var popupSeq: Long = 0L
+
+    fun connect() {
+        val token = UserSession.accessToken()
+        if (token.isNullOrBlank()) {
+            _state.update {
+                it.copy(
+                    phase = BattlePhase.ERROR,
+                    errorMessage = "Silakan login ulang untuk memainkan realtime battle.",
+                )
+            }
+            return
+        }
+        closedByUser = false
+        val wsUrl = NativeCore.path(NativeCore.REALTIME_WS_URL)
+        val request = Request.Builder().url(wsUrl).build()
+        _state.update { it.copy(phase = BattlePhase.CONNECTING, errorMessage = null) }
+
+        webSocket =
+            NetworkModule.client.newWebSocket(
+                request,
+                object : WebSocketListener() {
+                    override fun onOpen(
+                        webSocket: WebSocket,
+                        response: Response,
+                    ) {
+                        val authObj =
+                            JSONObject().apply {
+                                put("event", "auth")
+                                put("access_token", token)
+                            }
+                        webSocket.send(authObj.toString())
+                    }
+
+                    override fun onMessage(
+                        webSocket: WebSocket,
+                        text: String,
+                    ) {
+                        handleMessage(text)
+                    }
+
+                    override fun onFailure(
+                        webSocket: WebSocket,
+                        t: Throwable,
+                        response: Response?,
+                    ) {
+                        if (closedByUser) return
+                        _state.update { cur ->
+                            if (cur.phase == BattlePhase.DONE || cur.phase == BattlePhase.CANCELLED) {
+                                cur
+                            } else {
+                                cur.copy(
+                                    phase = BattlePhase.ERROR,
+                                    errorMessage = t.message ?: "Koneksi battle terputus.",
+                                )
+                            }
+                        }
+                    }
+
+                    override fun onClosed(
+                        webSocket: WebSocket,
+                        code: Int,
+                        reason: String,
+                    ) {
+                        if (closedByUser) return
+                        _state.update { cur ->
+                            if (cur.phase == BattlePhase.DONE || cur.phase == BattlePhase.CANCELLED || cur.phase == BattlePhase.ERROR) {
+                                cur
+                            } else {
+                                cur.copy(
+                                    phase = BattlePhase.ERROR,
+                                    errorMessage = reason.ifBlank { "Sesi battle ditutup oleh server." },
+                                )
+                            }
+                        }
+                    }
+                },
+            )
+    }
+
+    fun summonPokemon(pokemonId: String) {
+        sendEvent(
+            "do_battle_summon",
+            JSONObject().apply {
+                put("roomId", roomId)
+                put("pokemonId", pokemonId)
+            },
+        )
+    }
+
+    fun useSkill(skill: BattleTrainerSkill) {
+        sendEvent(
+            "do_battle_skill",
+            JSONObject().apply {
+                put("roomId", roomId)
+                put("skill", skill.code)
+            },
+        )
+    }
+
+    fun sendEmoji(emojiIndex: Int) {
+        _state.update { it.copy(myEmojiIndex = emojiIndex) }
+        sendEvent(
+            "do_battle_emoji",
+            JSONObject().apply {
+                put("roomId", roomId)
+                put("emojiIndex", emojiIndex)
+            },
+        )
+    }
+
+    fun sendPing() {
+        pingSentAtMs = System.currentTimeMillis()
+        sendEvent(
+            "do_battle_ping",
+            JSONObject().apply {
+                put("roomId", roomId)
+            },
+        )
+    }
+
+    fun cancelMatch() {
+        sendEvent(
+            "do_cancel",
+            JSONObject().apply {
+                put("roomId", roomId)
+            },
+        )
+        _state.update { it.copy(phase = BattlePhase.CANCELLED) }
+    }
+
+    fun clearNotice() {
+        _state.update { it.copy(noticeMessage = null) }
+    }
+
+    fun disconnect() {
+        closedByUser = true
+        runCatching { webSocket?.close(1000, "client_exit") }
+        webSocket = null
+    }
+
+    private fun sendEvent(
+        event: String,
+        payload: JSONObject = JSONObject(),
+    ) {
+        payload.put("event", event)
+        runCatching { webSocket?.send(payload.toString()) }
+    }
+
+    private fun handleMessage(raw: String) {
+        val obj = runCatching { JSONObject(raw) }.getOrNull() ?: return
+        val event = obj.optString("event", "")
+        val dataObj = obj.optJSONObject("data") ?: obj
+
+        when (event) {
+            "auth_ok" -> {
+                _state.update { it.copy(phase = BattlePhase.WAITING, statusText = "WAIT") }
+                sendEvent(
+                    "do_wait",
+                    JSONObject().apply {
+                        put("roomId", roomId)
+                    },
+                )
+            }
+
+            "auth_error", "auth_required" -> {
+                _state.update {
+                    it.copy(
+                        phase = BattlePhase.ERROR,
+                        errorMessage = dataObj.optString("message").ifBlank { "Autentikasi battle ditolak. Silakan login ulang." },
+                    )
+                }
+            }
+
+            "error" -> {
+                val msg = dataObj.optString("message").ifBlank { obj.optString("message") }
+                _state.update { cur ->
+                    if (cur.phase == BattlePhase.BATTLING) {
+                        cur.copy(noticeMessage = msg.ifBlank { "Aksi battle ditolak server." })
+                    } else {
+                        cur.copy(
+                            phase = BattlePhase.ERROR,
+                            errorMessage = msg.ifBlank { "Terjadi gangguan pada server battle." },
+                        )
+                    }
+                }
+            }
+
+            "wait", "wait_reconnect" -> {
+                val status = dataObj.optString("status", "WAIT")
+                when (status.uppercase()) {
+                    "DONE" -> startLoadingPhase()
+                    "CANCEL" -> _state.update { it.copy(phase = BattlePhase.CANCELLED) }
+                    "FAILED" ->
+                        _state.update {
+                            it.copy(
+                                phase = BattlePhase.ERROR,
+                                errorMessage = dataObj.optString("message").ifBlank { "Matchmaking gagal." },
+                            )
+                        }
+                    else -> _state.update { it.copy(phase = BattlePhase.WAITING, statusText = status) }
+                }
+            }
+
+            "wait_done" -> startLoadingPhase()
+
+            "wait_cancel" -> _state.update { it.copy(phase = BattlePhase.CANCELLED) }
+
+            "wait_failed" -> {
+                _state.update {
+                    it.copy(
+                        phase = BattlePhase.ERROR,
+                        errorMessage = dataObj.optString("message").ifBlank { "Lawan tidak ditemukan." },
+                    )
+                }
+            }
+
+            "loading_assets" -> {
+                val playersArr = dataObj.optJSONArray("players") ?: obj.optJSONArray("players")
+                if (playersArr != null) {
+                    applyLoadingAssets(playersArr)
+                }
+                sendEvent(
+                    "do_loading",
+                    JSONObject().apply {
+                        put("roomId", roomId)
+                        put("loadingProgress", 100)
+                    },
+                )
+            }
+
+            "loading_progress" -> {
+                _state.update { it.copy(phase = BattlePhase.LOADING) }
+            }
+
+            "loading_done" -> {
+                _state.update { it.copy(phase = BattlePhase.BATTLING) }
+                sendPing()
+            }
+
+            "battle_tick" -> {
+                val playersArr = dataObj.optJSONArray("players") ?: obj.optJSONArray("players")
+                val timer =
+                    when {
+                        dataObj.has("timer") -> dataObj.optInt("timer", _state.value.timerSec)
+                        dataObj.has("time") -> dataObj.optInt("time", _state.value.timerSec)
+                        obj.has("timer") -> obj.optInt("timer", _state.value.timerSec)
+                        else -> _state.value.timerSec
+                    }
+                if (playersArr != null) {
+                    applyBattleTick(playersArr, timer)
+                } else {
+                    _state.update { it.copy(phase = BattlePhase.BATTLING, timerSec = timer) }
+                }
+            }
+
+            "battle_attack_damage" -> {
+                val dmg = dataObj.optInt("damage", 0)
+                val isCrit = dataObj.optBoolean("isCrit", false)
+                val isGraze = dataObj.optBoolean("isGraze", false)
+                val label =
+                    when {
+                        isCrit -> "CRIT -$dmg"
+                        isGraze -> "GRAZE -$dmg"
+                        else -> "-$dmg"
+                    }
+                _state.update {
+                    it.copy(
+                        lastPopup =
+                            BattleCombatPopup(
+                                id = ++popupSeq,
+                                text = label,
+                                isCrit = isCrit,
+                                isGraze = isGraze,
+                            ),
+                    )
+                }
+            }
+
+            "battle_attack_miss" -> {
+                _state.update {
+                    it.copy(
+                        lastPopup =
+                            BattleCombatPopup(
+                                id = ++popupSeq,
+                                text = "MISS",
+                                isMiss = true,
+                            ),
+                    )
+                }
+            }
+
+            "battle_skill" -> {
+                val skillCode = dataObj.optString("skill", "")
+                val skillTitle = BattleTrainerSkill.fromCode(skillCode)?.title ?: skillCode
+                if (skillTitle.isNotBlank()) {
+                    _state.update { it.copy(activeSkillBanner = skillTitle) }
+                }
+            }
+
+            "battle_skill_failed" -> {
+                val msg = dataObj.optString("message").ifBlank { "Skill belum bisa digunakan." }
+                _state.update { it.copy(noticeMessage = msg) }
+            }
+
+            "battle_emoji" -> {
+                val uid = dataObj.optString("userId", "")
+                val emojiIdx = dataObj.optInt("emojiIndex", -1)
+                if (emojiIdx >= 0) {
+                    _state.update { cur ->
+                        if (uid.isNotBlank() && uid == cur.me.userId) {
+                            cur.copy(myEmojiIndex = emojiIdx)
+                        } else {
+                            cur.copy(enemyEmojiIndex = emojiIdx)
+                        }
+                    }
+                }
+            }
+
+            "battle_pong" -> {
+                if (pingSentAtMs > 0L) {
+                    val rtt = (System.currentTimeMillis() - pingSentAtMs).toInt().coerceAtLeast(1)
+                    _state.update { it.copy(pingMs = rtt) }
+                }
+            }
+
+            "battle_done" -> {
+                val winnerId = dataObj.optString("winnerId", "").ifBlank { obj.optString("winnerId", "") }
+                UserDiskCache.clearBattleCaches()
+                _state.update {
+                    it.copy(
+                        phase = BattlePhase.DONE,
+                        winnerId = winnerId.ifBlank { null },
+                        isDraw = false,
+                    )
+                }
+            }
+
+            "battle_draw" -> {
+                UserDiskCache.clearBattleCaches()
+                _state.update {
+                    it.copy(
+                        phase = BattlePhase.DONE,
+                        winnerId = null,
+                        isDraw = true,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun startLoadingPhase() {
+        _state.update { it.copy(phase = BattlePhase.LOADING) }
+        sendEvent(
+            "get_loading_assets",
+            JSONObject().apply {
+                put("roomId", roomId)
+            },
+        )
+        sendEvent(
+            "do_loading",
+            JSONObject().apply {
+                put("roomId", roomId)
+                put("loadingProgress", 100)
+            },
+        )
+    }
+
+    private fun applyLoadingAssets(playersArr: JSONArray) {
+        val newMeta = metaByPokemonId.toMutableMap()
+        var myPlayer = _state.value.me
+        var enemyPlayer = _state.value.enemy
+
+        for (i in 0 until playersArr.length()) {
+            val pObj = playersArr.optJSONObject(i) ?: continue
+            val uid = pObj.optString("userId", "")
+            val isMe = uid.isNotBlank() && uid == myUserId
+            val name = pObj.optString("name", if (isMe) "You" else "Opponent")
+            val rank = pObj.optString("rank", "")
+            val isPro = pObj.optString("pro", "") == "1" || pObj.optBoolean("pro", false)
+            val isBot = pObj.optBoolean("is_bot", false) || pObj.optInt("is_bot", 0) == 1
+            val pkArr = pObj.optJSONArray("pokemon") ?: pObj.optJSONArray("pokemons")
+            val pkStates = mutableListOf<RealtimePokemonState>()
+
+            if (pkArr != null) {
+                for (j in 0 until pkArr.length()) {
+                    val pk = pkArr.optJSONObject(j) ?: continue
+                    val pkId = pk.optString("id", "$uid-$j")
+                    val anim = pk.optJSONObject("anim")
+                    val meta =
+                        RealtimePokemonMeta(
+                            id = pkId,
+                            no = pk.optString("no", ""),
+                            name = pk.optString("name", ""),
+                            lv = pk.optInt("lv", 1),
+                            exp = pk.optInt("exp", 0),
+                            expMax = pk.optInt("exp_max", 100),
+                            avaUrl = anim?.optString("ava")?.takeIf { it.isNotBlank() }?.let { UserApiBattle.battleAssetUrl("battle/ava/$it") },
+                            fntUrl = anim?.optString("fnt")?.takeIf { it.isNotBlank() }?.let { UserApiBattle.battleAssetUrl("battle/fnt/$it") },
+                            bckUrl = anim?.optString("bck")?.takeIf { it.isNotBlank() }?.let { UserApiBattle.battleAssetUrl("battle/bck/$it") },
+                            wlkUrl = anim?.optString("wlk")?.takeIf { it.isNotBlank() }?.let { UserApiBattle.battleAssetUrl("battle/wlk/$it") },
+                            atkUrl = anim?.optString("atk")?.takeIf { it.isNotBlank() }?.let { UserApiBattle.battleAssetUrl("battle/atk/$it") },
+                        )
+                    newMeta[pkId] = meta
+                    pkStates += RealtimePokemonState(id = pkId, meta = meta)
+                }
+            }
+
+            val parsed =
+                RealtimePlayerState(
+                    userId = uid,
+                    name = if (isBot && !name.startsWith("[BOT]")) "[BOT] $name" else name,
+                    rank = rank,
+                    isPro = isPro,
+                    isBot = isBot,
+                    isEnemy = !isMe,
+                    pokemons = pkStates,
+                )
+            if (isMe) {
+                myPlayer = parsed
+            } else {
+                enemyPlayer = parsed
+            }
+        }
+
+        metaByPokemonId = newMeta
+        _state.update { it.copy(me = myPlayer, enemy = enemyPlayer) }
+    }
+
+    private fun applyBattleTick(
+        playersArr: JSONArray,
+        timerSec: Int,
+    ) {
+        var myPlayer = _state.value.me
+        var enemyPlayer = _state.value.enemy
+
+        for (i in 0 until playersArr.length()) {
+            val pObj = playersArr.optJSONObject(i) ?: continue
+            val uid = pObj.optString("userId", "")
+            val isEnemyFlag =
+                if (pObj.has("isEnemy")) {
+                    pObj.optBoolean("isEnemy", false)
+                } else {
+                    uid.isNotBlank() && uid != myUserId
+                }
+            val cp = pObj.optInt("cp", 0)
+            val isLose = pObj.optBoolean("isLose", false)
+            val pkArr = pObj.optJSONArray("pokemons")
+            val existing = if (isEnemyFlag) enemyPlayer else myPlayer
+            val pkStates = mutableListOf<RealtimePokemonState>()
+
+            if (pkArr != null) {
+                for (j in 0 until pkArr.length()) {
+                    val pk = pkArr.optJSONObject(j) ?: continue
+                    val pkId = pk.optString("id", "$uid-$j")
+                    val meta = metaByPokemonId[pkId] ?: existing.pokemons.firstOrNull { it.id == pkId }?.meta
+                    pkStates +=
+                        RealtimePokemonState(
+                            id = pkId,
+                            hp = pk.optInt("hp", 0),
+                            maxHp = pk.optInt("maxHp", 1).coerceAtLeast(1),
+                            mp = pk.optInt("mp", 0),
+                            maxMp = pk.optInt("maxMp", 100).coerceAtLeast(1),
+                            position = pk.optInt("position", if (isEnemyFlag) 9 else 0).coerceIn(0, 9),
+                            isPlay = pk.optBoolean("isPlay", false),
+                            isLose = pk.optBoolean("isLose", false),
+                            meta = meta,
+                        )
+                }
+            }
+
+            val updated =
+                existing.copy(
+                    userId = uid.ifBlank { existing.userId },
+                    isEnemy = isEnemyFlag,
+                    isLose = isLose,
+                    cp = cp,
+                    pokemons = if (pkStates.isNotEmpty()) pkStates else existing.pokemons,
+                )
+            if (isEnemyFlag) {
+                enemyPlayer = updated
+            } else {
+                myPlayer = updated
+            }
+        }
+
+        _state.update {
+            it.copy(
+                phase = if (it.phase == BattlePhase.DONE) BattlePhase.DONE else BattlePhase.BATTLING,
+                timerSec = timerSec,
+                me = myPlayer,
+                enemy = enemyPlayer,
+            )
+        }
+    }
+}

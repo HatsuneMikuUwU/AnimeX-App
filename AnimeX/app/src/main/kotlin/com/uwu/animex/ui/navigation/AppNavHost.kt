@@ -57,6 +57,7 @@ import com.uwu.animex.ui.profile.AnimeinUserProfileScreen
 import com.uwu.animex.ui.profile.ProfileGalleryScreen
 import com.uwu.animex.ui.profile.ProfileLoveScreen
 import com.uwu.animex.ui.profile.PokemonBagScreen
+import com.uwu.animex.ui.profile.PokemonBattleArenaScreen
 import com.uwu.animex.ui.profile.PokemonBattleScreen
 import com.uwu.animex.ui.profile.ProfileMedalsScreen
 import com.uwu.animex.ui.profile.WaifuScreen
@@ -402,6 +403,18 @@ internal fun AppNavHost(
                     PokemonBattleScreen(
                         onBack = state::pop,
                         onOpenUser = state.openAnimeinProfile,
+                        onOpenArena = { roomId, mode ->
+                            nav.push(Route.ProfileBattleArena(roomId = roomId, mode = mode))
+                        },
+                    )
+                }
+            }
+            entry<Route.ProfileBattleArena>(swipeDismiss = swipeBackDirection) { key ->
+                pages.Page(key) {
+                    PokemonBattleArenaScreen(
+                        roomId = key.roomId,
+                        mode = key.mode,
+                        onBack = state::pop,
                     )
                 }
             }

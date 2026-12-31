@@ -95,7 +95,7 @@ object NativeCore {
     const val USER_NOTIFICATION_CLAIM_ALL = 87
     const val TV_STATE = 88
     const val TV_PLAYBACK = 89
-    const val TV_REALTIME_URL = 90
+    const val REALTIME_WS_URL = 90
     const val AUTH_REGISTER = 91
     const val AUTH_FORGET = 92
     const val AUTH_LOGOUT_ALL = 93
@@ -154,6 +154,10 @@ object NativeCore {
     const val USER_BATTLE_BANNED_NEXT = 146
     const val USER_BATTLE_BANNED_LIST = 147
     const val USER_BATTLE_BANNED_DO = 148
+    const val USER_BATTLE_REALTIME_RANK = 149
+    const val USER_BATTLE_REALTIME_TRAINING = 150
+    const val USER_BATTLE_REALTIME_VS = 151
+    const val USER_BATTLE_REALTIME_ROOM_INFO = 152
 
     init {
         System.loadLibrary("animexcore")

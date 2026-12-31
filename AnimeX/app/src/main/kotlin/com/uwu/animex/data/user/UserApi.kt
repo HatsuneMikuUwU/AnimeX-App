@@ -958,4 +958,10 @@ object UserApi {
     suspend fun battleBannedList(page: Int = 1): List<BattleBannedPokemon> = UserApiBattle.battleBannedList(page)
 
     suspend fun battleVoteBanned(pokemonId: String): String? = UserApiBattle.battleVoteBanned(pokemonId)
+
+    suspend fun startBattleRank(): String = UserApiBattle.startBattleRank()
+
+    suspend fun startBattleTraining(): String = UserApiBattle.startBattleTraining()
+
+    suspend fun startBattleVs(username: String): String = UserApiBattle.startBattleVs(username)
 }
