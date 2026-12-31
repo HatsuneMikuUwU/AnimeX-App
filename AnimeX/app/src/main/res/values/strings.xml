@@ -856,8 +856,6 @@
     <string name="str_video_link_was_rejected_by_the">Video link was rejected by the server (possibly expired).</string>
     <string name="str_view_changelog">View changelog</string>
     <string name="str_view_comments">View comments</string>
-    <string name="str_view_profile_on_anilist">View profile on AniList</string>
-    <string name="str_view_profile_on_mal">View profile on MAL</string>
     <string name="str_view_replies">View replies</string>
     <string name="str_voice_actors">Voice actors</string>
     <string name="str_volume_boost">Volume boost</string>
@@ -1415,7 +1413,6 @@
     <string name="str_api_domain_alpha">Alpha</string>
     <string name="str_api_domain_alpha_desc">Alpha API domain</string>
     <string name="str_alpha_domain_required_hint">This feature may require the Alpha domain. Try switching API domain to Alpha in Settings.</string>
-    <string name="str_load_more">Load more</string>
     <string name="str_manra">Manra</string>
     <string name="fmt_manra_chapters">%1$d Ch</string>
     <string name="str_manra_mode_story">Story Mode</string>
@@ -1566,12 +1563,9 @@
     <string name="str_profile_gallery_empty">No uploaded posters or covers yet</string>
     <string name="str_profile_medals">Medals &amp; Badges</string>
     <string name="str_profile_medals_subtitle">Achievements and earned badges</string>
-    <string name="fmt_profile_user_medals_subtitle">Earned badges of %1$s</string>
     <string name="str_profile_medals_empty">No medals earned yet</string>
     <string name="str_profile_love_list">Love List</string>
     <string name="str_profile_love_list_subtitle">People who loved your profile &amp; vice versa</string>
-    <string name="str_profile_lopers_tab">Loved By</string>
-    <string name="str_profile_loping_tab">You Loved</string>
     <string name="str_profile_love_empty">No users in this list yet</string>
     <string name="str_profile_love_received">Loved You</string>
     <string name="str_profile_love_given">You Loved</string>
@@ -1608,15 +1602,12 @@
     <string name="str_bag_action_failed">Failed to update Pokemon</string>
     <string name="str_profile_battle">Pokemon Battle</string>
     <string name="str_profile_battle_subtitle">Manage battle team, upgrade stats, leaderboard &amp; match history</string>
-    <string name="str_battle_switch_tab">Switch battle view</string>
-    <string name="str_battle_tab_lobby">Lobby &amp; Team</string>
     <string name="str_battle_tab_rank">Leaderboard</string>
     <string name="str_battle_tab_history">History</string>
     <string name="str_battle_ranking">Rank</string>
     <string name="str_battle_win">Win</string>
     <string name="str_battle_lose">Lose</string>
     <string name="str_battle_draw">Draw</string>
-    <string name="str_battle_team_slots">Active Battle Team (3 Slots)</string>
     <string name="fmt_battle_slot_empty">Slot %1$d</string>
     <string name="fmt_battle_pick_slot">Pick Pokemon for Slot %1$d</string>
     <string name="str_battle_banned_title">Banned Pokemon</string>
@@ -1641,8 +1632,6 @@
     <string name="str_battle_status_updated">Pokemon stats updated</string>
     <string name="str_battle_upgraded">Pokemon level upgraded</string>
     <string name="str_battle_reset_done">Pokemon stats reset</string>
-    <string name="str_battle_play_title">Start Battle</string>
-    <string name="str_battle_play_subtitle">Enter the real-time 3v3 10-tile arena</string>
     <string name="str_battle_mode_rank">Ranked</string>
     <string name="str_battle_mode_training">Training</string>
     <string name="str_battle_mode_vs">VS</string>
@@ -1650,7 +1639,6 @@
     <string name="str_battle_confirm_rank_message">Battle another player to earn BP and climb the leaderboard. Make sure your team is ready.</string>
     <string name="str_battle_confirm_training_title">Start Training Battle?</string>
     <string name="str_battle_confirm_training_message">Practice your team strategy without affecting your leaderboard rank.</string>
-    <string name="str_battle_confirm_coin_label">Battle Coin</string>
     <string name="str_battle_confirm_start">Start</string>
     <string name="str_battle_vs_title">Challenge Player (VS)</string>
     <string name="str_battle_vs_hint">Opponent username</string>
@@ -1662,8 +1650,6 @@
     <string name="str_battle_exit">Exit</string>
     <string name="str_battle_you">You</string>
     <string name="str_battle_opponent">Opponent</string>
-    <string name="str_battle_active_tag">ACTIVE</string>
-    <string name="str_battle_skill_btn">Skill</string>
     <string name="str_battle_skill_sheet_title">Trainer Skills</string>
     <string name="str_battle_skill_heal_desc">Restore HP for all active team Pokemon</string>
     <string name="str_battle_skill_mana_desc">Reset MP for all enemy Pokemon</string>
@@ -1676,7 +1662,6 @@
     <string name="str_battle_banned_this_week">Banned This Week</string>
     <string name="str_battle_banned_next_week">Leading for Next Week</string>
     <string name="str_battle_banned_next_empty">No next-week candidates yet</string>
-    <string name="str_battle_manage">Manage</string>
     <string name="str_battle_collection_total">Total</string>
     <string name="str_battle_collection_top_cp">Top CP</string>
     <string name="str_battle_collection_points">Points</string>

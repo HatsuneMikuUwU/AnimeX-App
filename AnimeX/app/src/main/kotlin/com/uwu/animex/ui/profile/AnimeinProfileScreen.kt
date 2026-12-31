@@ -77,9 +77,6 @@ import com.uwu.animex.R
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.History
-import com.uwu.animex.data.model.AnimeinLoveUser
-import com.uwu.animex.data.model.AnimeinMedal
-import com.uwu.animex.data.model.AnimeinProfileGalleryItem
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.Movie
 import com.uwu.animex.data.user.UserApi

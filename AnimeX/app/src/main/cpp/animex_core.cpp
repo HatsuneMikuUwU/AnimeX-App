@@ -312,8 +312,6 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/comment_replay/report");
   case MOVIE_FYP_LIST:
     return OBFUSCATED_TEXT("data/movie/fyp/list_new");
-  case USER_FYP_BOOKED:
-    return OBFUSCATED_TEXT("data/user/fyp/booked");
   case USER_FYP_SAVE:
     return OBFUSCATED_TEXT("data/user/fyp/save");
   case USER_FYP_DELETE:
@@ -410,10 +408,6 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/manra/cast/comment");
   case MANRA_CAST_COMMENT_SEND:
     return OBFUSCATED_TEXT("data/manra/cast/comment/send");
-  case MANRA_CAST_GIFT:
-    return OBFUSCATED_TEXT("data/manra/cast/gift");
-  case MANRA_CAST_GIFT_SEND:
-    return OBFUSCATED_TEXT("data/manra/cast/gift/send");
   case TV_VOTE_MOVIES:
     return OBFUSCATED_TEXT("data/tv/vote/movies");
   case TV_VOTE_EPISODES:
@@ -466,8 +460,6 @@ std::string buildEndpointPath(int operation, const std::string &argument) {
     return OBFUSCATED_TEXT("data/user/battle/realtime/training");
   case USER_BATTLE_REALTIME_VS:
     return OBFUSCATED_TEXT("data/user/battle/realtime/vs");
-  case USER_BATTLE_REALTIME_ROOM_INFO:
-    return OBFUSCATED_TEXT("data/user/battle/realtime/room_info");
   case USER_BATTLE_SLIDER:
     return OBFUSCATED_TEXT("data/slider/list/battle");
   case USER_MEDAL_CALCULATE:

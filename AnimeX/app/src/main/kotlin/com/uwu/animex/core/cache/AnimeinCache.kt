@@ -275,8 +275,6 @@ object UserDiskCache {
         items: List<CoinPackage>,
     ) = coinPackages.put(key, items)
 
-    fun clearCoinPackages() = coinPackages.clear()
-
     fun peekProfileGallery(key: String): List<AnimeinProfileGalleryItem>? = profileGallery.peek(key)
 
     suspend fun readStaleProfileGallery(key: String): List<AnimeinProfileGalleryItem>? = profileGallery.readStale(key)

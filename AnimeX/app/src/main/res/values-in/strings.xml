@@ -847,8 +847,6 @@
     <string name="str_video_link_was_rejected_by_the">Link videonya ditolak server (kemungkinan udah kedaluwarsa).</string>
     <string name="str_view_changelog">Lihat catatan perubahan</string>
     <string name="str_view_comments">Lihat komentar</string>
-    <string name="str_view_profile_on_anilist">Intip profil di AniList</string>
-    <string name="str_view_profile_on_mal">Intip profil di MAL</string>
     <string name="str_view_replies">Lihat balasan</string>
     <string name="str_voice_actors">Pengisi suara</string>
     <string name="str_volume_boost">Penguat volume</string>
@@ -1415,7 +1413,6 @@
     <string name="str_api_domain_alpha">Alpha</string>
     <string name="str_api_domain_alpha_desc">Domain API alpha</string>
     <string name="str_alpha_domain_required_hint">Fitur ini kemungkinan butuh domain Alpha. Coba ganti Domain API ke Alpha di Pengaturan.</string>
-    <string name="str_load_more">Muat lainnya</string>
     <string name="str_manra">Manra</string>
     <string name="fmt_manra_chapters">%1$d Ch</string>
     <string name="str_manra_mode_story">Story Mode</string>
@@ -1565,12 +1562,9 @@
     <string name="str_profile_gallery_empty">Belum ada poster atau cover yang diunggah</string>
     <string name="str_profile_medals">Medal &amp; Lencana</string>
     <string name="str_profile_medals_subtitle">Pencapaian dan lencana akun</string>
-    <string name="fmt_profile_user_medals_subtitle">Lencana milik %1$s</string>
     <string name="str_profile_medals_empty">Belum ada medal yang terbuka</string>
     <string name="str_profile_love_list">Daftar Love</string>
     <string name="str_profile_love_list_subtitle">Pengguna yang menyukai profilmu &amp; sebaliknya</string>
-    <string name="str_profile_lopers_tab">Disukai Oleh</string>
-    <string name="str_profile_loping_tab">Menyukai</string>
     <string name="str_profile_love_empty">Belum ada pengguna di daftar ini</string>
     <string name="str_profile_love_received">Pemberi Love</string>
     <string name="str_profile_love_given">Kamu Beri Love</string>
@@ -1607,15 +1601,12 @@
     <string name="str_bag_action_failed">Gagal memperbarui Pokemon</string>
     <string name="str_profile_battle">Pokemon Battle</string>
     <string name="str_profile_battle_subtitle">Atur tim battle, upgrade status, papan peringkat &amp; riwayat</string>
-    <string name="str_battle_switch_tab">Ganti tampilan battle</string>
-    <string name="str_battle_tab_lobby">Lobi &amp; Tim</string>
     <string name="str_battle_tab_rank">Peringkat</string>
     <string name="str_battle_tab_history">Riwayat</string>
     <string name="str_battle_ranking">Peringkat</string>
     <string name="str_battle_win">Menang</string>
     <string name="str_battle_lose">Kalah</string>
     <string name="str_battle_draw">Seri</string>
-    <string name="str_battle_team_slots">Tim Battle Aktif (3 Slot)</string>
     <string name="fmt_battle_slot_empty">Slot %1$d</string>
     <string name="fmt_battle_pick_slot">Pilih Pokemon untuk Slot %1$d</string>
     <string name="str_battle_banned_title">Pokemon Terlarang</string>
@@ -1640,8 +1631,6 @@
     <string name="str_battle_status_updated">Status Pokemon berhasil diperbarui</string>
     <string name="str_battle_upgraded">Level Pokemon berhasil di-upgrade</string>
     <string name="str_battle_reset_done">Status Pokemon berhasil di-reset</string>
-    <string name="str_battle_play_title">Mulai Battle</string>
-    <string name="str_battle_play_subtitle">Masuk ke arena real-time 3v3 10-tile</string>
     <string name="str_battle_mode_rank">Ranked</string>
     <string name="str_battle_mode_training">Latihan</string>
     <string name="str_battle_mode_vs">VS</string>
@@ -1649,7 +1638,6 @@
     <string name="str_battle_confirm_rank_message">Bertarung melawan pemain lain untuk mendapatkan BP dan naik peringkat. Pastikan timmu sudah siap.</string>
     <string name="str_battle_confirm_training_title">Mulai Pertandingan Training?</string>
     <string name="str_battle_confirm_training_message">Latih strategi timmu tanpa memengaruhi poin peringkat.</string>
-    <string name="str_battle_confirm_coin_label">Koin Battle</string>
     <string name="str_battle_confirm_start">Mulai</string>
     <string name="str_battle_vs_title">Tantang Pemain (VS)</string>
     <string name="str_battle_vs_hint">Username lawan</string>
@@ -1661,8 +1649,6 @@
     <string name="str_battle_exit">Keluar</string>
     <string name="str_battle_you">Kamu</string>
     <string name="str_battle_opponent">Lawan</string>
-    <string name="str_battle_active_tag">AKTIF</string>
-    <string name="str_battle_skill_btn">Skill</string>
     <string name="str_battle_skill_sheet_title">Trainer Skill</string>
     <string name="str_battle_skill_heal_desc">Pulihkan HP semua Pokemon aktif di tim</string>
     <string name="str_battle_skill_mana_desc">Reset MP semua Pokemon lawan</string>
@@ -1675,7 +1661,6 @@
     <string name="str_battle_banned_this_week">Dilarang Minggu Ini</string>
     <string name="str_battle_banned_next_week">Kandidat Minggu Depan</string>
     <string name="str_battle_banned_next_empty">Belum ada kandidat minggu depan</string>
-    <string name="str_battle_manage">Kelola</string>
     <string name="str_battle_collection_total">Total</string>
     <string name="str_battle_collection_top_cp">CP Tertinggi</string>
     <string name="str_battle_collection_points">Poin</string>

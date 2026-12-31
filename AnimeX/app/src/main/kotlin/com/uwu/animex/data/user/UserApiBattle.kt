@@ -597,16 +597,6 @@ internal object UserApiBattle {
         return extractRoomId(root)
     }
 
-    suspend fun getBattleRoomInfo(roomId: String): JsonObject? {
-        val root =
-            UserApiCore.request(
-                method = "GET",
-                path = NativeCore.path(NativeCore.USER_BATTLE_REALTIME_ROOM_INFO),
-                query = mapOf("id_room" to roomId),
-                authed = true,
-            )
-        return root.get("data")?.takeIf { it.isJsonObject }?.asJsonObject
-    }
 
     suspend fun battleSliders(forceRefresh: Boolean = false): List<BattleSliderItem> {
         if (!forceRefresh) {
