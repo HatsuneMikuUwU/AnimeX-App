@@ -111,7 +111,6 @@ fun PokemonBattleArenaScreen(
     mode: String,
     onBack: () -> Unit,
 ) {
-    val cs = MaterialTheme.colorScheme
     val backdrop = rememberBlurBackdrop()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -148,9 +147,10 @@ fun PokemonBattleArenaScreen(
                 else -> null
             }
         if (targetRes == currentAudioRes) return@LaunchedEffect
-        runCatching {
+        try {
             activePlayer?.stop()
             activePlayer?.release()
+        } catch (_: Throwable) {
         }
         activePlayer = null
         currentAudioRes = targetRes
@@ -160,7 +160,10 @@ fun PokemonBattleArenaScreen(
                 mp.isLooping = state.phase == BattlePhase.BATTLING
                 val vol = if (isMuted) 0f else 1f
                 mp.setVolume(vol, vol)
-                runCatching { mp.start() }
+                try {
+                    mp.start()
+                } catch (_: Throwable) {
+                }
                 activePlayer = mp
             }
         }
@@ -168,7 +171,10 @@ fun PokemonBattleArenaScreen(
 
     LaunchedEffect(isMuted, activePlayer) {
         val vol = if (isMuted) 0f else 1f
-        runCatching { activePlayer?.setVolume(vol, vol) }
+        try {
+            activePlayer?.setVolume(vol, vol)
+        } catch (_: Throwable) {
+        }
     }
 
     DisposableEffect(lifecycleOwner, activePlayer) {
@@ -176,10 +182,17 @@ fun PokemonBattleArenaScreen(
             LifecycleEventObserver { _, event ->
                 val mp = activePlayer ?: return@LifecycleEventObserver
                 when (event) {
-                    Lifecycle.Event.ON_PAUSE -> runCatching { if (mp.isPlaying) mp.pause() }
+                    Lifecycle.Event.ON_PAUSE ->
+                        try {
+                            if (mp.isPlaying) mp.pause()
+                        } catch (_: Throwable) {
+                        }
                     Lifecycle.Event.ON_RESUME ->
                         if (state.phase == BattlePhase.BATTLING) {
-                            runCatching { if (!mp.isPlaying) mp.start() }
+                            try {
+                                if (!mp.isPlaying) mp.start()
+                            } catch (_: Throwable) {
+                            }
                         }
                     else -> Unit
                 }
@@ -192,9 +205,10 @@ fun PokemonBattleArenaScreen(
 
     DisposableEffect(Unit) {
         onDispose {
-            runCatching {
+            try {
                 activePlayer?.stop()
                 activePlayer?.release()
+            } catch (_: Throwable) {
             }
             activePlayer = null
         }
@@ -450,7 +464,6 @@ private fun BattleLiveArenaContent(
     onSendEmoji: (Int) -> Unit,
     onExit: () -> Unit,
 ) {
-    val cs = MaterialTheme.colorScheme
 
     var activeAttackId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(state.attackSeq, state.attackingPokemonId) {
@@ -1185,7 +1198,7 @@ private fun BattlePlayerRosterBand(
                         mpColor = cs.tertiary,
                         canSummon = canSummon,
                         summonCooldownSec = cooldownSec,
-                        onClick = if (canSummon && pk != null) ({ onSummon(pk.id) }) else null,
+                        onClick = pk?.takeIf { canSummon }?.let { target -> { onSummon(target.id) } },
                         modifier = Modifier.weight(1f),
                     )
                 }
