@@ -5,9 +5,7 @@ package com.uwu.animex.ui.profile
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -220,7 +218,6 @@ private fun BattleMatchmakingView(
         Surface(
             shape = RoundedCornerShape(28.dp),
             color = cs.surfaceContainer,
-            border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.35f)),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
@@ -353,7 +350,6 @@ private fun BattleTopHudBand(
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = cs.surfaceContainer,
-        border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.3f)),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -424,7 +420,6 @@ private fun BattleEnemyBand(
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = cs.surfaceContainer,
-        border = BorderStroke(1.dp, cs.error.copy(alpha = 0.28f)),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -532,7 +527,6 @@ private fun BattleMiniPokemonCard(
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = if (pokemon.isPlay && !pokemon.isLose) accent.copy(alpha = 0.14f) else cs.surfaceContainerHighest.copy(alpha = 0.55f),
-        border = if (pokemon.isPlay && !pokemon.isLose) BorderStroke(1.dp, accent.copy(alpha = 0.6f)) else null,
         modifier = modifier.alpha(dim),
     ) {
         Column(
@@ -602,7 +596,6 @@ private fun BattleTenTileFieldBand(
     Surface(
         shape = RoundedCornerShape(26.dp),
         color = cs.surfaceContainer,
-        border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.35f)),
         modifier = modifier,
     ) {
         Box(
@@ -726,11 +719,6 @@ private fun BattleTenTileFieldBand(
                                             enemyOnTile.isNotEmpty() -> cs.error
                                             else -> cs.outlineVariant.copy(alpha = if (tile % 2 == 0) 0.45f else 0.25f)
                                         },
-                                    )
-                                    .border(
-                                        width = if (occupied) 1.dp else 0.dp,
-                                        color = if (occupied) cs.onSurface.copy(alpha = 0.25f) else Color.Transparent,
-                                        shape = RoundedCornerShape(4.dp),
                                     ),
                         )
                         Text(
@@ -764,7 +752,6 @@ private fun BattlePlayerBand(
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = cs.surfaceContainer,
-        border = BorderStroke(1.dp, cs.primary.copy(alpha = 0.32f)),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -810,7 +797,6 @@ private fun BattlePlayerBand(
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = cs.surfaceContainerHigh,
-                        border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.35f)),
                         modifier =
                             Modifier
                                 .weight(1f)
@@ -857,12 +843,6 @@ private fun BattlePlayerBand(
                                 pk.isLose -> cs.surfaceContainerHighest.copy(alpha = 0.4f)
                                 pk.isPlay -> cs.primaryContainer
                                 else -> cs.surfaceContainerHigh
-                            },
-                        border =
-                            if (canSummon) {
-                                BorderStroke(1.dp, cs.primary.copy(alpha = 0.55f))
-                            } else {
-                                null
                             },
                         modifier =
                             Modifier
@@ -996,7 +976,6 @@ private fun BattleDoneView(
         Surface(
             shape = RoundedCornerShape(28.dp),
             color = cs.surfaceContainer,
-            border = BorderStroke(1.dp, accent.copy(alpha = 0.45f)),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
@@ -1054,7 +1033,6 @@ private fun BattleStatusCardView(
         Surface(
             shape = RoundedCornerShape(28.dp),
             color = cs.surfaceContainer,
-            border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.35f)),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(

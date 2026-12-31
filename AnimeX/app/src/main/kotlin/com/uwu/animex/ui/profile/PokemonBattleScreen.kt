@@ -2,9 +2,7 @@
 
 package com.uwu.animex.ui.profile
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -386,7 +383,6 @@ fun PokemonBattleScreen(
                                             item(key = "team_header") {
                                                 BattleSectionHeader(
                                                     title = AppStrings.get(R.string.str_battle_team_slots),
-                                                    subtitle = AppStrings.get(R.string.str_battle_tap_slot_hint),
                                                 )
                                             }
                                             item(key = "team_slots") {
@@ -793,7 +789,6 @@ private fun BattleRankHeroCard(info: BattleInfo) {
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(26.dp))
                 .cardBackground()
-                .border(1.dp, cs.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(26.dp))
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -951,12 +946,7 @@ private fun BattleSlotsRow(
                     Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(22.dp))
-                        .cardBackground()
-                        .border(
-                            width = 1.dp,
-                            color = if (slot != null) cs.primary.copy(alpha = 0.45f) else cs.outlineVariant.copy(alpha = 0.4f),
-                            shape = RoundedCornerShape(22.dp),
-                        ).clickable(onClick = hapticClick { onClickSlot(i) })
+                        .cardBackground().clickable(onClick = hapticClick { onClickSlot(i) })
                         .padding(horizontal = 8.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -1303,11 +1293,7 @@ private fun BattleSlotPickerSheet(
 ) {
     val cs = MaterialTheme.colorScheme
     Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
@@ -1315,17 +1301,19 @@ private fun BattleSlotPickerSheet(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = cs.onSurface,
+            modifier = Modifier.padding(horizontal = 20.dp),
         )
         if (pokemonList.isEmpty()) {
             Text(
                 text = AppStrings.get(R.string.str_battle_pokemon_empty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = cs.onSurfaceVariant,
-                modifier = Modifier.padding(vertical = 16.dp),
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
             )
         } else {
             LazyColumn(
-                modifier = Modifier.fillMaxWidth().height(340.dp),
+                modifier = Modifier.fillMaxWidth().height(380.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 itemsIndexed(pokemonList, key = { i, p -> "pick:${p.id}:$i" }) { index, pk ->
@@ -1338,7 +1326,6 @@ private fun BattleSlotPickerSheet(
                 }
             }
         }
-        Spacer(Modifier.height(4.dp))
     }
 }
 
@@ -1363,8 +1350,8 @@ private fun BattlePokemonStatsSheet(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(
@@ -1460,7 +1447,6 @@ private fun BattlePokemonStatsSheet(
                 onClick = hapticClick { onReset() },
                 enabled = !busy,
                 shapes = ButtonDefaults.shapes(),
-                border = BorderStroke(1.dp, cs.outlineVariant),
                 modifier = Modifier.height(46.dp),
             ) {
                 Icon(SolarIcons.LineDuotone.Restart.imageVector, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1536,11 +1522,7 @@ private fun BattleBannedVoteSheet(
     val cs = MaterialTheme.colorScheme
     val ctx = LocalPlatformContext.current
     Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
@@ -1548,6 +1530,7 @@ private fun BattleBannedVoteSheet(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = cs.onSurface,
+            modifier = Modifier.padding(horizontal = 20.dp),
         )
         when {
             loading -> {
@@ -1560,12 +1543,13 @@ private fun BattleBannedVoteSheet(
                     text = AppStrings.get(R.string.str_battle_banned_none),
                     style = MaterialTheme.typography.bodyMedium,
                     color = cs.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 16.dp),
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                 )
             }
             else -> {
                 LazyColumn(
-                    modifier = Modifier.fillMaxWidth().height(340.dp),
+                    modifier = Modifier.fillMaxWidth().height(380.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     itemsIndexed(candidates, key = { i, b -> "ban:${b.id}:$i" }) { index, item ->
@@ -1624,7 +1608,6 @@ private fun BattleBannedVoteSheet(
                 }
             }
         }
-        Spacer(Modifier.height(4.dp))
     }
 }
 
@@ -1711,7 +1694,6 @@ private fun BattlePlayModeCard(
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = cs.surfaceContainer,
-        border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.3f)),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(

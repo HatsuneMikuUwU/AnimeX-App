@@ -1616,7 +1616,6 @@
     <string name="str_battle_lose">Lose</string>
     <string name="str_battle_coin">Coin</string>
     <string name="str_battle_team_slots">Active Battle Team (3 Slots)</string>
-    <string name="str_battle_tap_slot_hint">Tap a slot to pick a Pokemon or switch battle mode</string>
     <string name="fmt_battle_slot_empty">Slot %1$d</string>
     <string name="fmt_battle_pick_slot">Pick Pokemon for Slot %1$d</string>
     <string name="str_battle_banned_title">Banned Pokemon</string>
