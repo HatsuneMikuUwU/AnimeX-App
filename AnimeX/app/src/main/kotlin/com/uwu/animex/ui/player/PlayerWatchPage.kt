@@ -79,7 +79,6 @@ import com.uwu.animex.data.anilist.AniList
 import com.uwu.animex.data.api.AniZip
 import com.uwu.animex.data.api.Api
 import com.uwu.animex.data.download.Downloads
-import com.uwu.animex.data.local.AmbientGlowIntensity
 import com.uwu.animex.data.local.AnimeinAccountPrefs
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.Appearance
@@ -164,7 +163,6 @@ internal fun PlayerWatchPage(
     durationMs: () -> Long = { 0L },
     onMetadataResolved: (episodeTitle: String, animeTitle: String, poster: String?) -> Unit = { _, _, _ -> },
     ambientFrame: AmbientGlowFrame? = null,
-    ambientIntensity: AmbientGlowIntensity = AmbientGlowIntensity.MEDIUM,
     modifier: Modifier = Modifier,
 ) {
     val cs = MaterialTheme.colorScheme
@@ -360,7 +358,6 @@ internal fun PlayerWatchPage(
                 }
                 PlayerAmbientGlowOverlay(
                     frame = ambientFrame,
-                    intensity = ambientIntensity,
                     modifier = Modifier.align(Alignment.TopCenter),
                 )
                 LazyColumn(

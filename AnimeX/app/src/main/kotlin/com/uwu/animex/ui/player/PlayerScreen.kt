@@ -53,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -543,7 +544,7 @@ fun PlayerScreen(
     var showVideoEffect by rememberSaveable { mutableStateOf(false) }
     val videoEffectId by PlayerPrefs.videoEffect.collectAsStateWithLifecycle()
     val ambientGlowEnabled by PlayerPrefs.ambientGlow.collectAsStateWithLifecycle()
-    val ambientGlowIntensity by PlayerPrefs.ambientGlowIntensity.collectAsStateWithLifecycle()
+    val isDarkTheme = cs.background.luminance() < 0.5f
     var ambientFrame by remember(activeEpId) { mutableStateOf<AmbientGlowFrame?>(null) }
     val videoEffect = remember(videoEffectId) { VideoEffectPreset.fromId(videoEffectId) }
     var showComments by rememberSaveable { mutableStateOf(false) }
@@ -895,7 +896,7 @@ fun PlayerScreen(
     }
     val expandFrac = if (fullscreen) 1f else expandAnim.value.coerceIn(0f, 1f)
     val isMinimizedVisual = expandFrac < 0.55f
-    val ambientGlowActive = ambientGlowEnabled && !fullscreen && !isDirectMode && expandFrac > 0.1f
+    val ambientGlowActive = isDarkTheme && ambientGlowEnabled && !fullscreen && !isDirectMode && expandFrac > 0.1f
 
     @Composable
     fun renderExo(
@@ -1325,7 +1326,6 @@ fun PlayerScreen(
                 if (!fullscreen && expandFrac > 0.01f) {
                     PlayerAmbientStatusBarBleed(
                         frame = if (ambientGlowActive) ambientFrame else null,
-                        intensity = ambientGlowIntensity,
                         expandFrac = expandFrac,
                         modifier =
                             Modifier
@@ -1377,7 +1377,6 @@ fun PlayerScreen(
                                 )
                             },
                             ambientFrame = if (ambientGlowActive) ambientFrame else null,
-                            ambientIntensity = ambientGlowIntensity,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }

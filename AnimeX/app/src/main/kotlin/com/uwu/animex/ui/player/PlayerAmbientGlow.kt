@@ -30,7 +30,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.uwu.animex.data.local.AmbientGlowIntensity
 import com.uwu.animex.data.local.PlayerPrefs
 import kotlin.math.min
 
@@ -42,6 +41,8 @@ private const val MIN_AVG_LUMA = 0.05f
 private const val SATURATION_BOOST = 1.28f
 private const val MAX_SATURATION = 0.94f
 private const val CROSSFADE_MS = 1_100
+private const val AMBIENT_GLOW_ALPHA = 0.48f
+private const val STATUS_BLEED_ALPHA = 0.36f
 
 @Immutable
 internal data class AmbientGlowFrame(
@@ -158,13 +159,12 @@ private fun boxBlurVertical(
 @Composable
 internal fun PlayerAmbientGlowOverlay(
     frame: AmbientGlowFrame?,
-    intensity: AmbientGlowIntensity,
     modifier: Modifier = Modifier,
     glowHeight: Dp = 260.dp,
 ) {
     val reduceMotion by PlayerPrefs.reduceMotion.collectAsStateWithLifecycle()
     val bg = MaterialTheme.colorScheme.background
-    val targetAlpha = if (frame != null) intensity.alpha else 0f
+    val targetAlpha = if (frame != null) AMBIENT_GLOW_ALPHA else 0f
     val glowAlpha by animateFloatAsState(
         targetValue = targetAlpha,
         animationSpec = tween(durationMillis = if (reduceMotion) 0 else 500, easing = FastOutSlowInEasing),
@@ -244,12 +244,11 @@ internal fun PlayerAmbientGlowOverlay(
 @Composable
 internal fun PlayerAmbientStatusBarBleed(
     frame: AmbientGlowFrame?,
-    intensity: AmbientGlowIntensity,
     expandFrac: Float,
     modifier: Modifier = Modifier,
 ) {
     val reduceMotion by PlayerPrefs.reduceMotion.collectAsStateWithLifecycle()
-    val targetAlpha = if (frame != null) (intensity.alpha * 0.75f * expandFrac).coerceIn(0f, 0.55f) else 0f
+    val targetAlpha = if (frame != null) (STATUS_BLEED_ALPHA * expandFrac).coerceIn(0f, 0.45f) else 0f
     val glowAlpha by animateFloatAsState(
         targetValue = targetAlpha,
         animationSpec = tween(durationMillis = if (reduceMotion) 0 else 500, easing = FastOutSlowInEasing),

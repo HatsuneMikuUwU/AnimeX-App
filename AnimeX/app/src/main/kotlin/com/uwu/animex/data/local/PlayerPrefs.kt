@@ -86,18 +86,6 @@ enum class PlaybackBufferSize(
     }
 }
 
-enum class AmbientGlowIntensity(
-    private val labelProvider: () -> String,
-    val alpha: Float,
-) {
-    SUBTLE({ AppStrings.get(R.string.str_ambient_glow_subtle) }, 0.28f),
-    MEDIUM({ AppStrings.get(R.string.str_ambient_glow_medium) }, 0.44f),
-    STRONG({ AppStrings.get(R.string.str_ambient_glow_strong) }, 0.62f),
-    ;
-
-    val label: String
-        get() = labelProvider()
-}
 
 object PlayerPrefs {
     private val DEFAULT_SPEED_PRESETS =
@@ -233,9 +221,6 @@ object PlayerPrefs {
     private val _ambientGlow = MutableStateFlow(true)
     val ambientGlow: StateFlow<Boolean> = _ambientGlow.asStateFlow()
 
-    private val _ambientGlowIntensity = MutableStateFlow(AmbientGlowIntensity.MEDIUM)
-    val ambientGlowIntensity: StateFlow<AmbientGlowIntensity> = _ambientGlowIntensity.asStateFlow()
-
     @Synchronized
     fun init(context: Context) {
         if (appContext != null) return
@@ -304,10 +289,6 @@ object PlayerPrefs {
             PlaybackBufferSize.entries.firstOrNull { it.name == bufName } ?: PlaybackBufferSize.DEFAULT
         _themeAudioOnly.value = sp.getBoolean(PrefKeys.Player.THEME_AUDIO_ONLY, false)
         _ambientGlow.value = sp.getBoolean(PrefKeys.Player.AMBIENT_GLOW, true)
-        val glowName =
-            sp.getString(PrefKeys.Player.AMBIENT_GLOW_INTENSITY, AmbientGlowIntensity.MEDIUM.name)
-        _ambientGlowIntensity.value =
-            AmbientGlowIntensity.entries.firstOrNull { it.name == glowName } ?: AmbientGlowIntensity.MEDIUM
     }
 
     private fun edit(block: android.content.SharedPreferences.Editor.() -> Unit) {
@@ -518,11 +499,6 @@ object PlayerPrefs {
         edit { putBoolean(PrefKeys.Player.AMBIENT_GLOW, value) }
     }
 
-    fun setAmbientGlowIntensity(value: AmbientGlowIntensity) {
-        _ambientGlowIntensity.value = value
-        edit { putString(PrefKeys.Player.AMBIENT_GLOW_INTENSITY, value.name) }
-    }
-
     fun exportJson(): JSONObject =
         JSONObject()
             .put("quality", quality)
@@ -560,7 +536,6 @@ object PlayerPrefs {
             .put("playbackBufferSize", _playbackBufferSize.value.name)
             .put("themeAudioOnly", _themeAudioOnly.value)
             .put("ambientGlow", _ambientGlow.value)
-            .put("ambientGlowIntensity", _ambientGlowIntensity.value.name)
 
     fun restoreJson(o: JSONObject) {
         if (o.has("quality")) setQuality(o.optInt("quality", quality).coerceAtLeast(0))
@@ -614,8 +589,5 @@ object PlayerPrefs {
             }?.let(::setPlaybackBufferSize)
         if (o.has("themeAudioOnly")) setThemeAudioOnly(o.optBoolean("themeAudioOnly"))
         if (o.has("ambientGlow")) setAmbientGlow(o.optBoolean("ambientGlow"))
-        AmbientGlowIntensity.entries
-            .firstOrNull { it.name == o.optString("ambientGlowIntensity") }
-            ?.let(::setAmbientGlowIntensity)
     }
 }

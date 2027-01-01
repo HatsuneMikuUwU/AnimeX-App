@@ -780,11 +780,7 @@
     <string name="str_video_effects">Efek video</string>
     <string name="str_ambient_glow">Ambient glow</string>
     <string name="str_ambient_glow_desc">Pendaran warna lembut dari video di sekitar pemutar portrait</string>
-    <string name="str_ambient_glow_intensity">Intensitas ambient glow</string>
-    <string name="str_enable_ambient_glow_first">Aktifkan ambient glow terlebih dahulu</string>
-    <string name="str_ambient_glow_subtle">Halus</string>
-    <string name="str_ambient_glow_medium">Sedang</string>
-    <string name="str_ambient_glow_strong">Kuat</string>
+    <string name="str_ambient_glow_dark_only">Hanya tersedia di tema gelap</string>
     <string name="str_standard">Standar</string>
     <string name="str_standard_deviation">Standar deviasi</string>
     <string name="str_stars_flying_toward_you">Bintang-bintang melaju ke arahmu</string>
