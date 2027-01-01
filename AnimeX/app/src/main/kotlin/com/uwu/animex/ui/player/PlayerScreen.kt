@@ -896,7 +896,8 @@ fun PlayerScreen(
     }
     val expandFrac = if (fullscreen) 1f else expandAnim.value.coerceIn(0f, 1f)
     val isMinimizedVisual = expandFrac < 0.55f
-    val ambientGlowActive = isDarkTheme && ambientGlowEnabled && !fullscreen && !isDirectMode && expandFrac > 0.1f
+    val ambientGlowAllowed = isDarkTheme && ambientGlowEnabled && !fullscreen && !isDirectMode
+    val ambientGlowActive = ambientGlowAllowed && expandFrac > 0.1f
 
     @Composable
     fun renderExo(
@@ -1325,7 +1326,7 @@ fun PlayerScreen(
             Box(Modifier.fillMaxSize()) {
                 if (!fullscreen && expandFrac > 0.01f) {
                     PlayerAmbientStatusBarBleed(
-                        frame = if (ambientGlowActive) ambientFrame else null,
+                        frame = if (ambientGlowAllowed) ambientFrame else null,
                         expandFrac = expandFrac,
                         modifier =
                             Modifier
@@ -1376,7 +1377,7 @@ fun PlayerScreen(
                                     poster = poster,
                                 )
                             },
-                            ambientFrame = if (ambientGlowActive) ambientFrame else null,
+                            ambientFrame = if (ambientGlowAllowed) ambientFrame else null,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }

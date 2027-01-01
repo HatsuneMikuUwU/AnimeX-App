@@ -422,7 +422,6 @@ internal fun ExoView(
     val reduceMotion by PlayerPrefs.reduceMotion.collectAsStateWithLifecycle()
     LaunchedEffect(playerViewRef, ambientGlowActive, keepOn, surfaceVisible, reduceMotion) {
         if (!ambientGlowActive || !surfaceVisible) {
-            latestOnAmbientFrameChanged(null)
             return@LaunchedEffect
         }
         val pv = playerViewRef ?: return@LaunchedEffect
