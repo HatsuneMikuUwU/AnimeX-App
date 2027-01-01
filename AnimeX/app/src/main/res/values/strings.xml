@@ -787,6 +787,13 @@
     <string name="str_special_backgrounds_for_halloween_christmas_and">Special backgrounds for Halloween, Christmas &amp; New Year</string>
     <string name="str_speed">Speed</string>
     <string name="str_video_effects">Video effects</string>
+    <string name="str_ambient_glow">Ambient glow</string>
+    <string name="str_ambient_glow_desc">Softly blend video colors around the portrait player</string>
+    <string name="str_ambient_glow_intensity">Ambient glow intensity</string>
+    <string name="str_enable_ambient_glow_first">Enable ambient glow first</string>
+    <string name="str_ambient_glow_subtle">Subtle</string>
+    <string name="str_ambient_glow_medium">Medium</string>
+    <string name="str_ambient_glow_strong">Strong</string>
     <string name="str_standard">Standard</string>
     <string name="str_standard_deviation">Standard deviation</string>
     <string name="str_stars_flying_toward_you">Stars flying toward you</string>

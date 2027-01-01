@@ -227,6 +227,8 @@ object PrefKeys {
         const val VIDEO_EFFECT = "video_effect"
         const val PLAYBACK_BUFFER_SIZE = "playback_buffer_size"
         const val THEME_AUDIO_ONLY = "theme_audio_only"
+        const val AMBIENT_GLOW = "ambient_glow"
+        const val AMBIENT_GLOW_INTENSITY = "ambient_glow_intensity"
     }
 
     object Discord {

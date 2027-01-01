@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
+import com.uwu.animex.data.local.AmbientGlowIntensity
 import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.local.PlaybackBufferSize
 import com.uwu.animex.data.local.PlayerButton
@@ -55,6 +56,7 @@ import io.github.wolfeleo2.solaricons.lineduotone.RefreshCircle
 import io.github.wolfeleo2.solaricons.lineduotone.RewindForward
 import io.github.wolfeleo2.solaricons.lineduotone.SmartphoneRotateOrientation
 import io.github.wolfeleo2.solaricons.lineduotone.SquareShareLine
+import io.github.wolfeleo2.solaricons.lineduotone.Stars
 import io.github.wolfeleo2.solaricons.lineduotone.Stopwatch
 import io.github.wolfeleo2.solaricons.lineduotone.Sun
 import io.github.wolfeleo2.solaricons.lineduotone.TransferVertical
@@ -93,10 +95,13 @@ internal fun PlayerGroup() {
     val pauseOnNoisy by PlayerPrefs.pauseOnNoisy.collectAsStateWithLifecycle()
     val backgroundPlay by PlayerPrefs.backgroundPlay.collectAsStateWithLifecycle()
     val videoEffectId by PlayerPrefs.videoEffect.collectAsStateWithLifecycle()
+    val ambientGlow by PlayerPrefs.ambientGlow.collectAsStateWithLifecycle()
+    val ambientGlowIntensity by PlayerPrefs.ambientGlowIntensity.collectAsStateWithLifecycle()
     val bufferSize by PlayerPrefs.playbackBufferSize.collectAsStateWithLifecycle()
     val videoEffect = remember(videoEffectId) { VideoEffectPreset.fromId(videoEffectId) }
     var showDialog by rememberSaveable { mutableStateOf(false) }
     var showVideoEffectDialog by rememberSaveable { mutableStateOf(false) }
+    var showAmbientIntensityDialog by rememberSaveable { mutableStateOf(false) }
     var showProgressDialog by rememberSaveable { mutableStateOf(false) }
     var showOrientDialog by rememberSaveable { mutableStateOf(false) }
     var showTimeoutDialog by rememberSaveable { mutableStateOf(false) }
@@ -113,7 +118,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.Percent.imageVector,
             title = AppStrings.get(R.string.str_when_an_episode_counts_as_watched),
             subtitle = "${(progressPref * 100).toInt()}%",
-            shape = itemShape(0, 29),
+            shape = itemShape(0, 31),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
@@ -124,7 +129,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.RefreshCircle.imageVector,
             title = AppStrings.get(R.string.str_switch_quality_on_load_failure),
             subtitle = AppStrings.get(R.string.str_automatically_try_another_quality_if_video),
-            shape = itemShape(1, 29),
+            shape = itemShape(1, 31),
             checked = switchOnFail,
             enabled = true,
             onChange = PlayerPrefs::setSwitchOnFailure,
@@ -133,7 +138,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.SmartphoneRotateOrientation.imageVector,
             title = AppStrings.get(R.string.str_screen_orientation),
             subtitle = orientation.label,
-            shape = itemShape(2, 29),
+            shape = itemShape(2, 31),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
@@ -149,7 +154,7 @@ internal fun PlayerGroup() {
                 } else {
                     AppStrings.get(R.string.str_requires_android_13_or_higher)
                 },
-            shape = itemShape(3, 29),
+            shape = itemShape(3, 31),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
@@ -158,10 +163,36 @@ internal fun PlayerGroup() {
             onClick = { showVideoEffectDialog = true },
         )
         SwitchItem(
+            icon = SolarIcons.LineDuotone.Stars.imageVector,
+            title = AppStrings.get(R.string.str_ambient_glow),
+            subtitle = AppStrings.get(R.string.str_ambient_glow_desc),
+            shape = itemShape(4, 31),
+            checked = ambientGlow,
+            enabled = true,
+            onChange = PlayerPrefs::setAmbientGlow,
+        )
+        PrefItem(
+            icon = SolarIcons.LineDuotone.Sun.imageVector,
+            title = AppStrings.get(R.string.str_ambient_glow_intensity),
+            subtitle =
+                if (ambientGlow) {
+                    ambientGlowIntensity.label
+                } else {
+                    AppStrings.get(R.string.str_enable_ambient_glow_first)
+                },
+            shape = itemShape(5, 31),
+            container = cs.surfaceContainerHighest,
+            content = cs.onSurface,
+            badge = cs.primary,
+            badgeTint = cs.onPrimary,
+            enabled = ambientGlow,
+            onClick = { showAmbientIntensityDialog = true },
+        )
+        SwitchItem(
             icon = SolarIcons.LineDuotone.Hourglass.imageVector,
             title = AppStrings.get(R.string.str_show_center_loading_spinner),
             subtitle = AppStrings.get(R.string.str_show_loading_spinner_while_buffering),
-            shape = itemShape(4, 29),
+            shape = itemShape(6, 31),
             checked = showLoading,
             enabled = true,
             onChange = PlayerPrefs::setShowLoadingCircle,
@@ -170,7 +201,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.Sun.imageVector,
             title = AppStrings.get(R.string.str_remember_last_brightness_volume),
             subtitle = AppStrings.get(R.string.str_restore_previous_brightness_and_volume_when),
-            shape = itemShape(5, 29),
+            shape = itemShape(7, 31),
             checked = rememberLevels,
             enabled = true,
             onChange = PlayerPrefs::setRememberLevels,
@@ -179,7 +210,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.Play.imageVector,
             title = AppStrings.get(R.string.str_autoplay_next_episode),
             subtitle = AppStrings.get(R.string.str_count_down_and_auto_play_the),
-            shape = itemShape(6, 29),
+            shape = itemShape(8, 31),
             checked = autoplay,
             enabled = true,
             onChange = PlayerPrefs::setAutoplayEnabled,
@@ -188,7 +219,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.ClockCircle.imageVector,
             title = AppStrings.get(R.string.str_invert_duration_display),
             subtitle = AppStrings.get(R.string.str_left_remaining_time_right_current_position),
-            shape = itemShape(7, 29),
+            shape = itemShape(9, 31),
             checked = invertDuration,
             enabled = true,
             onChange = PlayerPrefs::setInvertDuration,
@@ -197,7 +228,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.FullScreen.imageVector,
             title = AppStrings.get(R.string.str_fullscreen),
             subtitle = AppStrings.get(R.string.str_hide_status_navigation_bars_while_watching),
-            shape = itemShape(8, 29),
+            shape = itemShape(10, 31),
             checked = playerFullscreen,
             enabled = true,
             onChange = PlayerPrefs::setPlayerFullscreen,
@@ -206,7 +237,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.PlaybackSpeed.imageVector,
             title = AppStrings.get(R.string.str_reduce_motion),
             subtitle = AppStrings.get(R.string.str_faster_or_minimal_player_control_animations),
-            shape = itemShape(9, 29),
+            shape = itemShape(11, 31),
             checked = reduceMotion,
             enabled = true,
             onChange = PlayerPrefs::setReduceMotion,
@@ -215,7 +246,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.SquareShareLine.imageVector,
             title = AppStrings.get(R.string.str_always_open_in_external_player),
             subtitle = AppStrings.get(R.string.str_open_direct_streams_immediately_in_vlc),
-            shape = itemShape(10, 29),
+            shape = itemShape(12, 31),
             checked = alwaysExternal,
             enabled = true,
             onChange = PlayerPrefs::setAlwaysUseExternal,
@@ -224,7 +255,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.Widget2.imageVector,
             title = AppStrings.get(R.string.str_favorite_external_player),
             subtitle = if (externalPkg.isBlank()) AppStrings.get(R.string.str_let_the_system_choose) else externalPkg,
-            shape = itemShape(11, 29),
+            shape = itemShape(13, 31),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
@@ -235,7 +266,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.CursorClick.imageVector,
             title = AppStrings.get(R.string.str_player_gestures),
             subtitle = AppStrings.get(R.string.str_double_tap_hold_for_2x_swipe),
-            shape = itemShape(12, 29),
+            shape = itemShape(14, 31),
             checked = gesturesEnabled,
             enabled = true,
             onChange = PlayerPrefs::setGesturesEnabled,
@@ -249,7 +280,7 @@ internal fun PlayerGroup() {
                 } else {
                     AppStrings.get(R.string.str_enable_gestures_first)
                 },
-            shape = itemShape(13, 29),
+            shape = itemShape(15, 31),
             checked = swapVolBright,
             enabled = gesturesEnabled,
             onChange = PlayerPrefs::setSwapVolumeBrightness,
@@ -263,7 +294,7 @@ internal fun PlayerGroup() {
                 } else {
                     AppStrings.get(R.string.str_enable_gestures_first)
                 },
-            shape = itemShape(14, 29),
+            shape = itemShape(16, 31),
             checked = swapIndicator,
             enabled = gesturesEnabled,
             onChange = PlayerPrefs::setSwapIndicator,
@@ -277,7 +308,7 @@ internal fun PlayerGroup() {
                 } else {
                     AppStrings.get(R.string.str_enable_gestures_first)
                 },
-            shape = itemShape(15, 29),
+            shape = itemShape(17, 31),
             checked = displayVolPer,
             enabled = gesturesEnabled,
             onChange = PlayerPrefs::setDisplayVolPer,
@@ -291,7 +322,7 @@ internal fun PlayerGroup() {
                 } else {
                     AppStrings.get(R.string.str_enable_gestures_first)
                 },
-            shape = itemShape(16, 29),
+            shape = itemShape(18, 31),
             checked = volumeBoost,
             enabled = gesturesEnabled,
             onChange = PlayerPrefs::setVolumeBoost,
@@ -300,7 +331,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.MusicNote.imageVector,
             title = AppStrings.get(R.string.str_audio_focus),
             subtitle = AppStrings.get(R.string.str_automatically_pause_video_when_another_app),
-            shape = itemShape(17, 29),
+            shape = itemShape(19, 31),
             checked = audioFocus,
             enabled = true,
             onChange = PlayerPrefs::setAudioFocus,
@@ -309,7 +340,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.HeadphonesRound.imageVector,
             title = AppStrings.get(R.string.str_pause_when_headset_unplugged),
             subtitle = AppStrings.get(R.string.str_prevent_audio_from_suddenly_playing_through),
-            shape = itemShape(18, 29),
+            shape = itemShape(20, 31),
             checked = pauseOnNoisy,
             enabled = true,
             onChange = PlayerPrefs::setPauseOnNoisy,
@@ -318,7 +349,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.PlayCircle.imageVector,
             title = AppStrings.get(R.string.str_background_playback),
             subtitle = AppStrings.get(R.string.str_keep_audio_playing_when_the_screen),
-            shape = itemShape(19, 29),
+            shape = itemShape(21, 31),
             checked = backgroundPlay,
             enabled = true,
             onChange = PlayerPrefs::setBackgroundPlay,
@@ -333,7 +364,7 @@ internal fun PlayerGroup() {
                     AppStrings.get(R.string.str_hidden_in_fullscreen) +
                         PlayerButton.entries.filter { it in hidden }.joinToString { it.label }
                 },
-            shape = itemShape(20, 29),
+            shape = itemShape(22, 31),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
@@ -344,7 +375,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.Stopwatch.imageVector,
             title = AppStrings.get(R.string.str_hide_controls_after),
             subtitle = AppStrings.get(R.string.fmt_seconds, controlsTimeout / 1000),
-            shape = itemShape(21, 29),
+            shape = itemShape(23, 31),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
@@ -355,7 +386,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.RewindForward.imageVector,
             title = AppStrings.get(R.string.str_intro_skip_duration),
             subtitle = AppStrings.get(R.string.fmt_seconds, skipIntroMs / 1000),
-            shape = itemShape(22, 29),
+            shape = itemShape(24, 31),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
@@ -366,7 +397,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.RewindForward.imageVector,
             title = AppStrings.get(R.string.str_enable_aniskip),
             subtitle = AppStrings.get(R.string.str_show_skip_opening_ending_and_recap),
-            shape = itemShape(23, 29),
+            shape = itemShape(25, 31),
             checked = aniSkipEnabled,
             enabled = true,
             onChange = PlayerPrefs::setAniSkipEnabled,
@@ -380,7 +411,7 @@ internal fun PlayerGroup() {
                 } else {
                     AppStrings.get(R.string.str_enable_aniskip_first)
                 },
-            shape = itemShape(24, 29),
+            shape = itemShape(26, 31),
             checked = autoSkipOp,
             enabled = aniSkipEnabled,
             onChange = PlayerPrefs::setAutoSkipOp,
@@ -394,7 +425,7 @@ internal fun PlayerGroup() {
                 } else {
                     AppStrings.get(R.string.str_enable_aniskip_first)
                 },
-            shape = itemShape(25, 29),
+            shape = itemShape(27, 31),
             checked = autoSkipEd,
             enabled = aniSkipEnabled,
             onChange = PlayerPrefs::setAutoSkipEd,
@@ -408,7 +439,7 @@ internal fun PlayerGroup() {
                 } else {
                     AppStrings.get(R.string.str_enable_aniskip_first)
                 },
-            shape = itemShape(26, 29),
+            shape = itemShape(28, 31),
             checked = autoSkipRecap,
             enabled = aniSkipEnabled,
             onChange = PlayerPrefs::setAutoSkipRecap,
@@ -417,7 +448,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.RewindForward.imageVector,
             title = AppStrings.get(R.string.str_auto_skip_filler),
             subtitle = AppStrings.get(R.string.str_automatically_skip_filler_episodes_when_playing_next),
-            shape = itemShape(27, 29),
+            shape = itemShape(29, 31),
             checked = skipFiller,
             enabled = true,
             onChange = PlayerPrefs::setSkipFiller,
@@ -426,7 +457,7 @@ internal fun PlayerGroup() {
             icon = SolarIcons.LineDuotone.Cpu.imageVector,
             title = AppStrings.get(R.string.str_playback_buffer_size),
             subtitle = bufferSize.label,
-            shape = itemShape(28, 29),
+            shape = itemShape(30, 31),
             container = cs.surfaceContainerHighest,
             content = cs.onSurface,
             badge = cs.primary,
@@ -558,6 +589,18 @@ internal fun PlayerGroup() {
             label = { it.label },
             onSelect = PlayerPrefs::setPlaybackBufferSize,
             onDismiss = { showBufferDialog = false },
+        )
+    }
+
+    if (showAmbientIntensityDialog) {
+        OptionDialog(
+            icon = SolarIcons.LineDuotone.Stars.imageVector,
+            title = AppStrings.get(R.string.str_ambient_glow_intensity),
+            options = AmbientGlowIntensity.entries,
+            selected = ambientGlowIntensity,
+            label = { it.label },
+            onSelect = PlayerPrefs::setAmbientGlowIntensity,
+            onDismiss = { showAmbientIntensityDialog = false },
         )
     }
 

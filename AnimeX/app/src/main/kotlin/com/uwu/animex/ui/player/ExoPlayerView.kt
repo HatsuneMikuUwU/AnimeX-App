@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.view.LayoutInflater
+import android.view.TextureView
 import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -129,6 +130,8 @@ internal fun ExoView(
     onEnded: () -> Unit,
     onProgressSaved: (crossedDone: Boolean) -> Unit = {},
     onStreamError: (PlaybackException) -> Unit = {},
+    ambientGlowActive: Boolean = false,
+    onAmbientFrameChanged: (AmbientGlowFrame?) -> Unit = {},
     overlay: @Composable (ExoPlayer) -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -137,6 +140,7 @@ internal fun ExoView(
     val latestOnEnded by rememberUpdatedState(onEnded)
     val latestOnProgressSaved by rememberUpdatedState(onProgressSaved)
     val latestOnStreamError by rememberUpdatedState(onStreamError)
+    val latestOnAmbientFrameChanged by rememberUpdatedState(onAmbientFrameChanged)
 
     val audioFocus by PlayerPrefs.audioFocus.collectAsStateWithLifecycle()
     val pauseOnNoisy by PlayerPrefs.pauseOnNoisy.collectAsStateWithLifecycle()
@@ -414,6 +418,26 @@ internal fun ExoView(
     }
 
     val surfaceVisible = inForeground || inPip
+    val reduceMotion by PlayerPrefs.reduceMotion.collectAsStateWithLifecycle()
+    LaunchedEffect(playerViewRef, ambientGlowActive, keepOn, surfaceVisible, reduceMotion) {
+        if (!ambientGlowActive || !surfaceVisible) {
+            latestOnAmbientFrameChanged(null)
+            return@LaunchedEffect
+        }
+        val pv = playerViewRef ?: return@LaunchedEffect
+        val sampleIntervalMs = if (reduceMotion) 2_500L else 1_400L
+        var seq = 0L
+        while (true) {
+            val tv = pv.videoSurfaceView as? TextureView
+            if (tv != null) {
+                seq += 1L
+                latestOnAmbientFrameChanged(captureAmbientGlowFrame(tv, seq))
+            }
+            if (!keepOn) break
+            delay(sampleIntervalMs)
+        }
+    }
+
     LaunchedEffect(playerViewRef, videoEffect, keepOn, surfaceVisible) {
         if (!VideoEffectsSupported || !videoEffect.animated || !keepOn || !surfaceVisible) return@LaunchedEffect
         val pv = playerViewRef ?: return@LaunchedEffect

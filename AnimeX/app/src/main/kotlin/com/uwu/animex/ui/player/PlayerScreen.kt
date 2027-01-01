@@ -542,6 +542,9 @@ fun PlayerScreen(
     var showSleep by rememberSaveable { mutableStateOf(false) }
     var showVideoEffect by rememberSaveable { mutableStateOf(false) }
     val videoEffectId by PlayerPrefs.videoEffect.collectAsStateWithLifecycle()
+    val ambientGlowEnabled by PlayerPrefs.ambientGlow.collectAsStateWithLifecycle()
+    val ambientGlowIntensity by PlayerPrefs.ambientGlowIntensity.collectAsStateWithLifecycle()
+    var ambientFrame by remember(activeEpId) { mutableStateOf<AmbientGlowFrame?>(null) }
     val videoEffect = remember(videoEffectId) { VideoEffectPreset.fromId(videoEffectId) }
     var showComments by rememberSaveable { mutableStateOf(false) }
     var showDescription by rememberSaveable { mutableStateOf(false) }
@@ -892,6 +895,7 @@ fun PlayerScreen(
     }
     val expandFrac = if (fullscreen) 1f else expandAnim.value.coerceIn(0f, 1f)
     val isMinimizedVisual = expandFrac < 0.55f
+    val ambientGlowActive = ambientGlowEnabled && !fullscreen && !isDirectMode && expandFrac > 0.1f
 
     @Composable
     fun renderExo(
@@ -943,6 +947,8 @@ fun PlayerScreen(
             onProgressSaved = { crossedDone ->
                 if (crossedDone) applyResume(true)
             },
+            ambientGlowActive = ambientGlowActive,
+            onAmbientFrameChanged = { ambientFrame = it },
             onStreamError = { err ->
                 if (PlayerPrefs.switchOnFailure.value) {
                     tryNextServer(servers, fromIdx, err.toStreamMessage())
@@ -1317,11 +1323,14 @@ fun PlayerScreen(
         ) {
             Box(Modifier.fillMaxSize()) {
                 if (!fullscreen && expandFrac > 0.01f) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(statusBarTop * expandFrac)
-                            .background(Color.Black.copy(alpha = expandFrac)),
+                    PlayerAmbientStatusBarBleed(
+                        frame = if (ambientGlowActive) ambientFrame else null,
+                        intensity = ambientGlowIntensity,
+                        expandFrac = expandFrac,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(statusBarTop * expandFrac),
                     )
                 }
 
@@ -1367,6 +1376,8 @@ fun PlayerScreen(
                                     poster = poster,
                                 )
                             },
+                            ambientFrame = if (ambientGlowActive) ambientFrame else null,
+                            ambientIntensity = ambientGlowIntensity,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
