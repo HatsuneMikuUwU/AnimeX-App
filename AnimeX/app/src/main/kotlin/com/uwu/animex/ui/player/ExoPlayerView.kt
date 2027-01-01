@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.PowerManager
 import android.view.LayoutInflater
 import android.view.TextureView
 import android.view.View
@@ -425,13 +426,18 @@ internal fun ExoView(
             return@LaunchedEffect
         }
         val pv = playerViewRef ?: return@LaunchedEffect
-        val sampleIntervalMs = if (reduceMotion) 2_500L else 1_400L
+        val powerManager = ctx.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        val sampleIntervalMs = if (reduceMotion) 3_000L else 2_000L
         var seq = 0L
         while (true) {
-            val tv = pv.videoSurfaceView as? TextureView
-            if (tv != null) {
-                seq += 1L
-                latestOnAmbientFrameChanged(captureAmbientGlowFrame(tv, seq))
+            if (powerManager?.isPowerSaveMode == true) {
+                latestOnAmbientFrameChanged(null)
+            } else {
+                val tv = pv.videoSurfaceView as? TextureView
+                if (tv != null) {
+                    seq += 1L
+                    latestOnAmbientFrameChanged(captureAmbientGlowFrame(tv, seq))
+                }
             }
             if (!keepOn) break
             delay(sampleIntervalMs)

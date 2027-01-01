@@ -3,7 +3,7 @@ package com.uwu.animex.ui.player
 import android.graphics.Bitmap
 import android.graphics.Color as AndroidColor
 import android.view.TextureView
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -16,15 +16,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
@@ -33,15 +39,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.local.PlayerPrefs
 import kotlin.math.min
 
-private const val CAPTURE_WIDTH = 48
-private const val CAPTURE_HEIGHT = 27
-private const val BLUR_RADIUS = 4
-private const val BLUR_PASSES = 2
-private const val MIN_AVG_LUMA = 0.05f
-private const val SATURATION_BOOST = 1.28f
+private const val CAPTURE_WIDTH = 32
+private const val CAPTURE_HEIGHT = 18
+private const val BLUR_RADIUS = 5
+private const val BLUR_PASSES = 3
+private const val MIN_AVG_LUMA = 0.045f
+private const val SATURATION_BOOST = 1.32f
 private const val MAX_SATURATION = 0.94f
-private const val CROSSFADE_MS = 1_100
-private const val AMBIENT_GLOW_ALPHA = 0.48f
+private const val CROSSFADE_MS = 2_000
+private const val AMBIENT_GLOW_ALPHA = 0.52f
 private const val STATUS_BLEED_ALPHA = 0.36f
 
 @Immutable
@@ -152,26 +158,103 @@ private fun boxBlurVertical(
     }
 }
 
+@Composable
+private fun DualBufferBlurredFrame(
+    frame: AmbientGlowFrame?,
+    reduceMotion: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    var prevFrame by remember { mutableStateOf<AmbientGlowFrame?>(null) }
+    var currFrame by remember { mutableStateOf<AmbientGlowFrame?>(null) }
+    val blend = remember { Animatable(1f) }
+
+    LaunchedEffect(frame?.id, reduceMotion) {
+        if (frame == null) {
+            prevFrame = currFrame
+            currFrame = null
+            if (reduceMotion) {
+                blend.snapTo(1f)
+            } else {
+                blend.snapTo(0f)
+                blend.animateTo(1f, tween(durationMillis = 500, easing = FastOutSlowInEasing))
+            }
+            prevFrame = null
+        } else if (frame.id != currFrame?.id) {
+            prevFrame = currFrame
+            currFrame = frame
+            if (reduceMotion) {
+                blend.snapTo(1f)
+            } else {
+                blend.snapTo(0f)
+                blend.animateTo(1f, tween(durationMillis = CROSSFADE_MS, easing = FastOutSlowInEasing))
+            }
+            prevFrame = null
+        }
+    }
+
+    val p = blend.value
+    Box(modifier) {
+        val old = prevFrame
+        if (old != null && p < 0.999f) {
+            Image(
+                bitmap = old.bitmap,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            alpha = 1f - p
+                            scaleX = 1.28f
+                            scaleY = -1.28f
+                        },
+            )
+        }
+        val cur = currFrame
+        if (cur != null && p > 0.001f) {
+            Image(
+                bitmap = cur.bitmap,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            alpha = p
+                            scaleX = 1.28f
+                            scaleY = -1.28f
+                        },
+            )
+        }
+    }
+}
+
 /**
- * YouTube-style Cinematic Ambient Glow that bleeds the blurred live video frame
- * seamlessly below the portrait player into PlayerWatchPage.
+ * YouTube-style Cinematic Ambient Glow below the portrait player, aligned with YouTube's
+ * 2-layer CinematicImageView controller:
+ * - Layer 1 (blurred video frame): 2s dual-buffer crossfade, bottom-clipped 1:1 with scrollY
+ *   (`clipRect(0, 0, width, max(0, height - scrollY))`, matching `sgz.smali` `setClipBounds`).
+ * - Layer 2 (elliptical radial vignette scrim): translates upward 1:1 with `-scrollY`
+ *   (matching `sgz.smali` `setTranslationY(-scrollY)` & `sfn.smali` elliptical radial scale).
+ * - Fades container alpha smoothly when comments/description panels are open.
  */
 @Composable
 internal fun PlayerAmbientGlowOverlay(
     frame: AmbientGlowFrame?,
+    scrollOffsetPx: Float = 0f,
+    visible: Boolean = true,
     modifier: Modifier = Modifier,
-    glowHeight: Dp = 260.dp,
+    glowHeight: Dp = 280.dp,
 ) {
     val reduceMotion by PlayerPrefs.reduceMotion.collectAsStateWithLifecycle()
     val bg = MaterialTheme.colorScheme.background
-    val targetAlpha = if (frame != null) AMBIENT_GLOW_ALPHA else 0f
-    val glowAlpha by animateFloatAsState(
-        targetValue = targetAlpha,
-        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 500, easing = FastOutSlowInEasing),
-        label = "ambientGlowAlpha",
+    val visibilityAlpha by animateFloatAsState(
+        targetValue = if (visible && frame != null) AMBIENT_GLOW_ALPHA else 0f,
+        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 420, easing = FastOutSlowInEasing),
+        label = "ambientGlowVisibility",
     )
 
-    if (glowAlpha <= 0.005f && frame == null) return
+    if (visibilityAlpha <= 0.004f && frame == null) return
 
     Box(
         modifier =
@@ -179,58 +262,62 @@ internal fun PlayerAmbientGlowOverlay(
                 .fillMaxWidth()
                 .height(glowHeight)
                 .graphicsLayer {
-                    alpha = glowAlpha
+                    val clampedScroll = scrollOffsetPx.coerceIn(0f, size.height)
+                    val scrollRemaining = if (size.height > 0f) (1f - (clampedScroll / size.height)).coerceIn(0f, 1f) else 1f
+                    alpha = visibilityAlpha * scrollRemaining
                     compositingStrategy = CompositingStrategy.Offscreen
-                }.drawWithContent {
-                    drawContent()
-                    // Smooth YouTube-style vertical & side vignette dissolve into background
-                    drawRect(
-                        brush =
-                            Brush.verticalGradient(
-                                colorStops =
-                                    arrayOf(
-                                        0.00f to Color.White,
-                                        0.28f to Color.White.copy(alpha = 0.72f),
-                                        0.62f to Color.White.copy(alpha = 0.24f),
-                                        1.00f to Color.Transparent,
-                                    ),
-                            ),
-                        blendMode = BlendMode.DstIn,
-                    )
                 },
     ) {
-        Crossfade(
-            targetState = frame,
-            animationSpec = tween(durationMillis = if (reduceMotion) 0 else CROSSFADE_MS, easing = FastOutSlowInEasing),
-            label = "ambientGlowFrameCrossfade",
-        ) { current ->
-            if (current != null) {
-                Image(
-                    bitmap = current.bitmap,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .graphicsLayer {
-                                // Mirror vertically so the bottom edge of the video aligns seamlessly at y = 0
-                                scaleY = -1.25f
-                                scaleX = 1.25f
-                            },
-                )
-            }
-        }
-        // Subtle readability scrim matching the active surface theme
+        // Layer 1: Blurred video frame clipped from the bottom 1:1 with scrollY
+        DualBufferBlurredFrame(
+            frame = frame,
+            reduceMotion = reduceMotion,
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .drawWithContent {
+                        val clipBottom = (size.height - scrollOffsetPx.coerceAtLeast(0f)).coerceAtLeast(0f)
+                        if (clipBottom > 0.5f) {
+                            clipRect(left = 0f, top = 0f, right = size.width, bottom = clipBottom) {
+                                this@drawWithContent.drawContent()
+                            }
+                        }
+                        // Elliptical radial alpha mask (CinematicImageView / sfn.smali)
+                        val radius = maxOf(size.width * 0.92f, size.height * 1.04f)
+                        val centerY = -size.height * 0.08f - scrollOffsetPx.coerceAtLeast(0f) * 0.65f
+                        drawRect(
+                            brush =
+                                Brush.radialGradient(
+                                    colorStops =
+                                        arrayOf(
+                                            0.00f to Color.White,
+                                            0.34f to Color.White.copy(alpha = 0.80f),
+                                            0.66f to Color.White.copy(alpha = 0.28f),
+                                            1.00f to Color.Transparent,
+                                        ),
+                                    center = Offset(size.width * 0.5f, centerY),
+                                    radius = radius,
+                                ),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    },
+        )
+
+        // Layer 2: Background dissolve scrim translating 1:1 upward with -scrollY (sgz.smali)
         Box(
             Modifier
                 .fillMaxSize()
-                .background(
+                .graphicsLayer {
+                    val clampedScroll = scrollOffsetPx.coerceIn(0f, size.height)
+                    translationY = -clampedScroll
+                }.background(
                     Brush.verticalGradient(
                         colorStops =
                             arrayOf(
-                                0.0f to Color.Transparent,
-                                0.75f to bg.copy(alpha = 0.45f),
-                                1.0f to bg,
+                                0.00f to bg.copy(alpha = 0.04f),
+                                0.42f to bg.copy(alpha = 0.26f),
+                                0.78f to bg.copy(alpha = 0.76f),
+                                1.00f to bg,
                             ),
                     ),
                 ),
@@ -239,7 +326,7 @@ internal fun PlayerAmbientGlowOverlay(
 }
 
 /**
- * Subtle top status-bar bleed mirroring the top edge of the blurred video frame (YouTube style).
+ * YouTube-style Ambient Glow bleed above the portrait video behind the top status bar.
  */
 @Composable
 internal fun PlayerAmbientStatusBarBleed(
@@ -248,50 +335,51 @@ internal fun PlayerAmbientStatusBarBleed(
     modifier: Modifier = Modifier,
 ) {
     val reduceMotion by PlayerPrefs.reduceMotion.collectAsStateWithLifecycle()
-    val targetAlpha = if (frame != null) (STATUS_BLEED_ALPHA * expandFrac).coerceIn(0f, 0.45f) else 0f
-    val glowAlpha by animateFloatAsState(
-        targetValue = targetAlpha,
-        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 500, easing = FastOutSlowInEasing),
-        label = "ambientStatusAlpha",
+    val expandAlpha = ((expandFrac - 0.35f) / 0.65f).coerceIn(0f, 1f)
+    val animatedAlpha by animateFloatAsState(
+        targetValue = if (frame != null) STATUS_BLEED_ALPHA * expandAlpha else 0f,
+        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 420, easing = FastOutSlowInEasing),
+        label = "ambientStatusBleedAlpha",
     )
 
-    Box(modifier.background(Color.Black.copy(alpha = expandFrac))) {
-        if (glowAlpha > 0.005f) {
-            Crossfade(
-                targetState = frame,
-                animationSpec =
-                    tween(
-                        durationMillis = if (reduceMotion) 0 else CROSSFADE_MS,
-                        easing = FastOutSlowInEasing,
-                    ),
-                label = "ambientStatusCrossfade",
-                modifier = Modifier.fillMaxSize().graphicsLayer { alpha = glowAlpha },
-            ) { current ->
-                if (current != null) {
-                    Image(
-                        bitmap = current.bitmap,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .graphicsLayer {
-                                    scaleX = 1.25f
-                                    scaleY = -1.25f
-                                },
+    if (animatedAlpha <= 0.004f && frame == null) return
+
+    Box(
+        modifier =
+            modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    alpha = animatedAlpha
+                    compositingStrategy = CompositingStrategy.Offscreen
+                }.drawWithContent {
+                    drawContent()
+                    drawRect(
+                        brush =
+                            Brush.verticalGradient(
+                                colorStops =
+                                    arrayOf(
+                                        0.00f to Color.White.copy(alpha = 0.45f),
+                                        0.55f to Color.White.copy(alpha = 0.85f),
+                                        1.00f to Color.White,
+                                    ),
+                            ),
+                        blendMode = BlendMode.DstIn,
                     )
-                }
-            }
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            0.0f to Color.Black.copy(alpha = 0.55f),
-                            1.0f to Color.Transparent,
-                        ),
+                },
+    ) {
+        DualBufferBlurredFrame(
+            frame = frame,
+            reduceMotion = reduceMotion,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Color.Black.copy(alpha = 0.42f), Color.Transparent),
                     ),
-            )
-        }
+                ),
+        )
     }
 }

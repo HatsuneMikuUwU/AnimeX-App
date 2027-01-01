@@ -341,6 +341,16 @@ internal fun PlayerWatchPage(
 
     val animatedBgActive = LocalAnimatedBackgroundActive.current
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
+    val ambientGlowHeightPx = with(LocalDensity.current) { 280.dp.toPx() }
+    val ambientScrollOffsetPx by remember(listState, ambientGlowHeightPx) {
+        derivedStateOf {
+            if (listState.firstVisibleItemIndex > 0) {
+                ambientGlowHeightPx
+            } else {
+                listState.firstVisibleItemScrollOffset.toFloat().coerceIn(0f, ambientGlowHeightPx)
+            }
+        }
+    }
 
     val watchBackdrop = rememberBlurBackdrop(background = cs.background)
     CompositionLocalProvider(LocalBlurBackdrop provides watchBackdrop) {
@@ -358,6 +368,8 @@ internal fun PlayerWatchPage(
                 }
                 PlayerAmbientGlowOverlay(
                     frame = ambientFrame,
+                    scrollOffsetPx = ambientScrollOffsetPx,
+                    visible = !commentsOpen && !descriptionOpen,
                     modifier = Modifier.align(Alignment.TopCenter),
                 )
                 LazyColumn(
