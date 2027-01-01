@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -108,6 +107,7 @@ import com.uwu.animex.ui.discussion.DiscussionThreadController
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerEpisodeList
 import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.ChevronsUpDown
 import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
 import io.github.wolfeleo2.solaricons.lineduotone.MenuDotsVertical
@@ -586,38 +586,13 @@ internal fun CommentsPreviewCard(
                 fontWeight = FontWeight.Bold,
                 color = cs.onSurface,
             )
-            if (items.isNotEmpty()) {
-                Text(
-                    fmtNum(items.size.toString()),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = cs.onSurfaceVariant,
-                )
-            }
             Spacer(Modifier.weight(1f))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Box(
-                    Modifier
-                        .width(14.dp)
-                        .height(5.dp)
-                        .clip(CircleShape)
-                        .background(cs.onSurface.copy(alpha = 0.9f)),
-                )
-                Box(
-                    Modifier
-                        .size(5.dp)
-                        .clip(CircleShape)
-                        .background(cs.onSurface.copy(alpha = 0.28f)),
-                )
-                Box(
-                    Modifier
-                        .size(5.dp)
-                        .clip(CircleShape)
-                        .background(cs.onSurface.copy(alpha = 0.28f)),
-                )
-            }
+            Icon(
+                SolarIcons.LineDuotone.ChevronsUpDown.imageVector,
+                contentDescription = null,
+                tint = cs.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
         }
         val phase =
             when {
@@ -753,33 +728,20 @@ internal fun EpisodeCommentsPanel(
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 6.dp, top = 2.dp, bottom = 6.dp),
+                .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    AppStrings.get(R.string.str_comments),
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp),
-                    fontWeight = FontWeight.Bold,
-                    color = cs.onSurface,
-                )
-                if (items.isNotEmpty()) {
-                    Text(
-                        fmtNum(items.size.toString()),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-                        color = cs.onSurfaceVariant,
-                    )
-                }
-            }
+            Text(
+                AppStrings.get(R.string.str_comments),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
             IconButton(onClick = hapticClick(block = onClose), shapes = IconButtonDefaults.shapes()) {
                 Icon(SolarIcons.LineDuotone.CloseCircle.imageVector, contentDescription = null)
             }
         }
-        HorizontalDivider(thickness = 0.5.dp, color = cs.onSurface.copy(alpha = 0.10f))
+        HorizontalDivider(color = cs.outlineVariant)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             UiStateContent(
                 state = state,

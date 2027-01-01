@@ -34,7 +34,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -64,6 +63,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -579,7 +579,7 @@ internal fun PlayerWatchPage(
                 val dismissPx = with(LocalDensity.current) { 96.dp.toPx() }
                 Surface(
                     color = cs.background,
-                    shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+                    shape = RectangleShape,
                     shadowElevation = 8.dp,
                     modifier =
                         Modifier
@@ -590,7 +590,7 @@ internal fun PlayerWatchPage(
                         Box(
                             Modifier
                                 .fillMaxWidth()
-                                .height(20.dp)
+                                .height(28.dp)
                                 .pointerInput(Unit) {
                                     detectVerticalDragGestures(
                                         onDragEnd = {
@@ -605,10 +605,10 @@ internal fun PlayerWatchPage(
                         ) {
                             Box(
                                 Modifier
-                                    .width(40.dp)
+                                    .width(36.dp)
                                     .height(4.dp)
                                     .clip(CircleShape)
-                                    .background(cs.onSurface.copy(alpha = 0.28f)),
+                                    .background(cs.onSurfaceVariant.copy(alpha = 0.4f)),
                             )
                         }
                         EpisodeCommentsPanel(

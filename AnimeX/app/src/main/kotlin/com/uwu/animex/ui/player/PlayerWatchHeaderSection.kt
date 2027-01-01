@@ -69,14 +69,14 @@ import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
-import io.github.wolfeleo2.solaricons.lineduotone.Bell
+import io.github.wolfeleo2.solaricons.lineduotone.BellRing
 import io.github.wolfeleo2.solaricons.lineduotone.Bookmark
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
 import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
 import io.github.wolfeleo2.solaricons.lineduotone.DangerCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Download
 import io.github.wolfeleo2.solaricons.lineduotone.Flag
+import io.github.wolfeleo2.solaricons.lineduotone.HighQuality
 import io.github.wolfeleo2.solaricons.lineduotone.MenuDots
 import io.github.wolfeleo2.solaricons.lineduotone.Pause
 import io.github.wolfeleo2.solaricons.lineduotone.Repeat
@@ -235,6 +235,8 @@ internal fun YouTubeCompactActionBar(
     var dlMenu by remember { mutableStateOf(false) }
     var moreMenu by remember { mutableStateOf(false) }
     val statusActive = rewatching || status != null
+    val qualityChip = chips.firstOrNull { it.icon == SolarIcons.LineDuotone.HighQuality.imageVector } ?: chips.firstOrNull()
+    val overflowChips = if (qualityChip != null) chips.filterNot { it === qualityChip } else chips
     val dlHighlighted = currentDownload?.status == Downloads.Status.COMPLETED
     val dlSubLabel =
         when (currentDownload?.status) {
@@ -252,6 +254,7 @@ internal fun YouTubeCompactActionBar(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
+            Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -278,21 +281,21 @@ internal fun YouTubeCompactActionBar(
                         .clip(CircleShape)
                         .background(if (alertActive) cs.onSurface.copy(alpha = 0.12f) else cs.onSurface)
                         .clickable(onClick = hapticClick(block = onToggleAlert))
-                        .padding(horizontal = if (alertActive) 12.dp else 14.dp),
+                        .padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     if (alertActive) {
                         Icon(
-                            SolarIcons.LineDuotone.Bell.imageVector,
+                            SolarIcons.LineDuotone.BellRing.imageVector,
                             contentDescription = AppStrings.get(R.string.str_turn_off_notifications),
                             tint = cs.onSurface,
                             modifier = Modifier.size(19.dp),
                         )
                         Icon(
-                            SolarIcons.LineDuotone.AltArrowDown.imageVector,
+                            SolarIcons.LineDuotone.CheckCircle.imageVector,
                             contentDescription = null,
-                            tint = cs.onSurface,
+                            tint = cs.primary,
                             modifier = Modifier.size(14.dp),
                         )
                     } else {
@@ -302,6 +305,7 @@ internal fun YouTubeCompactActionBar(
                             fontWeight = FontWeight.SemiBold,
                             color = cs.surface,
                             maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -309,27 +313,20 @@ internal fun YouTubeCompactActionBar(
         }
 
         Row(
-            Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.End),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            CompactIconAction(
-                icon =
-                    if (rewatching) {
-                        SolarIcons.LineDuotone.Repeat.imageVector
-                    } else {
-                        status?.icon ?: SolarIcons.LineDuotone.Bookmark.imageVector
-                    },
-                contentDescription =
-                    if (rewatching) {
-                        AppStrings.get(R.string.str_rewatching)
-                    } else {
-                        status?.label ?: AppStrings.get(R.string.str_set_status)
-                    },
-                tint = if (statusActive) cs.primary else cs.onSurface,
-                enabled = statusEnabled,
-                onClick = onStatusClick,
-            )
+            if (qualityChip != null) {
+                Box {
+                    CompactIconAction(
+                        icon = qualityChip.icon,
+                        contentDescription = qualityChip.label,
+                        tint = if (qualityChip.highlighted) cs.primary else cs.onSurface,
+                        onClick = qualityChip.onClick,
+                    )
+                    qualityChip.menu?.invoke()
+                }
+            }
 
             Box {
                 Column(
@@ -477,63 +474,98 @@ internal fun YouTubeCompactActionBar(
                 onClick = onShare,
             )
 
-            if (onCreateCuplix != null) {
+            Box {
                 CompactIconAction(
-                    icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
-                    contentDescription = AppStrings.get(R.string.str_cuplix_create),
+                    icon = SolarIcons.LineDuotone.MenuDots.imageVector,
+                    contentDescription = AppStrings.get(R.string.str_more),
                     tint = cs.onSurface,
-                    onClick = onCreateCuplix,
+                    onClick = { moreMenu = true },
                 )
-            }
-
-            if (onReportEpisode != null || chips.isNotEmpty()) {
-                Box {
-                    CompactIconAction(
-                        icon = SolarIcons.LineDuotone.MenuDots.imageVector,
-                        contentDescription = AppStrings.get(R.string.str_more),
-                        tint = cs.onSurface,
-                        onClick = { moreMenu = true },
+                AppDropdownMenu(expanded = moreMenu, onDismissRequest = { moreMenu = false }) {
+                    FloatingGlassMenuItem(
+                        text = {
+                            Text(
+                                if (rewatching) {
+                                    AppStrings.get(R.string.str_rewatching)
+                                } else {
+                                    status?.label ?: AppStrings.get(R.string.str_set_status)
+                                },
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                if (rewatching) {
+                                    SolarIcons.LineDuotone.Repeat.imageVector
+                                } else {
+                                    status?.icon ?: SolarIcons.LineDuotone.Bookmark.imageVector
+                                },
+                                contentDescription = null,
+                                tint = if (statusActive) cs.primary else cs.onSurface,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        },
+                        enabled = statusEnabled,
+                        onClick =
+                            hapticClick {
+                                moreMenu = false
+                                onStatusClick()
+                            },
                     )
-                    AppDropdownMenu(expanded = moreMenu, onDismissRequest = { moreMenu = false }) {
-                        if (onReportEpisode != null) {
-                            FloatingGlassMenuItem(
-                                text = { Text(AppStrings.get(R.string.str_report_episode)) },
-                                leadingIcon = {
-                                    Icon(
-                                        SolarIcons.LineDuotone.Flag.imageVector,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                    )
+                    if (onCreateCuplix != null) {
+                        FloatingGlassMenuItem(
+                            text = { Text(AppStrings.get(R.string.str_cuplix_create)) },
+                            leadingIcon = {
+                                Icon(
+                                    SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                            onClick =
+                                hapticClick {
+                                    moreMenu = false
+                                    onCreateCuplix()
                                 },
-                                onClick =
-                                    hapticClick {
-                                        moreMenu = false
-                                        onReportEpisode()
-                                    },
-                            )
-                        }
-                        chips.forEach { chip ->
-                            FloatingGlassMenuItem(
-                                text = { Text(chip.label) },
-                                leadingIcon = {
-                                    Icon(
-                                        chip.icon,
-                                        contentDescription = null,
-                                        tint = if (chip.highlighted) cs.primary else cs.onSurface,
-                                        modifier = Modifier.size(18.dp),
-                                    )
+                        )
+                    }
+                    if (onReportEpisode != null) {
+                        FloatingGlassMenuItem(
+                            text = { Text(AppStrings.get(R.string.str_report_episode)) },
+                            leadingIcon = {
+                                Icon(
+                                    SolarIcons.LineDuotone.Flag.imageVector,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                            onClick =
+                                hapticClick {
+                                    moreMenu = false
+                                    onReportEpisode()
                                 },
-                                onClick =
-                                    hapticClick {
-                                        moreMenu = false
-                                        chip.onClick()
-                                    },
-                            )
-                        }
+                        )
                     }
-                    chips.forEach { chip ->
-                        chip.menu?.invoke()
+                    overflowChips.forEach { chip ->
+                        FloatingGlassMenuItem(
+                            text = { Text(chip.label) },
+                            leadingIcon = {
+                                Icon(
+                                    chip.icon,
+                                    contentDescription = null,
+                                    tint = if (chip.highlighted) cs.primary else cs.onSurface,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
+                            onClick =
+                                hapticClick {
+                                    moreMenu = false
+                                    chip.onClick()
+                                },
+                        )
                     }
+                }
+                overflowChips.forEach { chip ->
+                    chip.menu?.invoke()
                 }
             }
         }

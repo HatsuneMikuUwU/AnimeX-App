@@ -52,12 +52,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.R
 import com.uwu.animex.data.api.AniZipEpisode
@@ -124,7 +124,7 @@ internal fun YouTubeDescriptionSheetPanel(
 
     Surface(
         color = cs.background,
-        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
+        shape = RectangleShape,
         shadowElevation = 8.dp,
         modifier =
             Modifier
@@ -132,9 +132,10 @@ internal fun YouTubeDescriptionSheetPanel(
                 .offset { IntOffset(0, dragY.roundToInt().coerceAtLeast(0)) },
     ) {
         Column(Modifier.fillMaxSize()) {
-            Column(
+            Box(
                 Modifier
                     .fillMaxWidth()
+                    .height(28.dp)
                     .pointerInput(Unit) {
                         detectVerticalDragGestures(
                             onDragEnd = {
@@ -145,40 +146,33 @@ internal fun YouTubeDescriptionSheetPanel(
                             onDragCancel = { dragY = 0f },
                         ) { _, delta -> dragY += delta }
                     },
+                contentAlignment = Alignment.Center,
             ) {
                 Box(
                     Modifier
-                        .fillMaxWidth()
-                        .height(20.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
-                        Modifier
-                            .width(40.dp)
-                            .height(4.dp)
-                            .clip(CircleShape)
-                            .background(cs.onSurface.copy(alpha = 0.28f)),
-                    )
-                }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 6.dp, bottom = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        AppStrings.get(R.string.str_description),
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp),
-                        fontWeight = FontWeight.Bold,
-                        color = cs.onSurface,
-                        modifier = Modifier.weight(1f),
-                    )
-                    IconButton(onClick = hapticClick(block = onClose), shapes = IconButtonDefaults.shapes()) {
-                        Icon(SolarIcons.LineDuotone.CloseCircle.imageVector, contentDescription = null)
-                    }
+                        .width(36.dp)
+                        .height(4.dp)
+                        .clip(CircleShape)
+                        .background(cs.onSurfaceVariant.copy(alpha = 0.4f)),
+                )
+            }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 4.dp, bottom = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    AppStrings.get(R.string.str_description),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = hapticClick(block = onClose), shapes = IconButtonDefaults.shapes()) {
+                    Icon(SolarIcons.LineDuotone.CloseCircle.imageVector, contentDescription = null)
                 }
             }
-            HorizontalDivider(thickness = 0.5.dp, color = cs.onSurface.copy(alpha = 0.10f))
+            HorizontalDivider(color = cs.outlineVariant)
 
             Column(
                 Modifier
@@ -218,7 +212,9 @@ internal fun YouTubeDescriptionSheetPanel(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 6.dp, horizontal = 4.dp),
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(cs.surfaceContainer)
+                        .padding(vertical = 14.dp, horizontal = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
                     YouTubeStatColumn(value = scoreVal, label = AppStrings.get(R.string.str_rating))
@@ -234,14 +230,13 @@ internal fun YouTubeDescriptionSheetPanel(
                         },
                     )
                 }
-                HorizontalDivider(thickness = 0.5.dp, color = cs.onSurface.copy(alpha = 0.10f))
 
                 if (overview != null) {
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(cs.onSurface.copy(alpha = 0.06f))
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(cs.surfaceContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -296,8 +291,8 @@ internal fun YouTubeDescriptionSheetPanel(
                     Column(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(cs.onSurface.copy(alpha = 0.06f))
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(cs.surfaceContainer)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -354,7 +349,7 @@ internal fun YouTubeDescriptionSheetPanel(
                                 modifier =
                                     Modifier
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(cs.onSurface.copy(alpha = 0.08f))
+                                        .background(cs.surfaceContainer)
                                         .padding(horizontal = 10.dp, vertical = 6.dp),
                             )
                         }
@@ -365,8 +360,8 @@ internal fun YouTubeDescriptionSheetPanel(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(cs.onSurface.copy(alpha = 0.06f))
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(cs.surfaceContainer)
                             .clickable(
                                 onClick = hapticClick {
                                     onClose()
@@ -407,7 +402,7 @@ private fun YouTubeStatColumn(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             value,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.ExtraBold,
             color = cs.onSurface,
             maxLines = 1,

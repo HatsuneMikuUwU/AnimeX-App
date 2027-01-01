@@ -218,7 +218,7 @@ object PlayerPrefs {
     private val _themeAudioOnly = MutableStateFlow(false)
     val themeAudioOnly: StateFlow<Boolean> = _themeAudioOnly.asStateFlow()
 
-    private val _ambientGlow = MutableStateFlow(false)
+    private val _ambientGlow = MutableStateFlow(true)
     val ambientGlow: StateFlow<Boolean> = _ambientGlow.asStateFlow()
 
     @Synchronized
@@ -288,7 +288,7 @@ object PlayerPrefs {
         _playbackBufferSize.value =
             PlaybackBufferSize.entries.firstOrNull { it.name == bufName } ?: PlaybackBufferSize.DEFAULT
         _themeAudioOnly.value = sp.getBoolean(PrefKeys.Player.THEME_AUDIO_ONLY, false)
-        _ambientGlow.value = sp.getBoolean(PrefKeys.Player.AMBIENT_GLOW, false)
+        _ambientGlow.value = sp.getBoolean(PrefKeys.Player.AMBIENT_GLOW, true)
     }
 
     private fun edit(block: android.content.SharedPreferences.Editor.() -> Unit) {
