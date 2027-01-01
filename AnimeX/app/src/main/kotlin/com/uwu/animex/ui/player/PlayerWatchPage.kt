@@ -373,7 +373,6 @@ internal fun PlayerWatchPage(
                 PlayerAmbientGlowOverlay(
                     frame = ambientFrame,
                     scrollOffsetPx = ambientScrollOffsetPx,
-                    visible = !commentsOpen && !descriptionOpen,
                     modifier = Modifier.align(Alignment.TopCenter),
                 )
                 LazyColumn(
