@@ -544,7 +544,7 @@ fun PlayerScreen(
     var showVideoEffect by rememberSaveable { mutableStateOf(false) }
     val videoEffectId by PlayerPrefs.videoEffect.collectAsStateWithLifecycle()
     val ambientGlowEnabled by PlayerPrefs.ambientGlow.collectAsStateWithLifecycle()
-    val isDarkTheme = cs.background.luminance() < 0.5f
+    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     var ambientFrame by remember(activeEpId) { mutableStateOf<AmbientGlowFrame?>(null) }
     val videoEffect = remember(videoEffectId) { VideoEffectPreset.fromId(videoEffectId) }
     var showComments by rememberSaveable { mutableStateOf(false) }
