@@ -1,7 +1,6 @@
 package com.uwu.animex.ui.player
 
 import android.graphics.Bitmap
-import android.graphics.Color as AndroidColor
 import android.view.TextureView
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -43,11 +42,8 @@ private const val CAPTURE_HEIGHT = 18
 private const val BLUR_RADIUS = 5
 private const val BLUR_PASSES = 3
 private const val MIN_AVG_LUMA = 0.045f
-private const val SATURATION_BOOST = 1.0f
-private const val MAX_SATURATION = 1.0f
 private const val CROSSFADE_MS = 500
 private const val AMBIENT_GLOW_ALPHA = 89f / 255f
-private const val STATUS_BLEED_ALPHA = 89f / 255f
 
 @Immutable
 internal data class AmbientGlowFrame(
@@ -65,7 +61,7 @@ internal fun captureAmbientGlowFrame(
         val pixels = IntArray(CAPTURE_WIDTH * CAPTURE_HEIGHT)
         raw.getPixels(pixels, 0, CAPTURE_WIDTH, 0, 0, CAPTURE_WIDTH, CAPTURE_HEIGHT)
 
-        if (!enhanceAndCheckVisible(pixels)) return null
+        if (!hasVisibleLuminance(pixels)) return null
 
         val scratch = IntArray(pixels.size)
         repeat(BLUR_PASSES) {
@@ -81,19 +77,13 @@ internal fun captureAmbientGlowFrame(
     }
 }
 
-private fun enhanceAndCheckVisible(pixels: IntArray): Boolean {
+private fun hasVisibleLuminance(pixels: IntArray): Boolean {
     var lumaSum = 0f
-    val hsv = FloatArray(3)
-    for (i in pixels.indices) {
-        val px = pixels[i]
+    for (px in pixels) {
         val r = (px shr 16) and 0xFF
         val g = (px shr 8) and 0xFF
         val b = px and 0xFF
-        AndroidColor.RGBToHSV(r, g, b, hsv)
-        lumaSum += hsv[2]
-        hsv[1] = (hsv[1] * SATURATION_BOOST).coerceIn(0f, MAX_SATURATION)
-        hsv[2] = hsv[2].coerceIn(0f, 1f)
-        pixels[i] = AndroidColor.HSVToColor(hsv)
+        lumaSum += (0.299f * r + 0.587f * g + 0.114f * b) / 255f
     }
     return (lumaSum / pixels.size) >= MIN_AVG_LUMA
 }
@@ -337,7 +327,7 @@ internal fun PlayerAmbientStatusBarBleed(
     val reduceMotion by PlayerPrefs.reduceMotion.collectAsStateWithLifecycle()
     val expandAlpha = ((expandFrac - 0.35f) / 0.65f).coerceIn(0f, 1f)
     val animatedAlpha by animateFloatAsState(
-        targetValue = if (frame != null) STATUS_BLEED_ALPHA * expandAlpha else 0f,
+        targetValue = if (frame != null) AMBIENT_GLOW_ALPHA * expandAlpha else 0f,
         animationSpec = tween(durationMillis = if (reduceMotion) 0 else 420, easing = FastOutSlowInEasing),
         label = "ambientStatusBleedAlpha",
     )
