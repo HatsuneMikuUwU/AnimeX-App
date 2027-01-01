@@ -46,7 +46,7 @@ private const val BLUR_PASSES = 3
 private const val MIN_AVG_LUMA = 0.045f
 private const val SATURATION_BOOST = 1.32f
 private const val MAX_SATURATION = 0.94f
-private const val CROSSFADE_MS = 2_000
+private const val CROSSFADE_MS = 500
 private const val AMBIENT_GLOW_ALPHA = 0.52f
 private const val STATUS_BLEED_ALPHA = 0.36f
 
@@ -232,7 +232,7 @@ private fun DualBufferBlurredFrame(
 /**
  * YouTube-style Cinematic Ambient Glow below the portrait player, aligned with YouTube's
  * 2-layer CinematicImageView controller:
- * - Layer 1 (blurred video frame): 2s dual-buffer crossfade, bottom-clipped 1:1 with scrollY
+ * - Layer 1 (blurred video frame): 500ms dual-buffer crossfade (0x1f4 in YouTube asaj/apce), bottom-clipped 1:1 with scrollY
  *   (`clipRect(0, 0, width, max(0, height - scrollY))`, matching `sgz.smali` `setClipBounds`).
  * - Layer 2 (elliptical radial vignette scrim): translates upward 1:1 with `-scrollY`
  *   (matching `sgz.smali` `setTranslationY(-scrollY)` & `sfn.smali` elliptical radial scale).

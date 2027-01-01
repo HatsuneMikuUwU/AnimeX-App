@@ -427,7 +427,7 @@ internal fun ExoView(
         }
         val pv = playerViewRef ?: return@LaunchedEffect
         val powerManager = ctx.getSystemService(Context.POWER_SERVICE) as? PowerManager
-        val sampleIntervalMs = if (reduceMotion) 3_000L else 2_000L
+        val sampleIntervalMs = if (reduceMotion) 1_500L else 500L
         var seq = 0L
         while (true) {
             if (powerManager?.isPowerSaveMode == true) {
