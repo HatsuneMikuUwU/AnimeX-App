@@ -2,9 +2,7 @@ package com.uwu.animex.ui.player
 
 import android.graphics.Bitmap
 import android.view.TextureView
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -21,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -35,20 +34,24 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.local.PlayerPrefs
+import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.min
 
 private const val CAPTURE_WIDTH = 32
 private const val CAPTURE_HEIGHT = 18
+private const val PIXEL_COUNT = CAPTURE_WIDTH * CAPTURE_HEIGHT
 private const val BLUR_RADIUS = 5
 private const val BLUR_PASSES = 3
 private const val MIN_AVG_LUMA = 0.045f
-private const val CROSSFADE_MS = 500
+private const val SMOOTH_TAU_SEC = 1.15f
+private const val FRAME_STEP_NS = 33_000_000L
 private const val AMBIENT_GLOW_ALPHA = 89f / 255f
 
 @Immutable
-internal data class AmbientGlowFrame(
+internal class AmbientGlowFrame(
     val id: Long,
-    val bitmap: ImageBitmap,
+    val pixels: IntArray,
 )
 
 internal fun captureAmbientGlowFrame(
@@ -58,20 +61,18 @@ internal fun captureAmbientGlowFrame(
     if (!textureView.isAvailable || textureView.width <= 0 || textureView.height <= 0) return null
     val raw = runCatching { textureView.getBitmap(CAPTURE_WIDTH, CAPTURE_HEIGHT) }.getOrNull() ?: return null
     return try {
-        val pixels = IntArray(CAPTURE_WIDTH * CAPTURE_HEIGHT)
+        val pixels = IntArray(PIXEL_COUNT)
         raw.getPixels(pixels, 0, CAPTURE_WIDTH, 0, 0, CAPTURE_WIDTH, CAPTURE_HEIGHT)
 
         if (!hasVisibleLuminance(pixels)) return null
 
-        val scratch = IntArray(pixels.size)
+        val scratch = IntArray(PIXEL_COUNT)
         repeat(BLUR_PASSES) {
             boxBlurHorizontal(pixels, scratch, CAPTURE_WIDTH, CAPTURE_HEIGHT, BLUR_RADIUS)
             boxBlurVertical(scratch, pixels, CAPTURE_WIDTH, CAPTURE_HEIGHT, BLUR_RADIUS)
         }
 
-        val out = Bitmap.createBitmap(CAPTURE_WIDTH, CAPTURE_HEIGHT, Bitmap.Config.ARGB_8888)
-        out.setPixels(pixels, 0, CAPTURE_WIDTH, 0, 0, CAPTURE_WIDTH, CAPTURE_HEIGHT)
-        AmbientGlowFrame(id = frameId, bitmap = out.asImageBitmap())
+        AmbientGlowFrame(id = frameId, pixels = pixels)
     } finally {
         raw.recycle()
     }
@@ -147,87 +148,120 @@ private fun boxBlurVertical(
     }
 }
 
+private fun buildImageBitmap(
+    rBuf: FloatArray,
+    gBuf: FloatArray,
+    bBuf: FloatArray,
+    outPixels: IntArray,
+): ImageBitmap {
+    for (i in 0 until PIXEL_COUNT) {
+        val r = rBuf[i].toInt().coerceIn(0, 255)
+        val g = gBuf[i].toInt().coerceIn(0, 255)
+        val b = bBuf[i].toInt().coerceIn(0, 255)
+        outPixels[i] = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+    }
+    val bmp = Bitmap.createBitmap(CAPTURE_WIDTH, CAPTURE_HEIGHT, Bitmap.Config.ARGB_8888)
+    bmp.setPixels(outPixels, 0, CAPTURE_WIDTH, 0, 0, CAPTURE_WIDTH, CAPTURE_HEIGHT)
+    return bmp.asImageBitmap()
+}
+
+/**
+ * Continuous exponential pixel smoother over the 32x18 blurred frame.
+ * Never snaps or jumps when new 500ms samples arrive mid-transition (e.g. abrupt green -> red cuts),
+ * gliding smoothly over ~2-3s from the exact current displayed colors to the new target colors
+ * and idling at 0% CPU once converged.
+ */
 @Composable
-private fun DualBufferBlurredFrame(
+private fun SmoothBlurredGlowFrame(
     frame: AmbientGlowFrame?,
     reduceMotion: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    var prevFrame by remember { mutableStateOf<AmbientGlowFrame?>(null) }
-    var currFrame by remember { mutableStateOf<AmbientGlowFrame?>(null) }
-    val blend = remember { Animatable(1f) }
+    val curR = remember { FloatArray(PIXEL_COUNT) }
+    val curG = remember { FloatArray(PIXEL_COUNT) }
+    val curB = remember { FloatArray(PIXEL_COUNT) }
+    val outPixels = remember { IntArray(PIXEL_COUNT) }
+    var initialized by remember { mutableStateOf(false) }
+    var displayBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
 
     LaunchedEffect(frame?.id, reduceMotion) {
-        if (frame == null) {
-            prevFrame = currFrame
-            currFrame = null
-            if (reduceMotion) {
-                blend.snapTo(1f)
-            } else {
-                blend.snapTo(0f)
-                blend.animateTo(1f, tween(durationMillis = CROSSFADE_MS, easing = LinearEasing))
+        val target = frame?.pixels
+        if (target == null) {
+            initialized = false
+            return@LaunchedEffect
+        }
+        if (!initialized || reduceMotion) {
+            for (i in 0 until PIXEL_COUNT) {
+                val px = target[i]
+                curR[i] = ((px shr 16) and 0xFF).toFloat()
+                curG[i] = ((px shr 8) and 0xFF).toFloat()
+                curB[i] = (px and 0xFF).toFloat()
             }
-            prevFrame = null
-        } else if (frame.id != currFrame?.id) {
-            prevFrame = currFrame
-            currFrame = frame
-            if (reduceMotion || prevFrame == null) {
-                blend.snapTo(1f)
-            } else {
-                blend.snapTo(0f)
-                blend.animateTo(1f, tween(durationMillis = CROSSFADE_MS, easing = LinearEasing))
+            initialized = true
+            displayBitmap = buildImageBitmap(curR, curG, curB, outPixels)
+            return@LaunchedEffect
+        }
+
+        var lastNanos = 0L
+        while (true) {
+            val nowNanos = withFrameNanos { it }
+            if (lastNanos == 0L) {
+                lastNanos = nowNanos
+                continue
             }
-            prevFrame = null
+            val elapsedNs = nowNanos - lastNanos
+            if (elapsedNs < FRAME_STEP_NS) continue
+            lastNanos = nowNanos
+
+            val dtSec = (elapsedNs / 1_000_000_000f).coerceIn(0.016f, 0.12f)
+            val step = 1f - exp(-dtSec / SMOOTH_TAU_SEC)
+            var maxDiff = 0f
+
+            for (i in 0 until PIXEL_COUNT) {
+                val px = target[i]
+                val tr = ((px shr 16) and 0xFF).toFloat()
+                val tg = ((px shr 8) and 0xFF).toFloat()
+                val tb = (px and 0xFF).toFloat()
+
+                val dr = tr - curR[i]
+                val dg = tg - curG[i]
+                val db = tb - curB[i]
+
+                curR[i] += dr * step
+                curG[i] += dg * step
+                curB[i] += db * step
+
+                val diff = maxOf(abs(dr), maxOf(abs(dg), abs(db)))
+                if (diff > maxDiff) maxDiff = diff
+            }
+
+            displayBitmap = buildImageBitmap(curR, curG, curB, outPixels)
+            if (maxDiff < 0.8f) break
         }
     }
 
-    val p = blend.value
-    Box(modifier) {
-        val old = prevFrame
-        val cur = currFrame
-        // Exact LayerDrawable crossfade (Lagxl in apce.smali):
-        // Keep old frame at full alpha=1f while cur fades 0f->1f on top so total opacity never dips to 0.75 at p=0.5.
-        if (old != null && p < 0.999f) {
-            Image(
-                bitmap = old.bitmap,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            alpha = if (cur != null) 1f else (1f - p)
-                            scaleX = 1.28f
-                            scaleY = -1.28f
-                        },
-            )
-        }
-        if (cur != null && p > 0.001f) {
-            Image(
-                bitmap = cur.bitmap,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            alpha = p
-                            scaleX = 1.28f
-                            scaleY = -1.28f
-                        },
-            )
-        }
-    }
+    val bmp = displayBitmap ?: return
+    Image(
+        bitmap = bmp,
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier =
+            modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = 1.28f
+                    scaleY = -1.28f
+                },
+    )
 }
 
 /**
  * YouTube-style Cinematic Ambient Glow below the portrait player, aligned with YouTube's
  * 2-layer CinematicImageView controller:
- * - Layer 1 (blurred video frame): 500ms dual-buffer crossfade (0x1f4 in YouTube asaj/apce), bottom-clipped 1:1 with scrollY
- *   (`clipRect(0, 0, width, max(0, height - scrollY))`, matching `sgz.smali` `setClipBounds`).
- * - Layer 2 (elliptical radial vignette scrim): translates upward 1:1 with `-scrollY`
- *   (matching `sgz.smali` `setTranslationY(-scrollY)` & `sfn.smali` elliptical radial scale).
- * - Fades container alpha smoothly when comments/description panels are open.
+ * - Layer 1 (blurred video frame): continuous liquid color smoothing (~2-3s settle, zero jump),
+ *   bottom-clipped 1:1 with scrollY (`clipRect(0, 0, width, max(0, height - scrollY))`).
+ * - Layer 2 (elliptical radial vignette scrim): translates upward 1:1 with `-scrollY`.
+ * - Height scales proportionally to the 16:9 video bounds (`aspectRatio(16f / 9f)`).
  */
 @Composable
 internal fun PlayerAmbientGlowOverlay(
@@ -259,7 +293,7 @@ internal fun PlayerAmbientGlowOverlay(
                 },
     ) {
         // Layer 1: Blurred video frame clipped from the bottom 1:1 with scrollY
-        DualBufferBlurredFrame(
+        SmoothBlurredGlowFrame(
             frame = frame,
             reduceMotion = reduceMotion,
             modifier =
@@ -357,7 +391,7 @@ internal fun PlayerAmbientStatusBarBleed(
                     )
                 },
     ) {
-        DualBufferBlurredFrame(
+        SmoothBlurredGlowFrame(
             frame = frame,
             reduceMotion = reduceMotion,
             modifier = Modifier.fillMaxSize(),
