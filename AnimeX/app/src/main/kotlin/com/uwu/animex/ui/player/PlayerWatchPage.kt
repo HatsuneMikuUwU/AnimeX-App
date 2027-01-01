@@ -66,6 +66,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
@@ -341,7 +342,10 @@ internal fun PlayerWatchPage(
 
     val animatedBgActive = LocalAnimatedBackgroundActive.current
     val appearance by Appearance.settings.collectAsStateWithLifecycle()
-    val ambientGlowHeightPx = with(LocalDensity.current) { 280.dp.toPx() }
+    var watchWidthPx by remember { mutableIntStateOf(0) }
+    val fallbackGlowHeightPx = with(LocalDensity.current) { 232.dp.toPx() }
+    val ambientGlowHeightPx =
+        if (watchWidthPx > 0) (watchWidthPx * 9f / 16f) else fallbackGlowHeightPx
     val ambientScrollOffsetPx by remember(listState, ambientGlowHeightPx) {
         derivedStateOf {
             if (listState.firstVisibleItemIndex > 0) {
@@ -354,7 +358,7 @@ internal fun PlayerWatchPage(
 
     val watchBackdrop = rememberBlurBackdrop(background = cs.background)
     CompositionLocalProvider(LocalBlurBackdrop provides watchBackdrop) {
-        Box(modifier.background(cs.background)) {
+        Box(modifier.onSizeChanged { watchWidthPx = it.width }.background(cs.background)) {
             Box(
                 Modifier
                     .fillMaxSize()

@@ -5,14 +5,15 @@ import android.graphics.Color as AndroidColor
 import android.view.TextureView
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -33,8 +34,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uwu.animex.data.local.PlayerPrefs
 import kotlin.math.min
@@ -44,11 +43,11 @@ private const val CAPTURE_HEIGHT = 18
 private const val BLUR_RADIUS = 5
 private const val BLUR_PASSES = 3
 private const val MIN_AVG_LUMA = 0.045f
-private const val SATURATION_BOOST = 1.32f
-private const val MAX_SATURATION = 0.94f
+private const val SATURATION_BOOST = 1.0f
+private const val MAX_SATURATION = 1.0f
 private const val CROSSFADE_MS = 500
-private const val AMBIENT_GLOW_ALPHA = 0.52f
-private const val STATUS_BLEED_ALPHA = 0.36f
+private const val AMBIENT_GLOW_ALPHA = 89f / 255f
+private const val STATUS_BLEED_ALPHA = 89f / 255f
 
 @Immutable
 internal data class AmbientGlowFrame(
@@ -93,7 +92,7 @@ private fun enhanceAndCheckVisible(pixels: IntArray): Boolean {
         AndroidColor.RGBToHSV(r, g, b, hsv)
         lumaSum += hsv[2]
         hsv[1] = (hsv[1] * SATURATION_BOOST).coerceIn(0f, MAX_SATURATION)
-        hsv[2] = (hsv[2] * 1.06f).coerceIn(0f, 0.96f)
+        hsv[2] = hsv[2].coerceIn(0f, 1f)
         pixels[i] = AndroidColor.HSVToColor(hsv)
     }
     return (lumaSum / pixels.size) >= MIN_AVG_LUMA
@@ -176,17 +175,17 @@ private fun DualBufferBlurredFrame(
                 blend.snapTo(1f)
             } else {
                 blend.snapTo(0f)
-                blend.animateTo(1f, tween(durationMillis = 500, easing = FastOutSlowInEasing))
+                blend.animateTo(1f, tween(durationMillis = CROSSFADE_MS, easing = LinearEasing))
             }
             prevFrame = null
         } else if (frame.id != currFrame?.id) {
             prevFrame = currFrame
             currFrame = frame
-            if (reduceMotion) {
+            if (reduceMotion || prevFrame == null) {
                 blend.snapTo(1f)
             } else {
                 blend.snapTo(0f)
-                blend.animateTo(1f, tween(durationMillis = CROSSFADE_MS, easing = FastOutSlowInEasing))
+                blend.animateTo(1f, tween(durationMillis = CROSSFADE_MS, easing = LinearEasing))
             }
             prevFrame = null
         }
@@ -195,6 +194,9 @@ private fun DualBufferBlurredFrame(
     val p = blend.value
     Box(modifier) {
         val old = prevFrame
+        val cur = currFrame
+        // Exact LayerDrawable crossfade (Lagxl in apce.smali):
+        // Keep old frame at full alpha=1f while cur fades 0f->1f on top so total opacity never dips to 0.75 at p=0.5.
         if (old != null && p < 0.999f) {
             Image(
                 bitmap = old.bitmap,
@@ -204,13 +206,12 @@ private fun DualBufferBlurredFrame(
                     Modifier
                         .fillMaxSize()
                         .graphicsLayer {
-                            alpha = 1f - p
+                            alpha = if (cur != null) 1f else (1f - p)
                             scaleX = 1.28f
                             scaleY = -1.28f
                         },
             )
         }
-        val cur = currFrame
         if (cur != null && p > 0.001f) {
             Image(
                 bitmap = cur.bitmap,
@@ -244,7 +245,6 @@ internal fun PlayerAmbientGlowOverlay(
     scrollOffsetPx: Float = 0f,
     visible: Boolean = true,
     modifier: Modifier = Modifier,
-    glowHeight: Dp = 280.dp,
 ) {
     val reduceMotion by PlayerPrefs.reduceMotion.collectAsStateWithLifecycle()
     val bg = MaterialTheme.colorScheme.background
@@ -260,7 +260,7 @@ internal fun PlayerAmbientGlowOverlay(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(glowHeight)
+                .aspectRatio(16f / 9f)
                 .graphicsLayer {
                     val clampedScroll = scrollOffsetPx.coerceIn(0f, size.height)
                     val scrollRemaining = if (size.height > 0f) (1f - (clampedScroll / size.height)).coerceIn(0f, 1f) else 1f
