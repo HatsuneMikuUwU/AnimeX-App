@@ -396,18 +396,27 @@ internal fun PlayerWatchPage(
                             isRecap = episodeFlags.isRecap(curEpNum),
                             hashtags = genreTags,
                             onClick = onOpenDescription,
-                            animeName = resolvedAnimeTitle,
                         )
                     }
 
-                    item(key = "yt-action-bar") {
-                        YouTubeCompactActionBar(
+                    item(key = "yt-channel") {
+                        YouTubeChannelBar(
                             poster = posterUrl,
+                            animeTitle = resolvedAnimeTitle,
+                            subtitle =
+                                listOfNotNull(
+                                    movie?.studio?.takeIf { it.isNotBlank() }
+                                        ?: movie?.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType),
+                                    movie
+                                        ?.favorites
+                                        ?.takeIf { it.isNotBlank() && !hideStats }
+                                        ?.let { AppStrings.get(R.string.fmt_favorites, fmtNum(it)) },
+                                ).joinToString(" • "),
                             alertActive = alertActive,
                             alertEnabled = movie != null && movieId != null,
                             onToggleAlert = {
-                                val m = movie ?: return@YouTubeCompactActionBar
-                                val id = movieId ?: return@YouTubeCompactActionBar
+                                val m = movie ?: return@YouTubeChannelBar
+                                val id = movieId ?: return@YouTubeChannelBar
                                 if (alertActive) {
                                     EpisodeAlerts.disable(id)
                                     snackbar.show(
@@ -424,6 +433,13 @@ internal fun PlayerWatchPage(
                                 }
                             },
                             onOpenAnime = movieId?.let { id -> { onOpenAnime(id) } },
+                        )
+                    }
+
+                    item(key = "yt-actions") {
+                        YouTubeActionPillsRow(
+                            onPrev = onPrev,
+                            onNext = onNext,
                             status = synced.status,
                             rewatching = synced.rewatching,
                             statusEnabled = movie != null && movieId != null,

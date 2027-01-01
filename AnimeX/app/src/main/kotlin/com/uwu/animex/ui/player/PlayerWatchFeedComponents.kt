@@ -58,8 +58,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -567,7 +570,7 @@ internal fun CommentsPreviewCard(
             is UiState.Ready -> state.value
             else -> emptyList()
         }
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(14.dp)
     val motion = MaterialTheme.motionScheme
     Column(
         modifier
@@ -575,7 +578,7 @@ internal fun CommentsPreviewCard(
             .animateContentSize(motion.defaultSpatialSpec())
             .hapticClick(onClick = onClick)
             .clip(shape)
-            .background(cs.onSurface.copy(alpha = 0.08f))
+            .background(cs.surfaceContainer)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -584,7 +587,6 @@ internal fun CommentsPreviewCard(
                 AppStrings.get(R.string.str_comments),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
-                color = cs.onSurface,
             )
             Spacer(Modifier.weight(1f))
             Icon(
@@ -649,8 +651,20 @@ internal fun CommentsPreviewCard(
                             UserAvatar(top.username, size = 26.dp, pokemon = top.pokemon ?: top.image)
                             Spacer(Modifier.width(10.dp))
                             Text(
-                                top.body(),
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
+                                buildAnnotatedString {
+                                    top.username?.takeIf { it.isNotBlank() }?.let { u ->
+                                        withStyle(
+                                            SpanStyle(
+                                                color = cs.onSurfaceVariant,
+                                                fontWeight = FontWeight.Medium,
+                                            ),
+                                        ) {
+                                            append("@$u  ")
+                                        }
+                                    }
+                                    append(top.body())
+                                },
+                                style = MaterialTheme.typography.bodySmall,
                                 color = cs.onSurface,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
