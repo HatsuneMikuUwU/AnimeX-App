@@ -287,7 +287,13 @@ internal fun PlayerAmbientGlowOverlay(
                 .aspectRatio(16f / 9f)
                 .graphicsLayer {
                     val clampedScroll = scrollOffsetPx.coerceIn(0f, size.height)
-                    val scrollRemaining = if (size.height > 0f) (1f - (clampedScroll / size.height)).coerceIn(0f, 1f) else 1f
+                    val scrollRemaining = if (size.height >
+                        0f
+                    ) {
+                        (1f - (clampedScroll / size.height)).coerceIn(0f, 1f)
+                    } else {
+                        1f
+                    }
                     alpha = visibilityAlpha * scrollRemaining
                     compositingStrategy = CompositingStrategy.Offscreen
                 },

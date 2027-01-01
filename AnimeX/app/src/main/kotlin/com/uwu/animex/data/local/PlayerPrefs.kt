@@ -86,7 +86,6 @@ enum class PlaybackBufferSize(
     }
 }
 
-
 object PlayerPrefs {
     private val DEFAULT_SPEED_PRESETS =
         setOf("0.25", "0.5", "0.75", "1.0", "1.25", "1.5", "1.75", "2.0", "2.5", "3.0")
