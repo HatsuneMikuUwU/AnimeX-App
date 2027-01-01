@@ -15,16 +15,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -42,6 +39,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -51,6 +53,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.uwu.animex.R
@@ -66,6 +69,7 @@ import com.uwu.animex.ui.common.SmallWavyProgress
 import com.uwu.animex.ui.common.hapticClick
 import com.uwu.animex.ui.common.icon
 import io.github.wolfeleo2.solaricons.SolarIcons
+import io.github.wolfeleo2.solaricons.lineduotone.AltArrowDown
 import io.github.wolfeleo2.solaricons.lineduotone.Bell
 import io.github.wolfeleo2.solaricons.lineduotone.Bookmark
 import io.github.wolfeleo2.solaricons.lineduotone.CheckCircle
@@ -73,13 +77,33 @@ import io.github.wolfeleo2.solaricons.lineduotone.ClapperboardPlay
 import io.github.wolfeleo2.solaricons.lineduotone.DangerCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Download
 import io.github.wolfeleo2.solaricons.lineduotone.Flag
+import io.github.wolfeleo2.solaricons.lineduotone.MenuDots
 import io.github.wolfeleo2.solaricons.lineduotone.Pause
 import io.github.wolfeleo2.solaricons.lineduotone.Repeat
 import io.github.wolfeleo2.solaricons.lineduotone.Share
-import io.github.wolfeleo2.solaricons.lineduotone.SkipNext
-import io.github.wolfeleo2.solaricons.lineduotone.SkipPrevious
 import io.github.wolfeleo2.solaricons.lineduotone.SortFromTopToBottom
-import io.github.wolfeleo2.solaricons.boldduotone.Bell as BellBold
+
+private fun Modifier.fadingRightEdge(edgeWidth: Dp = 32.dp): Modifier =
+    this
+        .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+        .drawWithContent {
+            drawContent()
+            val edgePx = edgeWidth.toPx().coerceAtMost(size.width)
+            if (edgePx > 0f && size.width > 0f) {
+                drawRect(
+                    brush =
+                        Brush.horizontalGradient(
+                            colorStops =
+                                arrayOf(
+                                    0f to Color.Black,
+                                    ((size.width - edgePx) / size.width).coerceIn(0f, 1f) to Color.Black,
+                                    1f to Color.Transparent,
+                                ),
+                        ),
+                    blendMode = BlendMode.DstIn,
+                )
+            }
+        }
 
 @Composable
 internal fun YouTubeWatchHeader(
@@ -92,20 +116,34 @@ internal fun YouTubeWatchHeader(
     isRecap: Boolean,
     hashtags: List<String>,
     onClick: () -> Unit,
+    animeName: String? = null,
 ) {
     val cs = MaterialTheme.colorScheme
-    val metaChips = listOfNotNull(ratingText, runtimeText, dateText, viewsText)
-    val footerLine =
-        remember(hashtags, cs.primary, cs.onSurface) {
+    val moreLabel =
+        remember {
+            AppStrings.get(R.string.str_ellipsis_more).removePrefix("...").trim()
+        }
+    val metaLine =
+        remember(animeName, title, viewsText, ratingText, runtimeText, dateText, hashtags, cs.onSurface, cs.onSurfaceVariant) {
             buildAnnotatedString {
+                val showAnimeName = !animeName.isNullOrBlank() && !animeName.equals(title, ignoreCase = true)
+                if (showAnimeName) {
+                    withStyle(SpanStyle(color = cs.onSurface.copy(alpha = 0.9f), fontWeight = FontWeight.Medium)) {
+                        append(animeName)
+                    }
+                }
+                val stats = listOfNotNull(viewsText, ratingText, runtimeText, dateText)
+                if (stats.isNotEmpty()) {
+                    if (length > 0) append("  ")
+                    withStyle(SpanStyle(color = cs.onSurfaceVariant)) {
+                        append(stats.joinToString("  "))
+                    }
+                }
                 if (hashtags.isNotEmpty()) {
-                    withStyle(SpanStyle(color = cs.primary, fontWeight = FontWeight.Medium)) {
+                    if (length > 0) append("  ")
+                    withStyle(SpanStyle(color = cs.onSurfaceVariant)) {
                         append(hashtags.joinToString(" ") { "#${it.replace(" ", "")}" })
                     }
-                    append("  ")
-                }
-                withStyle(SpanStyle(color = cs.onSurface, fontWeight = FontWeight.SemiBold)) {
-                    append(AppStrings.get(R.string.str_ellipsis_more))
                 }
             }
         }
@@ -114,22 +152,28 @@ internal fun YouTubeWatchHeader(
         Modifier
             .fillMaxWidth()
             .clickable(onClick = hapticClick(block = onClick))
-            .padding(horizontal = 14.dp)
-            .padding(top = 12.dp, bottom = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Text(
             title,
             style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp),
             fontWeight = FontWeight.Bold,
             color = cs.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Clip,
+            modifier = Modifier.fillMaxWidth().fadingRightEdge(36.dp),
         )
-        if (isFiller || isRecap || metaChips.isNotEmpty()) {
-            FlowRow(
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(
+                Modifier.weight(1f).fadingRightEdge(28.dp),
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 if (isFiller) {
                     EpisodeMetaChip(
@@ -147,131 +191,34 @@ internal fun YouTubeWatchHeader(
                         emphasized = true,
                     )
                 }
-                metaChips.forEach { info ->
-                    EpisodeMetaChip(
-                        label = info,
-                        containerColor = cs.surfaceContainerHighest,
-                        contentColor = cs.onSurfaceVariant,
+                if (metaLine.isNotEmpty()) {
+                    Text(
+                        metaLine,
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Clip,
                     )
                 }
             }
+            Text(
+                moreLabel,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
+                fontWeight = FontWeight.SemiBold,
+                color = cs.onSurface,
+                maxLines = 1,
+            )
         }
-        Text(
-            footerLine,
-            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 
 @Composable
-internal fun YouTubeChannelBar(
+internal fun YouTubeCompactActionBar(
     poster: String?,
-    animeTitle: String,
-    subtitle: String,
     alertActive: Boolean,
     alertEnabled: Boolean,
     onToggleAlert: () -> Unit,
     onOpenAnime: (() -> Unit)?,
-) {
-    val cs = MaterialTheme.colorScheme
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            Modifier
-                .weight(1f)
-                .clip(RoundedCornerShape(24.dp))
-                .then(
-                    if (onOpenAnime != null) {
-                        Modifier.clickable(onClick = hapticClick(block = onOpenAnime))
-                    } else {
-                        Modifier
-                    },
-                ).padding(vertical = 2.dp, horizontal = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(cs.surfaceContainerHigh),
-            ) {
-                Poster(poster, Modifier.fillMaxSize(), radius = 0.dp)
-            }
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    animeTitle,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = cs.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (subtitle.isNotBlank()) {
-                    Text(
-                        subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = cs.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        }
-
-        Spacer(Modifier.width(8.dp))
-
-        if (alertEnabled) {
-            Row(
-                Modifier
-                    .height(36.dp)
-                    .clip(CircleShape)
-                    .background(if (alertActive) cs.primaryContainer else cs.surfaceContainer)
-                    .clickable(onClick = hapticClick(block = onToggleAlert))
-                    .padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Icon(
-                    if (alertActive) SolarIcons.BoldDuotone.BellBold.imageVector else SolarIcons.LineDuotone.Bell.imageVector,
-                    contentDescription = if (alertActive) {
-                        AppStrings.get(
-                            R.string.str_turn_off_notifications,
-                        )
-                    } else {
-                        AppStrings.get(R.string.str_enable_notifications)
-                    },
-                    tint = if (alertActive) cs.onPrimaryContainer else cs.onSurface,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text(
-                    if (alertActive) {
-                        AppStrings.get(
-                            R.string.str_unsubscribe,
-                        )
-                    } else {
-                        AppStrings.get(R.string.str_subscribe)
-                    },
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (alertActive) cs.onPrimaryContainer else cs.onSurface,
-                    maxLines = 1,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-internal fun YouTubeActionPillsRow(
-    onPrev: (() -> Unit)?,
-    onNext: (() -> Unit)?,
     status: WatchStatus?,
     rewatching: Boolean,
     statusEnabled: Boolean,
@@ -285,337 +232,340 @@ internal fun YouTubeActionPillsRow(
 ) {
     val cs = MaterialTheme.colorScheme
     val ctx = LocalContext.current
-    val scroll = rememberScrollState()
     var dlMenu by remember { mutableStateOf(false) }
+    var moreMenu by remember { mutableStateOf(false) }
+    val statusActive = rewatching || status != null
+    val dlHighlighted = currentDownload?.status == Downloads.Status.COMPLETED
+    val dlSubLabel =
+        when (currentDownload?.status) {
+            Downloads.Status.DOWNLOADING ->
+                if (currentDownload.percent >= 0f) "${currentDownload.percent.toInt()}%" else null
+            Downloads.Status.PAUSED -> AppStrings.get(R.string.str_paused)
+            else -> null
+        }
 
     Row(
         Modifier
             .fillMaxWidth()
-            .horizontalScroll(scroll)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (onPrev != null || onNext != null) {
-            Row(
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(
                 Modifier
-                    .height(36.dp)
+                    .size(36.dp)
                     .clip(CircleShape)
-                    .background(cs.surfaceContainer),
-                verticalAlignment = Alignment.CenterVertically,
+                    .background(cs.surfaceContainerHigh)
+                    .then(
+                        if (onOpenAnime != null) {
+                            Modifier.clickable(onClick = hapticClick(block = onOpenAnime))
+                        } else {
+                            Modifier
+                        },
+                    ),
             ) {
+                Poster(poster, Modifier.fillMaxSize(), radius = 0.dp)
+            }
+
+            if (alertEnabled) {
                 Row(
                     Modifier
-                        .fillMaxHeight()
-                        .then(
-                            if (onPrev !=
-                                null
-                            ) {
-                                Modifier.clickable(onClick = hapticClick(block = onPrev))
-                            } else {
-                                Modifier
-                            },
-                        ).padding(start = 12.dp, end = 10.dp),
+                        .height(36.dp)
+                        .clip(CircleShape)
+                        .background(if (alertActive) cs.onSurface.copy(alpha = 0.12f) else cs.onSurface)
+                        .clickable(onClick = hapticClick(block = onToggleAlert))
+                        .padding(horizontal = if (alertActive) 12.dp else 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Icon(
-                        SolarIcons.LineDuotone.SkipPrevious.imageVector,
-                        contentDescription = null,
-                        tint = cs.onSurface.copy(alpha = if (onPrev != null) 1f else 0.38f),
-                        modifier = Modifier.size(15.dp),
-                    )
-                    Text(
-                        AppStrings.get(R.string.str_prev_short),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = cs.onSurface.copy(alpha = if (onPrev != null) 1f else 0.38f),
-                    )
-                }
-                Box(
-                    Modifier
-                        .width(1.dp)
-                        .height(18.dp)
-                        .background(cs.outlineVariant),
-                )
-                Row(
-                    Modifier
-                        .fillMaxHeight()
-                        .then(
-                            if (onNext !=
-                                null
-                            ) {
-                                Modifier.clickable(onClick = hapticClick(block = onNext))
-                            } else {
-                                Modifier
-                            },
-                        ).padding(start = 10.dp, end = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text(
-                        AppStrings.get(R.string.str_continue),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Medium,
-                        color = cs.onSurface.copy(alpha = if (onNext != null) 1f else 0.38f),
-                    )
-                    Icon(
-                        SolarIcons.LineDuotone.SkipNext.imageVector,
-                        contentDescription = AppStrings.get(R.string.str_next_episode),
-                        tint = cs.onSurface.copy(alpha = if (onNext != null) 1f else 0.38f),
-                        modifier = Modifier.size(15.dp),
-                    )
+                    if (alertActive) {
+                        Icon(
+                            SolarIcons.LineDuotone.Bell.imageVector,
+                            contentDescription = AppStrings.get(R.string.str_turn_off_notifications),
+                            tint = cs.onSurface,
+                            modifier = Modifier.size(19.dp),
+                        )
+                        Icon(
+                            SolarIcons.LineDuotone.AltArrowDown.imageVector,
+                            contentDescription = null,
+                            tint = cs.onSurface,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    } else {
+                        Text(
+                            AppStrings.get(R.string.str_subscribe),
+                            style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                            fontWeight = FontWeight.SemiBold,
+                            color = cs.surface,
+                            maxLines = 1,
+                        )
+                    }
                 }
             }
         }
 
         Row(
-            Modifier
-                .height(36.dp)
-                .clip(CircleShape)
-                .background(cs.surfaceContainer.copy(alpha = if (statusEnabled) 1f else 0.5f))
-                .then(
-                    if (statusEnabled) {
-                        Modifier.clickable(onClick = hapticClick(block = onStatusClick))
-                    } else {
-                        Modifier
-                    },
-                ).padding(horizontal = 14.dp),
+            Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.End),
         ) {
-            Icon(
-                if (rewatching) {
-                    SolarIcons.LineDuotone.Repeat.imageVector
-                } else {
-                    status?.icon
-                        ?: SolarIcons.LineDuotone.Bookmark.imageVector
-                },
-                contentDescription = null,
-                tint = cs.onSurface,
-                modifier = Modifier.size(18.dp),
+            CompactIconAction(
+                icon =
+                    if (rewatching) {
+                        SolarIcons.LineDuotone.Repeat.imageVector
+                    } else {
+                        status?.icon ?: SolarIcons.LineDuotone.Bookmark.imageVector
+                    },
+                contentDescription =
+                    if (rewatching) {
+                        AppStrings.get(R.string.str_rewatching)
+                    } else {
+                        status?.label ?: AppStrings.get(R.string.str_set_status)
+                    },
+                tint = if (statusActive) cs.primary else cs.onSurface,
+                enabled = statusEnabled,
+                onClick = onStatusClick,
             )
-            Text(
-                if (rewatching) {
-                    AppStrings.get(R.string.str_rewatching)
-                } else {
-                    status?.label
-                        ?: AppStrings.get(R.string.str_set_status)
-                },
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Medium,
-                color = cs.onSurface,
-                maxLines = 1,
-            )
-        }
 
-        YouTubePillActionChip(
-            icon = SolarIcons.LineDuotone.Share.imageVector,
-            label = AppStrings.get(R.string.str_share),
-            onClick = onShare,
-        )
-
-        Box {
-            val dlLabel =
-                when (currentDownload?.status) {
-                    null -> AppStrings.get(R.string.str_download)
-                    Downloads.Status.QUEUED -> AppStrings.get(R.string.str_queuing)
-                    Downloads.Status.DOWNLOADING ->
-                        if (currentDownload.percent >= 0f) {
-                            "${currentDownload.percent.toInt()}%"
-                        } else {
-                            AppStrings.get(R.string.str_downloading)
-                        }
-                    Downloads.Status.PAUSED -> AppStrings.get(R.string.str_paused)
-                    Downloads.Status.COMPLETED -> AppStrings.get(R.string.str_saved)
-                    Downloads.Status.FAILED -> AppStrings.get(R.string.str_download_failed)
-                }
-            val dlHighlighted = currentDownload?.status == Downloads.Status.COMPLETED
-            Row(
-                Modifier
-                    .height(36.dp)
-                    .clip(CircleShape)
-                    .background(if (dlHighlighted) cs.secondaryContainer else cs.surfaceContainer)
-                    .clickable(
-                        onClick = hapticClick {
-                            if (currentDownload == null) onStartDownload() else dlMenu = true
-                        },
-                    ).padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                when (currentDownload?.status) {
-                    null -> Icon(
-                        SolarIcons.LineDuotone.Download.imageVector,
-                        null,
-                        tint = cs.onSurface,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Downloads.Status.QUEUED -> AppLoadingIndicator(Modifier.size(16.dp))
-                    Downloads.Status.DOWNLOADING ->
-                        if (currentDownload.percent >= 0f) {
-                            SmallWavyProgress(
-                                progress = { (currentDownload.percent / 100f).coerceIn(0f, 1f) },
-                                modifier = Modifier.size(16.dp),
-                            )
-                        } else {
-                            AppLoadingIndicator(Modifier.size(16.dp))
-                        }
-                    Downloads.Status.PAUSED ->
-                        Icon(
-                            SolarIcons.LineDuotone.Pause.imageVector,
-                            null,
-                            tint = cs.onSurface,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    Downloads.Status.COMPLETED ->
-                        Icon(
-                            SolarIcons.LineDuotone.CheckCircle.imageVector,
-                            null,
-                            tint = cs.onSecondaryContainer,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    Downloads.Status.FAILED ->
-                        Icon(
-                            SolarIcons.LineDuotone.DangerCircle.imageVector,
-                            null,
-                            tint = cs.error,
-                            modifier = Modifier.size(18.dp),
-                        )
-                }
-                Text(
-                    dlLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = if (dlHighlighted) cs.onSecondaryContainer else cs.onSurface,
-                    maxLines = 1,
-                )
-            }
-            AppDropdownMenu(expanded = dlMenu, onDismissRequest = { dlMenu = false }) {
-                val item = currentDownload ?: return@AppDropdownMenu
-                val id = item.id
-                when (item.status) {
-                    Downloads.Status.QUEUED, Downloads.Status.DOWNLOADING -> {
-                        FloatingGlassMenuItem(
-                            text = { Text(AppStrings.get(R.string.action_pause)) },
-                            onClick = hapticClick {
-                                dlMenu = false
-                                Downloads.pause(ctx, id)
-                            },
-                        )
-                        FloatingGlassMenuItem(
-                            text = { Text(AppStrings.get(R.string.str_cancel)) },
-                            isDestructive = true,
-                            onClick = hapticClick {
-                                dlMenu = false
-                                Downloads.remove(ctx, id)
-                            },
-                        )
-                    }
-                    Downloads.Status.PAUSED -> {
-                        FloatingGlassMenuItem(
-                            text = { Text(AppStrings.get(R.string.str_resume)) },
-                            onClick = hapticClick {
-                                dlMenu = false
-                                Downloads.resume(ctx, id)
-                            },
-                        )
-                        FloatingGlassMenuItem(
-                            text = { Text(AppStrings.get(R.string.action_delete)) },
-                            isDestructive = true,
-                            onClick = hapticClick {
-                                dlMenu = false
-                                Downloads.remove(ctx, id)
-                            },
-                        )
-                    }
-                    Downloads.Status.FAILED -> {
-                        FloatingGlassMenuItem(
-                            text = { Text(AppStrings.get(R.string.str_try_again)) },
-                            onClick = hapticClick {
-                                dlMenu = false
-                                Downloads.retry(ctx, id)
-                            },
-                        )
-                        FloatingGlassMenuItem(
-                            text = { Text(AppStrings.get(R.string.action_delete)) },
-                            isDestructive = true,
-                            onClick = hapticClick {
-                                dlMenu = false
-                                Downloads.remove(ctx, id)
-                            },
-                        )
-                    }
-                    Downloads.Status.COMPLETED ->
-                        FloatingGlassMenuItem(
-                            text = { Text(AppStrings.get(R.string.str_delete_download)) },
-                            isDestructive = true,
-                            onClick = hapticClick {
-                                dlMenu = false
-                                Downloads.remove(ctx, id)
-                            },
-                        )
-                }
-            }
-        }
-
-        if (onCreateCuplix != null) {
-            YouTubePillActionChip(
-                icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
-                label = AppStrings.get(R.string.str_cuplix_create),
-                onClick = onCreateCuplix,
-            )
-        }
-
-        if (onReportEpisode != null) {
-            YouTubePillActionChip(
-                icon = SolarIcons.LineDuotone.Flag.imageVector,
-                label = AppStrings.get(R.string.str_report_episode),
-                onClick = onReportEpisode,
-            )
-        }
-
-        chips.forEach { chip ->
             Box {
-                YouTubePillActionChip(
-                    icon = chip.icon,
-                    label = chip.label,
-                    highlighted = chip.highlighted,
-                    onClick = chip.onClick,
+                Column(
+                    Modifier
+                        .widthIn(min = 40.dp)
+                        .height(40.dp)
+                        .clip(CircleShape)
+                        .clickable(
+                            onClick =
+                                hapticClick {
+                                    if (currentDownload == null) onStartDownload() else dlMenu = true
+                                },
+                        ).padding(horizontal = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    when (currentDownload?.status) {
+                        null ->
+                            Icon(
+                                SolarIcons.LineDuotone.Download.imageVector,
+                                contentDescription = AppStrings.get(R.string.str_download),
+                                tint = cs.onSurface,
+                                modifier = Modifier.size(21.dp),
+                            )
+                        Downloads.Status.QUEUED -> AppLoadingIndicator(Modifier.size(19.dp))
+                        Downloads.Status.DOWNLOADING ->
+                            if (currentDownload.percent >= 0f) {
+                                SmallWavyProgress(
+                                    progress = { (currentDownload.percent / 100f).coerceIn(0f, 1f) },
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            } else {
+                                AppLoadingIndicator(Modifier.size(18.dp))
+                            }
+                        Downloads.Status.PAUSED ->
+                            Icon(
+                                SolarIcons.LineDuotone.Pause.imageVector,
+                                contentDescription = AppStrings.get(R.string.str_paused),
+                                tint = cs.onSurface,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        Downloads.Status.COMPLETED ->
+                            Icon(
+                                SolarIcons.LineDuotone.CheckCircle.imageVector,
+                                contentDescription = AppStrings.get(R.string.str_saved),
+                                tint = cs.primary,
+                                modifier = Modifier.size(21.dp),
+                            )
+                        Downloads.Status.FAILED ->
+                            Icon(
+                                SolarIcons.LineDuotone.DangerCircle.imageVector,
+                                contentDescription = AppStrings.get(R.string.str_download_failed),
+                                tint = cs.error,
+                                modifier = Modifier.size(21.dp),
+                            )
+                    }
+                    if (dlSubLabel != null) {
+                        Text(
+                            dlSubLabel,
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp, lineHeight = 11.sp),
+                            color = if (dlHighlighted) cs.primary else cs.onSurface,
+                            maxLines = 1,
+                        )
+                    }
+                }
+                AppDropdownMenu(expanded = dlMenu, onDismissRequest = { dlMenu = false }) {
+                    val item = currentDownload ?: return@AppDropdownMenu
+                    val id = item.id
+                    when (item.status) {
+                        Downloads.Status.QUEUED, Downloads.Status.DOWNLOADING -> {
+                            FloatingGlassMenuItem(
+                                text = { Text(AppStrings.get(R.string.action_pause)) },
+                                onClick =
+                                    hapticClick {
+                                        dlMenu = false
+                                        Downloads.pause(ctx, id)
+                                    },
+                            )
+                            FloatingGlassMenuItem(
+                                text = { Text(AppStrings.get(R.string.str_cancel)) },
+                                isDestructive = true,
+                                onClick =
+                                    hapticClick {
+                                        dlMenu = false
+                                        Downloads.remove(ctx, id)
+                                    },
+                            )
+                        }
+                        Downloads.Status.PAUSED -> {
+                            FloatingGlassMenuItem(
+                                text = { Text(AppStrings.get(R.string.str_resume)) },
+                                onClick =
+                                    hapticClick {
+                                        dlMenu = false
+                                        Downloads.resume(ctx, id)
+                                    },
+                            )
+                            FloatingGlassMenuItem(
+                                text = { Text(AppStrings.get(R.string.action_delete)) },
+                                isDestructive = true,
+                                onClick =
+                                    hapticClick {
+                                        dlMenu = false
+                                        Downloads.remove(ctx, id)
+                                    },
+                            )
+                        }
+                        Downloads.Status.FAILED -> {
+                            FloatingGlassMenuItem(
+                                text = { Text(AppStrings.get(R.string.str_try_again)) },
+                                onClick =
+                                    hapticClick {
+                                        dlMenu = false
+                                        Downloads.retry(ctx, id)
+                                    },
+                            )
+                            FloatingGlassMenuItem(
+                                text = { Text(AppStrings.get(R.string.action_delete)) },
+                                isDestructive = true,
+                                onClick =
+                                    hapticClick {
+                                        dlMenu = false
+                                        Downloads.remove(ctx, id)
+                                    },
+                            )
+                        }
+                        Downloads.Status.COMPLETED ->
+                            FloatingGlassMenuItem(
+                                text = { Text(AppStrings.get(R.string.str_delete_download)) },
+                                isDestructive = true,
+                                onClick =
+                                    hapticClick {
+                                        dlMenu = false
+                                        Downloads.remove(ctx, id)
+                                    },
+                            )
+                    }
+                }
+            }
+
+            CompactIconAction(
+                icon = SolarIcons.LineDuotone.Share.imageVector,
+                contentDescription = AppStrings.get(R.string.str_share),
+                tint = cs.onSurface,
+                onClick = onShare,
+            )
+
+            if (onCreateCuplix != null) {
+                CompactIconAction(
+                    icon = SolarIcons.LineDuotone.ClapperboardPlay.imageVector,
+                    contentDescription = AppStrings.get(R.string.str_cuplix_create),
+                    tint = cs.onSurface,
+                    onClick = onCreateCuplix,
                 )
-                chip.menu?.invoke()
+            }
+
+            if (onReportEpisode != null || chips.isNotEmpty()) {
+                Box {
+                    CompactIconAction(
+                        icon = SolarIcons.LineDuotone.MenuDots.imageVector,
+                        contentDescription = AppStrings.get(R.string.str_more),
+                        tint = cs.onSurface,
+                        onClick = { moreMenu = true },
+                    )
+                    AppDropdownMenu(expanded = moreMenu, onDismissRequest = { moreMenu = false }) {
+                        if (onReportEpisode != null) {
+                            FloatingGlassMenuItem(
+                                text = { Text(AppStrings.get(R.string.str_report_episode)) },
+                                leadingIcon = {
+                                    Icon(
+                                        SolarIcons.LineDuotone.Flag.imageVector,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                },
+                                onClick =
+                                    hapticClick {
+                                        moreMenu = false
+                                        onReportEpisode()
+                                    },
+                            )
+                        }
+                        chips.forEach { chip ->
+                            FloatingGlassMenuItem(
+                                text = { Text(chip.label) },
+                                leadingIcon = {
+                                    Icon(
+                                        chip.icon,
+                                        contentDescription = null,
+                                        tint = if (chip.highlighted) cs.primary else cs.onSurface,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                },
+                                onClick =
+                                    hapticClick {
+                                        moreMenu = false
+                                        chip.onClick()
+                                    },
+                            )
+                        }
+                    }
+                    chips.forEach { chip ->
+                        chip.menu?.invoke()
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun YouTubePillActionChip(
+private fun CompactIconAction(
     icon: ImageVector,
-    label: String,
-    highlighted: Boolean = false,
+    contentDescription: String,
+    tint: Color,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    val cs = MaterialTheme.colorScheme
-    val bg = if (highlighted) cs.secondaryContainer else cs.surfaceContainer
-    val fg = if (highlighted) cs.onSecondaryContainer else cs.onSurface
-    Row(
+    Box(
         Modifier
-            .height(36.dp)
+            .size(40.dp)
             .clip(CircleShape)
-            .background(bg)
-            .clickable(onClick = hapticClick(block = onClick))
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+            .then(
+                if (enabled) {
+                    Modifier.clickable(onClick = hapticClick(block = onClick))
+                } else {
+                    Modifier
+                },
+            ),
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(18.dp))
-        Text(
-            label,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Medium,
-            color = fg,
-            maxLines = 1,
+        Icon(
+            icon,
+            contentDescription = contentDescription,
+            tint = tint.copy(alpha = if (enabled) 1f else 0.38f),
+            modifier = Modifier.size(21.dp),
         )
     }
 }

@@ -58,11 +58,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -110,7 +107,6 @@ import com.uwu.animex.ui.discussion.DiscussionThreadController
 import com.uwu.animex.ui.viewmodel.DiscussionViewModel
 import com.uwu.animex.ui.viewmodel.PlayerEpisodeList
 import io.github.wolfeleo2.solaricons.SolarIcons
-import io.github.wolfeleo2.solaricons.lineduotone.ChevronsUpDown
 import io.github.wolfeleo2.solaricons.lineduotone.CloseCircle
 import io.github.wolfeleo2.solaricons.lineduotone.Dialog2
 import io.github.wolfeleo2.solaricons.lineduotone.MenuDotsVertical
@@ -570,7 +566,7 @@ internal fun CommentsPreviewCard(
             is UiState.Ready -> state.value
             else -> emptyList()
         }
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     val motion = MaterialTheme.motionScheme
     Column(
         modifier
@@ -578,7 +574,7 @@ internal fun CommentsPreviewCard(
             .animateContentSize(motion.defaultSpatialSpec())
             .hapticClick(onClick = onClick)
             .clip(shape)
-            .background(cs.surfaceContainer)
+            .background(cs.onSurface.copy(alpha = 0.08f))
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -587,14 +583,40 @@ internal fun CommentsPreviewCard(
                 AppStrings.get(R.string.str_comments),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
+                color = cs.onSurface,
             )
+            if (items.isNotEmpty()) {
+                Text(
+                    fmtNum(items.size.toString()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant,
+                )
+            }
             Spacer(Modifier.weight(1f))
-            Icon(
-                SolarIcons.LineDuotone.ChevronsUpDown.imageVector,
-                contentDescription = null,
-                tint = cs.onSurfaceVariant,
-                modifier = Modifier.size(18.dp),
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Box(
+                    Modifier
+                        .width(14.dp)
+                        .height(5.dp)
+                        .clip(CircleShape)
+                        .background(cs.onSurface.copy(alpha = 0.9f)),
+                )
+                Box(
+                    Modifier
+                        .size(5.dp)
+                        .clip(CircleShape)
+                        .background(cs.onSurface.copy(alpha = 0.28f)),
+                )
+                Box(
+                    Modifier
+                        .size(5.dp)
+                        .clip(CircleShape)
+                        .background(cs.onSurface.copy(alpha = 0.28f)),
+                )
+            }
         }
         val phase =
             when {
@@ -651,20 +673,8 @@ internal fun CommentsPreviewCard(
                             UserAvatar(top.username, size = 26.dp, pokemon = top.pokemon ?: top.image)
                             Spacer(Modifier.width(10.dp))
                             Text(
-                                buildAnnotatedString {
-                                    top.username?.takeIf { it.isNotBlank() }?.let { u ->
-                                        withStyle(
-                                            SpanStyle(
-                                                color = cs.onSurfaceVariant,
-                                                fontWeight = FontWeight.Medium,
-                                            ),
-                                        ) {
-                                            append("@$u  ")
-                                        }
-                                    }
-                                    append(top.body())
-                                },
-                                style = MaterialTheme.typography.bodySmall,
+                                top.body(),
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
                                 color = cs.onSurface,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
@@ -742,20 +752,33 @@ internal fun EpisodeCommentsPanel(
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+                .padding(start = 16.dp, end = 6.dp, top = 2.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                AppStrings.get(R.string.str_comments),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
+            Row(
+                Modifier.weight(1f),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    AppStrings.get(R.string.str_comments),
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp),
+                    fontWeight = FontWeight.Bold,
+                    color = cs.onSurface,
+                )
+                if (items.isNotEmpty()) {
+                    Text(
+                        fmtNum(items.size.toString()),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                        color = cs.onSurfaceVariant,
+                    )
+                }
+            }
             IconButton(onClick = hapticClick(block = onClose), shapes = IconButtonDefaults.shapes()) {
                 Icon(SolarIcons.LineDuotone.CloseCircle.imageVector, contentDescription = null)
             }
         }
-        HorizontalDivider(color = cs.outlineVariant)
+        HorizontalDivider(thickness = 0.5.dp, color = cs.onSurface.copy(alpha = 0.10f))
         Box(Modifier.weight(1f).fillMaxWidth()) {
             UiStateContent(
                 state = state,

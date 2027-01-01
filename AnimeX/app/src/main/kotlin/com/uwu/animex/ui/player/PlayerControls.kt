@@ -1054,19 +1054,22 @@ fun PlayerChrome(
                         horizontalArrangement = Arrangement.spacedBy(24.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        OverlayButton(
-                            onClick = {
-                                seekBy(-SEEK_STEP_MS)
-                                poke++
-                            },
-                            size = 42.dp,
-                        ) {
-                            Icon(
-                                SolarIcons.LineDuotone.Rewind10SecondsBack.imageVector,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(24.dp),
-                            )
+                        if (!directMediaMode || hasPrev || hasNext) {
+                            OverlayButton(
+                                onClick = {
+                                    onPrev()
+                                    poke++
+                                },
+                                size = 42.dp,
+                                enabled = hasPrev,
+                            ) {
+                                Icon(
+                                    SolarIcons.LineDuotone.SkipPrevious.imageVector,
+                                    contentDescription = AppStrings.get(R.string.str_prev_short),
+                                    tint = Color.White.copy(alpha = if (hasPrev) 1f else 0.35f),
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
                         }
 
                         OverlayButton(
@@ -1096,19 +1099,22 @@ fun PlayerChrome(
                             }
                         }
 
-                        OverlayButton(
-                            onClick = {
-                                seekBy(SEEK_STEP_MS)
-                                poke++
-                            },
-                            size = 42.dp,
-                        ) {
-                            Icon(
-                                SolarIcons.LineDuotone.Rewind10SecondsForward.imageVector,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(24.dp),
-                            )
+                        if (!directMediaMode || hasPrev || hasNext) {
+                            OverlayButton(
+                                onClick = {
+                                    onNext()
+                                    poke++
+                                },
+                                size = 42.dp,
+                                enabled = hasNext,
+                            ) {
+                                Icon(
+                                    SolarIcons.LineDuotone.SkipNext.imageVector,
+                                    contentDescription = AppStrings.get(R.string.str_next_episode),
+                                    tint = Color.White.copy(alpha = if (hasNext) 1f else 0.35f),
+                                    modifier = Modifier.size(22.dp),
+                                )
+                            }
                         }
                     }
                 } else if (buffering) {

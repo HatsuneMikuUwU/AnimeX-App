@@ -34,6 +34,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -63,7 +64,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -396,27 +396,18 @@ internal fun PlayerWatchPage(
                             isRecap = episodeFlags.isRecap(curEpNum),
                             hashtags = genreTags,
                             onClick = onOpenDescription,
+                            animeName = resolvedAnimeTitle,
                         )
                     }
 
-                    item(key = "yt-channel") {
-                        YouTubeChannelBar(
+                    item(key = "yt-action-bar") {
+                        YouTubeCompactActionBar(
                             poster = posterUrl,
-                            animeTitle = resolvedAnimeTitle,
-                            subtitle =
-                                listOfNotNull(
-                                    movie?.studio?.takeIf { it.isNotBlank() }
-                                        ?: movie?.type?.takeIf { it.isNotBlank() }?.let(AppStrings::animeType),
-                                    movie
-                                        ?.favorites
-                                        ?.takeIf { it.isNotBlank() && !hideStats }
-                                        ?.let { AppStrings.get(R.string.fmt_favorites, fmtNum(it)) },
-                                ).joinToString(" • "),
                             alertActive = alertActive,
                             alertEnabled = movie != null && movieId != null,
                             onToggleAlert = {
-                                val m = movie ?: return@YouTubeChannelBar
-                                val id = movieId ?: return@YouTubeChannelBar
+                                val m = movie ?: return@YouTubeCompactActionBar
+                                val id = movieId ?: return@YouTubeCompactActionBar
                                 if (alertActive) {
                                     EpisodeAlerts.disable(id)
                                     snackbar.show(
@@ -433,13 +424,6 @@ internal fun PlayerWatchPage(
                                 }
                             },
                             onOpenAnime = movieId?.let { id -> { onOpenAnime(id) } },
-                        )
-                    }
-
-                    item(key = "yt-actions") {
-                        YouTubeActionPillsRow(
-                            onPrev = onPrev,
-                            onNext = onNext,
                             status = synced.status,
                             rewatching = synced.rewatching,
                             statusEnabled = movie != null && movieId != null,
@@ -595,7 +579,7 @@ internal fun PlayerWatchPage(
                 val dismissPx = with(LocalDensity.current) { 96.dp.toPx() }
                 Surface(
                     color = cs.background,
-                    shape = RectangleShape,
+                    shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
                     shadowElevation = 8.dp,
                     modifier =
                         Modifier
@@ -606,7 +590,7 @@ internal fun PlayerWatchPage(
                         Box(
                             Modifier
                                 .fillMaxWidth()
-                                .height(28.dp)
+                                .height(20.dp)
                                 .pointerInput(Unit) {
                                     detectVerticalDragGestures(
                                         onDragEnd = {
@@ -621,10 +605,10 @@ internal fun PlayerWatchPage(
                         ) {
                             Box(
                                 Modifier
-                                    .width(36.dp)
+                                    .width(40.dp)
                                     .height(4.dp)
                                     .clip(CircleShape)
-                                    .background(cs.onSurfaceVariant.copy(alpha = 0.4f)),
+                                    .background(cs.onSurface.copy(alpha = 0.28f)),
                             )
                         }
                         EpisodeCommentsPanel(
