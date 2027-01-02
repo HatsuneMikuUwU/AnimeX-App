@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -326,6 +327,7 @@ fun <T> FloatingTabBar(
     val dragModifier =
         Modifier.pointerInput(tabsCount, isLtr) {
             inspectDragGestures(
+                consume = true,
                 onDragStart = { down ->
                     isPressed = true
                     scope.launch { valueAnimation.animateTo(indexAt(down.position.x).toFloat(), valueSpec) }
@@ -398,6 +400,7 @@ fun <T> FloatingTabBar(
         modifier =
             modifier
                 .width(IntrinsicSize.Min)
+                .systemGestureExclusion()
                 .graphicsLayer {
                     scaleX = pillPressScale
                     scaleY = pillPressScale
@@ -455,6 +458,7 @@ fun <T> FloatingTabBar(
 }
 
 internal suspend fun PointerInputScope.inspectDragGestures(
+    consume: Boolean = false,
     onDragStart: (down: PointerInputChange) -> Unit = {},
     onDragEnd: (change: PointerInputChange) -> Unit = {},
     onDragCancel: () -> Unit = {},
@@ -463,17 +467,23 @@ internal suspend fun PointerInputScope.inspectDragGestures(
     awaitEachGesture {
         val initialDown = awaitFirstDown(false, PointerEventPass.Initial)
         val down = awaitFirstDown(false)
+        if (consume) down.consume()
 
         onDragStart(down)
         onDrag(initialDown, Offset.Zero)
         val upEvent =
             drag(
                 pointerId = initialDown.id,
-                onDrag = { onDrag(it, it.positionChange()) },
+                onDrag = { change ->
+                    val delta = change.positionChange()
+                    if (consume) change.consume()
+                    onDrag(change, delta)
+                },
             )
         if (upEvent == null) {
             onDragCancel()
         } else {
+            if (consume) upEvent.consume()
             onDragEnd(upEvent)
         }
     }

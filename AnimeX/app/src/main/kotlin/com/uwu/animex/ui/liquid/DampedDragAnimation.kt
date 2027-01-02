@@ -65,6 +65,7 @@ class DampedDragAnimation(
 
     val modifier: Modifier = Modifier.pointerInput(Unit) {
         inspectDragGestures(
+            consume = true,
             onDragStart = { down ->
                 onDragStarted(down.position)
                 press()
