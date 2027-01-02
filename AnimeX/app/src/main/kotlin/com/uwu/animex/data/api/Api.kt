@@ -37,6 +37,7 @@ import com.uwu.animex.data.model.StreamData
 import com.uwu.animex.data.model.Trailer
 import com.uwu.animex.data.model.TrailerListData
 import com.uwu.animex.data.model.toEpisodeIndex
+import com.uwu.animex.data.news.AnimeNewsHomeFeed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

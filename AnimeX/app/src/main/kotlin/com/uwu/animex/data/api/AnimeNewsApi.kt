@@ -14,6 +14,7 @@ import com.uwu.animex.core.cache.TtlCache
 import com.uwu.animex.core.network.NetworkModule
 import com.uwu.animex.core.network.RetryInterceptor
 import com.uwu.animex.core.network.runSuspendCatching
+import com.uwu.animex.data.news.AnimeNewsHomeFeed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

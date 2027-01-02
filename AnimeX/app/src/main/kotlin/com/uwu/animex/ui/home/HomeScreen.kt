@@ -26,8 +26,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.AnimeNewsApi
 import com.uwu.animex.data.api.AnimeNewsArticle
-import com.uwu.animex.data.api.AnimeNewsFeedState
-import com.uwu.animex.data.api.AnimeNewsHomeFeed
 import com.uwu.animex.data.api.CuplixFeedState
 import com.uwu.animex.data.api.CuplixHomeFeed
 import com.uwu.animex.data.api.isCuplixPlayable
@@ -41,6 +39,8 @@ import com.uwu.animex.data.manra.ManraSummary
 import com.uwu.animex.data.model.Cuplix
 import com.uwu.animex.data.model.HomeData
 import com.uwu.animex.data.model.Movie
+import com.uwu.animex.data.news.AnimeNewsFeedState
+import com.uwu.animex.data.news.AnimeNewsHomeFeed
 import com.uwu.animex.ui.common.ContinueWatchingRow
 import com.uwu.animex.ui.common.CuplixRow
 import com.uwu.animex.ui.common.ExpressivePullToRefreshBox

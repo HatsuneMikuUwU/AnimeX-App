@@ -1,8 +1,10 @@
-package com.uwu.animex.data.api
+package com.uwu.animex.data.news
 
 import com.uwu.animex.core.AppScope
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.core.network.toUserMessage
+import com.uwu.animex.data.api.AnimeNewsApi
+import com.uwu.animex.data.api.AnimeNewsArticle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
