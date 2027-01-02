@@ -41,6 +41,7 @@ object AppUpdate {
     private const val TAG = "AppUpdate"
     private const val REPO = "HatsuneMikuUwU/AnimeX-App"
     private const val RELEASES_URL = "https://api.github.com/repos/$REPO/releases?per_page=10"
+    private const val ALL_RELEASES_PAGE_URL = "https://api.github.com/repos/$REPO/releases?per_page=100&page="
 
     const val CHANNEL_ID = "app_update"
     const val NOTIFICATION_ID = 7101
@@ -117,6 +118,12 @@ object AppUpdate {
     @Volatile
     private var cachedPrereleases: Boolean = false
 
+    @Volatile
+    private var cachedTotalDownloads: Long? = null
+
+    @Volatile
+    private var cachedTotalDownloadsAt: Long = 0L
+
     fun init(context: Context) {
         appCtx = context.applicationContext
         ensureChannel(context.applicationContext)
@@ -154,6 +161,67 @@ object AppUpdate {
         remote: String,
         current: String = BuildConfig.VERSION_NAME,
     ): Boolean = isReleaseNewer(remote, current)
+
+    fun peekTotalDownloads(): Long? {
+        cachedTotalDownloads?.let { return it }
+        val saved =
+            appCtx
+                ?.getSharedPreferences(PrefKeys.AppUpdate.FILE, Context.MODE_PRIVATE)
+                ?.getLong(PrefKeys.AppUpdate.TOTAL_DOWNLOADS, -1L)
+                ?: -1L
+        return saved.takeIf { it > 0L }?.also { cachedTotalDownloads = it }
+    }
+
+    suspend fun fetchTotalDownloads(force: Boolean = false): Long? {
+        val now = System.currentTimeMillis()
+        val cached = cachedTotalDownloads
+        if (!force && cached != null && now - cachedTotalDownloadsAt < RELEASE_CACHE_TTL_MS) {
+            return cached
+        }
+        return try {
+            val total = withContext(Dispatchers.IO) { queryTotalDownloads() }
+            if (total > 0L) {
+                cachedTotalDownloads = total
+                cachedTotalDownloadsAt = System.currentTimeMillis()
+                appCtx
+                    ?.getSharedPreferences(PrefKeys.AppUpdate.FILE, Context.MODE_PRIVATE)
+                    ?.edit()
+                    ?.putLong(PrefKeys.AppUpdate.TOTAL_DOWNLOADS, total)
+                    ?.apply()
+                total
+            } else {
+                peekTotalDownloads()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "fetchTotalDownloads failed", e)
+            peekTotalDownloads()
+        }
+    }
+
+    private fun queryTotalDownloads(): Long {
+        var total = 0L
+        for (page in 1..10) {
+            val body =
+                http.newCall(Request.Builder().url("$ALL_RELEASES_PAGE_URL$page").build()).execute().use { r ->
+                    if (!r.isSuccessful) error("GitHub ${r.code}")
+                    r.body.string()
+                }
+            val arr = JsonParser.parseString(body).takeIf { it.isJsonArray }?.asJsonArray ?: break
+            for (el in arr) {
+                val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                val assets = obj.get("assets")?.takeIf { it.isJsonArray }?.asJsonArray ?: continue
+                for (assetEl in assets) {
+                    val asset = assetEl.takeIf { it.isJsonObject }?.asJsonObject ?: continue
+                    val count = asset.get("download_count")?.takeIf { it.isJsonPrimitive }?.asLong ?: 0L
+                    if (count > 0L) total += count
+                }
+            }
+            if (arr.size() < 100) break
+        }
+        return total
+    }
 
     suspend fun check(force: Boolean = false) {
         val current = _state.value
@@ -389,6 +457,8 @@ object AppUpdate {
     fun onCacheCleared() {
         cachedReleases = null
         cachedReleasesAt = 0L
+        cachedTotalDownloads = null
+        cachedTotalDownloadsAt = 0L
         if (_state.value is State.Ready) {
             _state.value = State.Idle
             cancelNotification()

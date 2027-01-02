@@ -32,6 +32,7 @@ object PrefKeys {
         const val FILE = "app_update"
         const val SKIPPED = "skipped_version"
         const val NOTIFIED = "notified_version"
+        const val TOTAL_DOWNLOADS = "total_downloads"
     }
 
     object Appearance {
