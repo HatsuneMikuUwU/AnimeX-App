@@ -6,6 +6,7 @@ import androidx.annotation.Keep
 import androidx.compose.runtime.Immutable
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.uwu.animex.core.AppScope
 import com.uwu.animex.core.cache.CacheKind
 import com.uwu.animex.core.cache.CachePolicy
 import com.uwu.animex.core.cache.JsonDiskCache
@@ -22,6 +23,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
@@ -89,7 +91,9 @@ object AnimeNewsApi {
     private const val MAX_ARTICLE_CHARS = 160_000
     private const val SHORT_SUMMARY_THRESHOLD = 180
     private const val SUMMARY_MAX_CHARS = 420
+    private const val RSS_TIMEOUT_MS = 6_000L
     private const val ENRICH_TIMEOUT_MS = 4_500L
+    private const val STALE_DISK_TTL_MS = 24 * 60 * 60 * 1000L
     private const val USER_AGENT =
         "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
             "(KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
@@ -150,6 +154,9 @@ object AnimeNewsApi {
     @Volatile
     private var fetchedThisSession: Boolean = false
 
+    @Volatile
+    private var cacheGeneration: Int = 0
+
     private val _articles = MutableStateFlow<List<AnimeNewsArticle>>(emptyList())
     val articles: StateFlow<List<AnimeNewsArticle>> = _articles.asStateFlow()
 
@@ -166,14 +173,17 @@ object AnimeNewsApi {
         disk.init(context)
     }
 
+    fun isFresh(): Boolean = ram.get(CACHE_KEY) != null || disk.isFresh(CACHE_KEY, CachePolicy.ttlMs(CacheKind.HOME))
+
     fun peek(): List<AnimeNewsArticle>? {
         ram.get(CACHE_KEY)?.let {
             if (_articles.value.isEmpty() && it.isNotEmpty()) _articles.value = it
             return it
         }
-        val ttl = CachePolicy.ttlMs(CacheKind.HOME)
-        val cached = disk.peek<List<AnimeNewsArticle>>(CACHE_KEY, listType, ttl) ?: return null
-        ram.put(CACHE_KEY, cached)
+        val cached = disk.peekAny<List<AnimeNewsArticle>>(CACHE_KEY, listType, STALE_DISK_TTL_MS) ?: return null
+        if (disk.isFresh(CACHE_KEY, CachePolicy.ttlMs(CacheKind.HOME))) {
+            ram.put(CACHE_KEY, cached)
+        }
         if (_articles.value.isEmpty() && cached.isNotEmpty()) _articles.value = cached
         return cached
     }
@@ -181,10 +191,11 @@ object AnimeNewsApi {
     fun hasMore(): Boolean = servedCount < rawPool.size || !animeCornerExhausted
 
     fun trim() {
-        disk.trim(CachePolicy.ttlMs(CacheKind.HOME))
+        disk.trim(STALE_DISK_TTL_MS)
     }
 
     fun clearCache() {
+        cacheGeneration++
         ram.clear()
         disk.clear()
         rawPool = emptyList()
@@ -193,6 +204,7 @@ object AnimeNewsApi {
         animeCornerExhausted = false
         fetchedThisSession = false
         _articles.value = emptyList()
+        AnimeNewsHomeFeed.clear()
     }
 
     suspend fun revalidate() {
@@ -207,10 +219,13 @@ object AnimeNewsApi {
                 if (_articles.value.isEmpty() && it.isNotEmpty()) _articles.value = it
                 return it
             }
-            disk.read<List<AnimeNewsArticle>>(CACHE_KEY, listType, ttl)?.let { cached ->
-                ram.put(CACHE_KEY, cached)
-                if (_articles.value.isEmpty() && cached.isNotEmpty()) _articles.value = cached
-                return cached
+            if (disk.isFresh(CACHE_KEY, ttl)) {
+                disk.readAny<List<AnimeNewsArticle>>(CACHE_KEY, listType, ttl)?.let { cached ->
+                    ram.put(CACHE_KEY, cached)
+                    if (_articles.value.isEmpty() && cached.isNotEmpty()) _articles.value = cached
+                    AnimeNewsHomeFeed.onArticlesUpdated(cached)
+                    return cached
+                }
             }
         }
 
@@ -218,6 +233,7 @@ object AnimeNewsApi {
         val existing = inFlight.putIfAbsent(CACHE_KEY, fresh)
         if (existing != null) return existing.await()
 
+        val gen = cacheGeneration
         return try {
             val articles = fetchInitialPage()
             if (articles.isNotEmpty()) {
@@ -225,9 +241,12 @@ object AnimeNewsApi {
                 ram.put(CACHE_KEY, articles)
                 disk.write(CACHE_KEY, articles)
                 _articles.value = articles
+                AnimeNewsHomeFeed.onArticlesUpdated(articles, replaceList = true)
+                scheduleBackgroundEnrich(articles, gen)
             }
-            fresh.complete(articles)
-            articles
+            val result = articles.ifEmpty { peek().orEmpty() }
+            fresh.complete(result)
+            result
         } catch (e: CancellationException) {
             fresh.cancel(e)
             throw e
@@ -290,6 +309,7 @@ object AnimeNewsApi {
                 val combined = existing + enriched
                 ram.put(CACHE_KEY, combined)
                 disk.write(CACHE_KEY, combined)
+                _articles.value = combined
                 enriched to hasMore()
             }
         }
@@ -302,14 +322,40 @@ object AnimeNewsApi {
             animeCornerExhausted = false
             val firstSlice = pool.take(PAGE_SIZE)
             servedCount = firstSlice.size
-            enrichBatch(firstSlice)
+            firstSlice
         }
+
+    private fun scheduleBackgroundEnrich(
+        batch: List<AnimeNewsArticle>,
+        gen: Int,
+    ) {
+        if (batch.none { it.imageUrl.isNullOrBlank() || it.summary.length < SHORT_SUMMARY_THRESHOLD }) return
+        AppScope.io.launch {
+            val enriched = runSuspendCatching { enrichBatch(batch) }.getOrNull() ?: return@launch
+            if (gen != cacheGeneration || enriched == batch) return@launch
+            val byUrl = enriched.associateBy { it.url }
+            val current = ram.get(CACHE_KEY) ?: _articles.value
+            val merged =
+                if (current.isEmpty()) {
+                    enriched
+                } else {
+                    current.map { byUrl[it.url] ?: it }
+                }
+            ram.put(CACHE_KEY, merged)
+            disk.write(CACHE_KEY, merged)
+            _articles.value = merged
+            AnimeNewsHomeFeed.onArticlesUpdated(merged)
+        }
+    }
 
     private suspend fun fetchAllRssPool(): List<AnimeNewsArticle> =
         coroutineScope {
             AnimeNewsSource.entries
-                .map { src -> async { fetchRss(src, src.feedUrl) } }
-                .awaitAll()
+                .map { src ->
+                    async {
+                        withTimeoutOrNull(RSS_TIMEOUT_MS) { fetchRss(src, src.feedUrl) }.orEmpty()
+                    }
+                }.awaitAll()
                 .flatten()
                 .distinctBy { it.url }
                 .sortedByDescending { it.publishedAtMs }

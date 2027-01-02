@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -38,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.uwu.animex.R
 import com.uwu.animex.data.api.cuplixKey
-import com.uwu.animex.data.local.AppStrings
 import com.uwu.animex.data.model.Cuplix
 import io.github.wolfeleo2.solaricons.SolarIcons
 import io.github.wolfeleo2.solaricons.lineduotone.Eye
@@ -56,7 +54,6 @@ fun CuplixRow(
     loadingMore: Boolean = false,
     loadMoreFailed: Boolean = false,
     onLoadMore: () -> Unit = {},
-    onRetryLoadMore: () -> Unit = {},
 ) {
     val scale = rememberHomeCardScale()
     val listState = rememberLazyListState()
@@ -85,18 +82,6 @@ fun CuplixRow(
         }
         if (loadingMore && !loadMoreFailed) {
             item(key = "cuplix:load-more") { CuplixCardPlaceholder(Modifier.width(154.dp * scale)) }
-        }
-        if (loadMoreFailed) {
-            item(key = "cuplix:load-more-retry") {
-                Box(
-                    Modifier.width(154.dp * scale).aspectRatio(CUPLIX_POSTER_RATIO),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    TextButton(
-                        onClick = onRetryLoadMore,
-                    ) { Text(AppStrings.get(R.string.str_failed_to_load_more_try_again)) }
-                }
-            }
         }
     }
 }

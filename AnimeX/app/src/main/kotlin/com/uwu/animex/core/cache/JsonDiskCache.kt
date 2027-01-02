@@ -51,6 +51,18 @@ class JsonDiskCache(
         return runCatching { gson.fromJson<T>(f.readText(), type) }.getOrNull()
     }
 
+    fun <T> peekAny(
+        key: String,
+        type: Type,
+        maxAgeMs: Long = Long.MAX_VALUE,
+    ): T? {
+        val f = fileFor(key)?.takeIf { it.isFile } ?: return null
+        if (maxAgeMs != Long.MAX_VALUE && System.currentTimeMillis() - f.lastModified() >= maxAgeMs) {
+            return null
+        }
+        return runCatching { gson.fromJson<T>(f.readText(), type) }.getOrNull()
+    }
+
     suspend fun <T> read(
         key: String,
         type: Type,
@@ -67,6 +79,19 @@ class JsonDiskCache(
                     f.delete()
                     null
                 }
+        }
+
+    suspend fun <T> readAny(
+        key: String,
+        type: Type,
+        maxAgeMs: Long = Long.MAX_VALUE,
+    ): T? =
+        withContext(Dispatchers.IO) {
+            val f = fileFor(key)?.takeIf { it.isFile } ?: return@withContext null
+            if (maxAgeMs != Long.MAX_VALUE && System.currentTimeMillis() - f.lastModified() >= maxAgeMs) {
+                return@withContext null
+            }
+            runCatching { gson.fromJson<T>(f.readText(), type) }.getOrNull()
         }
 
     suspend fun write(

@@ -108,10 +108,18 @@ object Api {
     private const val HOME_CUPLIX_SORT = "scroll_likes"
     private const val HOME_CUPLIX_TIMEOUT_MS = 4_000L
     private val cuplixTokenSeq = AtomicLong(0L)
+    private val newsTokenSeq = AtomicLong(0L)
 
     private class HomeCuplixPage(
         val clips: List<Cuplix>,
         val next: CuplixNext,
+    )
+
+    private class HomeFetchBundle(
+        val list: Result<JsonObject?>,
+        val cuplix: HomeCuplixPage?,
+        val manra: List<ManraSummary>,
+        val news: List<AnimeNewsArticle>?,
     )
 
     @Volatile
@@ -131,6 +139,7 @@ object Api {
         CuplixFeed.clear()
         CuplixHomeFeed.clear()
         CuplixAllFeed.clear()
+        AnimeNewsHomeFeed.clear()
         ManraApi.clearCache()
     }
 
@@ -204,10 +213,11 @@ object Api {
         if (cached != null && !force && SystemClock.elapsedRealtime() - homeMemAt < CachePolicy.ttlMs(CacheKind.HOME)) {
             return cached
         }
-        val (listResult, cuplixPage, manraItems) =
+        val fetched =
             coroutineScope {
                 val cuplixJob = async { fetchHomeCuplix(force) }
                 val manraJob = async { fetchHomeManra(force) }
+                val newsJob = async { fetchHomeNews(force) }
                 val list =
                     runSuspendCatching {
                         getData(
@@ -220,13 +230,18 @@ object Api {
                         )
                     }
                 if (list.getOrNull() != null) {
-                    Triple(list, cuplixJob.await(), manraJob.await())
+                    HomeFetchBundle(list, cuplixJob.await(), manraJob.await(), newsJob.await())
                 } else {
                     cuplixJob.cancel()
                     manraJob.cancel()
-                    Triple(list, null, emptyList())
+                    newsJob.cancel()
+                    HomeFetchBundle(list, null, emptyList(), null)
                 }
             }
+        val listResult = fetched.list
+        val cuplixPage = fetched.cuplix
+        val manraItems = fetched.manra
+        val newsItems = fetched.news
         val d =
             listResult.getOrElse { e ->
                 if (cached != null) return cached
@@ -266,6 +281,13 @@ object Api {
                             }.ifEmpty {
                                 cached?.manra.orEmpty()
                             },
+                    news = newsItems ?: cached?.news.orEmpty(),
+                    newsToken =
+                        if (newsItems != null) {
+                            newsTokenSeq.incrementAndGet()
+                        } else {
+                            cached?.newsToken ?: 0L
+                        },
                 )
             }
         homeMem = h
@@ -290,6 +312,13 @@ object Api {
         return withTimeoutOrNull(HOME_CUPLIX_TIMEOUT_MS) {
             runSuspendCatching { ManraApi.list(page = 1, force = force) }.getOrNull()
         }.orEmpty()
+    }
+
+    private suspend fun fetchHomeNews(force: Boolean): List<AnimeNewsArticle>? {
+        if (!HomeSectionPrefs.isVisible(HomeSection.News)) return null
+        return withTimeoutOrNull(HOME_CUPLIX_TIMEOUT_MS) {
+            runSuspendCatching { AnimeNewsApi.load(force = force) }.getOrNull()?.takeIf { it.isNotEmpty() }
+        } ?: AnimeNewsApi.peek()?.takeIf { it.isNotEmpty() }
     }
 
     suspend fun homeMovies(

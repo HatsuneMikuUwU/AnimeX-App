@@ -46,6 +46,25 @@ class AnimeNewsViewModel : ViewModel() {
     val ui: StateFlow<AnimeNewsUiState> = _ui.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            AnimeNewsApi.articles.collect { latest ->
+                if (latest.isEmpty()) return@collect
+                _ui.update { state ->
+                    if (state.items.isEmpty()) {
+                        state.copy(
+                            items = latest,
+                            loading = false,
+                            hasMore = AnimeNewsApi.hasMore(),
+                            error = null,
+                        )
+                    } else {
+                        val byUrl = latest.associateBy { it.url }
+                        val merged = state.items.map { item -> byUrl[item.url] ?: item }
+                        if (merged == state.items) state else state.copy(items = merged)
+                    }
+                }
+            }
+        }
         load(force = false)
     }
 

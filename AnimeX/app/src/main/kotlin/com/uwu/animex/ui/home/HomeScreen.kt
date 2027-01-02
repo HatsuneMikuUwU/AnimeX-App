@@ -26,6 +26,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.uwu.animex.core.network.runSuspendCatching
 import com.uwu.animex.data.api.AnimeNewsApi
 import com.uwu.animex.data.api.AnimeNewsArticle
+import com.uwu.animex.data.api.AnimeNewsFeedState
+import com.uwu.animex.data.api.AnimeNewsHomeFeed
 import com.uwu.animex.data.api.CuplixFeedState
 import com.uwu.animex.data.api.CuplixHomeFeed
 import com.uwu.animex.data.api.isCuplixPlayable
@@ -85,13 +87,12 @@ fun HomeScreen(
             state
         }
     val listState = rememberLazyListState()
-    var newsRefreshTick by remember { mutableStateOf(0) }
     ExpressivePullToRefreshBox(
         isRefreshing = isRefreshing,
         onRefresh = {
             previewCache = null
             CuplixHomeFeed.markStale()
-            newsRefreshTick++
+            AnimeNewsHomeFeed.markStale()
             viewModel.refresh()
             if (needsTodaySchedule) scheduleViewModel.refresh()
         },
@@ -111,7 +112,6 @@ fun HomeScreen(
                 layout,
                 scheduleState,
                 listState,
-                newsRefreshTick,
                 onOpen,
                 onMore,
                 onPlay,
@@ -128,7 +128,6 @@ private fun HomeContent(
     layout: HomeSectionLayout,
     scheduleState: UiState<List<Movie>>,
     listState: LazyListState,
-    newsRefreshTick: Int,
     onOpen: (String) -> Unit,
     onMore: (String) -> Unit,
     onPlay: (episodeId: String, title: String, movieId: String?, epIndex: String?) -> Unit,
@@ -141,7 +140,8 @@ private fun HomeContent(
     val cuplixEnabled = layout.isVisible(HomeSection.Cuplix)
     val animeinAccountEnabled by AnimeinAccountPrefs.enabled.collectAsStateWithLifecycle()
     val manraVisible = animeinAccountEnabled && layout.isVisible(HomeSection.Manra)
-    val newsVisible = layout.isVisible(HomeSection.News)
+    val newsFeed by AnimeNewsHomeFeed.state.collectAsStateWithLifecycle()
+    val newsEnabled = layout.isVisible(HomeSection.News)
     val cuplixSeeded = cuplixFeed.baseToken == h.cuplixToken
     val cuplixView =
         if (cuplixSeeded || cuplixFeed.clips.isNotEmpty()) {
@@ -168,12 +168,24 @@ private fun HomeContent(
                 .onSuccess { if (it.isNotEmpty()) fallbackManra = it }
         }
     }
-    val liveNewsArticles by AnimeNewsApi.articles.collectAsStateWithLifecycle()
-    val newsArticles = liveNewsArticles.ifEmpty { remember { AnimeNewsApi.peek().orEmpty() } }
+    val cachedNews = remember { AnimeNewsApi.peek().orEmpty() }
+    val newsSeeded = newsFeed.baseToken == h.newsToken
+    val newsView =
+        if (newsSeeded || newsFeed.articles.isNotEmpty() || newsFeed.loading || newsFeed.failed) {
+            newsFeed
+        } else {
+            AnimeNewsFeedState(articles = h.news.ifEmpty { cachedNews })
+        }
+    val newsArticles = if (newsEnabled) newsView.articles else emptyList()
     var activeNewsArticle by remember { mutableStateOf<AnimeNewsArticle?>(null) }
-    LaunchedEffect(newsVisible, newsRefreshTick) {
-        if (!newsVisible) return@LaunchedEffect
-        val _ = runSuspendCatching { AnimeNewsApi.load(force = newsRefreshTick > 0) }
+    LaunchedEffect(h.newsToken, newsFeed.baseToken) {
+        if (AnimeNewsHomeFeed.state.value.baseToken != h.newsToken) {
+            AnimeNewsHomeFeed.seed(h.news, h.newsToken, appendToExisting = true)
+        }
+    }
+    val needsInitialNews = newsEnabled && newsView.articles.isEmpty() && !newsView.failed
+    LaunchedEffect(needsInitialNews) {
+        if (needsInitialNews) AnimeNewsHomeFeed.ensureLoaded()
     }
     val todayLabel = remember { DAYS[(Calendar.getInstance().get(Calendar.DAY_OF_WEEK) + 5) % 7] }
     val today =
@@ -199,7 +211,7 @@ private fun HomeContent(
                 when (entry) {
                     HomeSection.Cuplix ->
                         if (cuplixEnabled &&
-                            (cuplixClips.isNotEmpty() || cuplixView.loadingMore || cuplixView.loadMoreFailed)
+                            (cuplixClips.isNotEmpty() || cuplixView.loadingMore)
                         ) {
                             item(key = "header:Cuplix") {
                                 Box(animateItemExpressive()) {
@@ -215,7 +227,6 @@ private fun HomeContent(
                                         loadingMore = cuplixView.loadingMore,
                                         loadMoreFailed = cuplixView.loadMoreFailed,
                                         onLoadMore = CuplixHomeFeed::loadMore,
-                                        onRetryLoadMore = CuplixHomeFeed::retryLoadMore,
                                     )
                                 }
                             }
@@ -283,7 +294,9 @@ private fun HomeContent(
                         ) { PopularBlock(h.popular, onOpen) }
 
                     HomeSection.News ->
-                        if (newsArticles.isNotEmpty()) {
+                        if (newsEnabled &&
+                            (newsArticles.isNotEmpty() || newsView.loading)
+                        ) {
                             item(key = "header:News") {
                                 Box(animateItemExpressive()) {
                                     SectionHeader(entry.title, { onMore("news") }, icon = entry.icon)
@@ -294,6 +307,7 @@ private fun HomeContent(
                                     AnimeNewsHomeRow(
                                         articles = newsArticles,
                                         onOpenArticle = { activeNewsArticle = it },
+                                        loading = newsView.loading,
                                     )
                                 }
                             }

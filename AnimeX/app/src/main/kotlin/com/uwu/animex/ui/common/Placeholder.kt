@@ -471,18 +471,32 @@ private fun WaitingRowPlaceholder(scale: Float = 1f) {
 }
 
 @Composable
+internal fun NewsHomeCardPlaceholder(modifier: Modifier = Modifier) {
+    Column(
+        modifier
+            .clip(RoundedCornerShape(22.dp))
+            .cardBackground(),
+    ) {
+        Ph(Modifier.fillMaxWidth().aspectRatio(16f / 9f), RoundedCornerShape(0.dp))
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            PhLine(fraction = 0.92f, style = MaterialTheme.typography.titleSmall)
+            PhLine(fraction = 0.65f, style = MaterialTheme.typography.titleSmall)
+            PhLine(fraction = 0.35f, style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
+@Composable
 private fun NewsRowPlaceholder(scale: Float = 1f) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         userScrollEnabled = false,
     ) {
-        items(2) {
-            Ph(
-                Modifier.size(width = 264.dp * scale, height = 216.dp * scale),
-                RoundedCornerShape(22.dp),
-            )
-        }
+        items(2) { NewsHomeCardPlaceholder(Modifier.width(264.dp * scale)) }
     }
 }
 

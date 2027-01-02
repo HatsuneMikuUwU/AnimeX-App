@@ -78,6 +78,7 @@ import com.uwu.animex.ui.common.FloatingGlassButton
 import com.uwu.animex.ui.common.FloatingGlassMenuItem
 import com.uwu.animex.ui.common.FloatingTopBar
 import com.uwu.animex.ui.common.LocalBottomInset
+import com.uwu.animex.ui.common.NewsHomeCardPlaceholder
 import com.uwu.animex.ui.common.OverlayChip
 import com.uwu.animex.ui.common.ScrollEdgeButtons
 import com.uwu.animex.ui.common.animateItemExpressive
@@ -101,6 +102,7 @@ fun AnimeNewsHomeRow(
     articles: List<AnimeNewsArticle>,
     onOpenArticle: (AnimeNewsArticle) -> Unit,
     modifier: Modifier = Modifier,
+    loading: Boolean = false,
 ) {
     LazyRow(
         modifier = modifier.fillMaxWidth().appScrollEndHaptic(),
@@ -112,6 +114,11 @@ fun AnimeNewsHomeRow(
                 article = article,
                 onClick = { onOpenArticle(article) },
             )
+        }
+        if (articles.isEmpty() && loading) {
+            items(2, key = { "news:loading:$it" }) {
+                NewsHomeCardPlaceholder(Modifier.width(264.dp))
+            }
         }
     }
 }
