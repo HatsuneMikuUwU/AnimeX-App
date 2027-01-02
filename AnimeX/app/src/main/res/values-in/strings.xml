@@ -210,7 +210,6 @@
     <string name="fmt_watch_progress_for_will_be_deleted">Progres nonton \"%1$s\" bakal dihapus.</string>
     <string name="fmt_yesterday">Kemarin, %1$s</string>
     <string name="fmt_you_are_on_v">Kamu lagi di v%1$s</string>
-    <string name="fmt_total_downloads">%1$s unduhan</string>
     <string name="str_0_items">0 item</string>
     <string name="str_105_seconds">105 detik</string>
     <string name="str_10_seconds">10 detik</string>

@@ -40,9 +40,6 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,7 +60,6 @@ import com.uwu.animex.BuildConfig
 import com.uwu.animex.R
 import com.uwu.animex.data.local.AppIconManager
 import com.uwu.animex.data.local.AppStrings
-import com.uwu.animex.data.update.AppUpdate
 import com.uwu.animex.ui.background.screenContainerColor
 import com.uwu.animex.ui.common.BlurContentBox
 import com.uwu.animex.ui.common.FloatingTopBar
@@ -88,21 +84,6 @@ import io.github.wolfeleo2.solaricons.lineduotone.SmartphoneUpdate
 import io.github.wolfeleo2.solaricons.lineduotone.StarShine
 
 private const val REPO_URL = "https://github.com/HatsuneMikuUwU/AnimeX-App"
-
-private fun formatCompactDownloads(count: Long): String =
-    when {
-        count >= 1_000_000L -> {
-            val v = count / 1_000_000.0
-            val s = String.format(java.util.Locale.US, "%.1f", v).removeSuffix(".0")
-            "${s}M"
-        }
-        count >= 1_000L -> {
-            val v = count / 1_000.0
-            val s = String.format(java.util.Locale.US, "%.1f", v).removeSuffix(".0")
-            "${s}K"
-        }
-        else -> count.toString()
-    }
 
 private data class AboutHighlight(
     val icon: ImageVector,
@@ -282,9 +263,7 @@ private fun AboutHero() {
     val cs = MaterialTheme.colorScheme
     val context = LocalContext.current
     val appIcon by AppIconManager.selected.collectAsStateWithLifecycle()
-    var totalDownloads by remember { mutableStateOf(AppUpdate.peekTotalDownloads()) }
     LaunchedEffect(Unit) { AppIconManager.syncFromSystem(context) }
-    LaunchedEffect(Unit) { AppUpdate.fetchTotalDownloads()?.let { totalDownloads = it } }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(32.dp),
@@ -336,13 +315,6 @@ private fun AboutHero() {
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 InfoPill(icon = null, text = "v${BuildConfig.VERSION_NAME}", highlighted = true)
-                totalDownloads?.takeIf { it > 0L }?.let { count ->
-                    InfoPill(
-                        icon = SolarIcons.LineDuotone.Download.imageVector,
-                        text = AppStrings.get(R.string.fmt_total_downloads, formatCompactDownloads(count)),
-                        highlighted = true,
-                    )
-                }
                 InfoPill(icon = null, text = "Material 3 Expressive")
                 InfoPill(icon = null, text = "Open Source")
                 InfoPill(icon = null, text = "Android")
